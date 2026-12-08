@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pasklaar (werktitel): pasfoto thuis maken, printen en bezorgen
 
-## Getting Started
+Klant maakt een selfie, krijgt gratis een gecontroleerde preview, betaalt met iDEAL en ontvangt een vel pasfoto's (6 x 35 x 45 mm op 10 x 15 cm) per post.
 
-First, run the development server:
+## Flow
+
+1. `/` landingspagina
+2. `/maken` camera of upload, live begeleiding (MediaPipe in de browser)
+3. `POST /api/photos` bijsnijden naar 35 x 45 mm op 600 dpi (`lib/crop.ts`), controle op de eisen met de Claude API (`lib/check.ts`), preview met watermerk
+4. `/bestellen` pakket + adres, `POST /api/orders` maakt een Mollie-betaling
+5. `POST /api/mollie/webhook` zet de bestelling op betaald en maakt de printklare PDF (`lib/sheet.ts`)
+6. `/admin` werklijst: PDF downloaden, printen op 100%, markeren als verzonden (Basic Auth via `proxy.ts`)
+7. `GET /api/cron/cleanup` dagelijks (Vercel Cron): foto's zonder bestelling na 24 uur weg, na verzending na 30 dagen
+
+## Lokaal draaien
 
 ```bash
+cp .env.example .env.local   # vul de sleutels in
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Supabase**: maak een project in de EU-regio en voer `supabase/migrations/0001_init.sql` uit (SQL-editor of `supabase db push`).
+- **Claude API**: `ANTHROPIC_API_KEY` uit de Claude Console.
+- **Mollie**: testsleutel (`test_...`). Voor de webhook lokaal is een publieke URL nodig, bijvoorbeeld via `ngrok`; zet die in `NEXT_PUBLIC_BASE_URL`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Nog te doen
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Bevestigings- en verzendmail (Resend of Postmark); digitaal bestand meesturen bij de optie.
+- Kruin-schatting in `lib/face.ts` (factor 0,25) afstellen met echte foto's; maatvoering controleren met een liniaal op een geprint vel.
+- Proefvel laten beoordelen aan een gemeenteloket.
+- Privacyverklaring en voorwaarden laten controleren; verwerkersovereenkomsten afsluiten.
+- Echte voorbeeldfoto's (met toestemming) op de landingspagina; reviews pas tonen als ze er zijn.
+- Rate limiting op `/api/photos` (kosten Claude API).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Achtergrond, prijzen en eisen: zie het document "Pasfoto thuis: onderzoek, prijzen en bouwplan".

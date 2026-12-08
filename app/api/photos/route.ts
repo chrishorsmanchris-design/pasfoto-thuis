@@ -1,0 +1,78 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { BUCKET, supabaseAdmin } from "@/lib/supabase";
+import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
+import { checkPhoto, isApproved } from "@/lib/check";
+
+export const maxDuration = 60;
+
+const MAX_BYTES = 12 * 1024 * 1024;
+
+const Geometry = z.object({
+  crownY: z.number().finite(),
+  chinY: z.number().finite(),
+  centerX: z.number().finite(),
+});
+
+/**
+ * Ontvangt een selfie + gezichtsgeometrie, snijdt bij, laat Claude de eisen controleren
+ * en geeft een preview met watermerk terug. Geen account nodig.
+ */
+export async function POST(request: Request) {
+  const form = await request.formData();
+  const file = form.get("photo");
+  const consent = form.get("consent");
+  const geometry = Geometry.safeParse(JSON.parse(String(form.get("geometry") ?? "null")));
+
+  if (consent !== "true") {
+    return NextResponse.json({ error: "Toestemming voor het verwerken van je foto is nodig." }, { status: 400 });
+  }
+  if (!(file instanceof File) || !file.type.startsWith("image/") || file.size > MAX_BYTES) {
+    return NextResponse.json({ error: "Upload een foto (jpg of png, max. 12 MB)." }, { status: 400 });
+  }
+  if (!geometry.success) {
+    return NextResponse.json({ error: "Geen gezicht gevonden. Probeer het opnieuw." }, { status: 400 });
+  }
+
+  const original = Buffer.from(await file.arrayBuffer());
+
+  let cropped: Buffer;
+  try {
+    cropped = await cropToPassport(original, geometry.data);
+  } catch (e) {
+    if (e instanceof CropError) return NextResponse.json({ error: e.message }, { status: 422 });
+    throw e;
+  }
+
+  const [check, preview] = await Promise.all([checkPhoto(cropped), watermarkedPreview(cropped)]);
+  const approved = isApproved(check);
+
+  const db = supabaseAdmin();
+  const { data: row, error } = await db
+    .from("photos")
+    .insert({ consent_at: new Date().toISOString(), approved, check_result: check })
+    .select("id")
+    .single();
+  if (error) throw error;
+
+  const base = `${row.id}`;
+  const paths = {
+    original_path: `${base}/original.jpg`,
+    cropped_path: `${base}/pasfoto.jpg`,
+    preview_path: `${base}/preview.jpg`,
+  };
+  const storage = db.storage.from(BUCKET);
+  await Promise.all([
+    storage.upload(paths.original_path, original, { contentType: file.type }),
+    storage.upload(paths.cropped_path, cropped, { contentType: "image/jpeg" }),
+    storage.upload(paths.preview_path, preview, { contentType: "image/jpeg" }),
+  ]);
+  await db.from("photos").update(paths).eq("id", row.id);
+
+  return NextResponse.json({
+    id: row.id,
+    approved,
+    check,
+    preview: `data:image/jpeg;base64,${preview.toString("base64")}`,
+  });
+}

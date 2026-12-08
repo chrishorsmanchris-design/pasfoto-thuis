@@ -3,6 +3,7 @@ import { BUCKET, supabaseAdmin } from "./supabase";
 import { getPackage } from "./packages";
 import { buildSheetJpeg, buildSheetPdf } from "./sheet";
 import { routePrintJob } from "./print/router";
+import { getCountry, type CountrySpec } from "./countries";
 import type { CountryCode, PrintJob } from "./print/types";
 
 /** Partners halen de bestanden zelf op; links blijven 7 dagen geldig. */
@@ -19,7 +20,7 @@ export async function fulfilPaidOrder(orderId: string) {
   const { data: order, error } = await db
     .from("orders")
     .select(
-      "id, package_id, sheet_path, print_provider, email, name, street, house_number, postal_code, city, country, order_photos(position, photos(cropped_path))",
+      "id, package_id, sheet_path, print_provider, email, name, street, house_number, postal_code, city, country, order_photos(position, photos(cropped_path, document_country))",
     )
     .eq("id", orderId)
     .single();
@@ -30,25 +31,28 @@ export async function fulfilPaidOrder(orderId: string) {
   const storage = db.storage.from(BUCKET);
   const rows = [...order.order_photos].sort((a, b) => a.position - b.position);
   const photos: Buffer[] = [];
+  const photoSpecs: CountrySpec[] = [];
   for (const row of rows) {
-    const photo = row.photos as unknown as { cropped_path: string };
+    const photo = row.photos as unknown as { cropped_path: string; document_country: string | null };
     const { data, error: dlErr } = await storage.download(photo.cropped_path);
     if (dlErr) throw dlErr;
     photos.push(Buffer.from(await data.arrayBuffer()));
+    photoSpecs.push(getCountry(photo.document_country ?? undefined));
   }
   const pages = Array.from({ length: pkg.sheets }, (_, i) => photos[i % photos.length]);
+  const pageSpecs = Array.from({ length: pkg.sheets }, (_, i) => photoSpecs[i % photoSpecs.length]);
 
   // Gecombineerde PDF voor de beheerpagina (reserveroute en controle).
   const sheetPath = `orders/${order.id}/printvel.pdf`;
-  await storage.upload(sheetPath, await buildSheetPdf(pages), { contentType: "application/pdf", upsert: true });
+  await storage.upload(sheetPath, await buildSheetPdf(pages, pageSpecs), { contentType: "application/pdf", upsert: true });
 
   // Losse vellen voor de printpartner.
   const sheets: PrintJob["sheets"] = [];
   for (let i = 0; i < pages.length; i++) {
     const jpegPath = `orders/${order.id}/vel-${i + 1}.jpg`;
     const pdfPath = `orders/${order.id}/vel-${i + 1}.pdf`;
-    await storage.upload(jpegPath, await buildSheetJpeg(pages[i]), { contentType: "image/jpeg", upsert: true });
-    await storage.upload(pdfPath, await buildSheetPdf([pages[i]]), { contentType: "application/pdf", upsert: true });
+    await storage.upload(jpegPath, await buildSheetJpeg(pages[i], pageSpecs[i]), { contentType: "image/jpeg", upsert: true });
+    await storage.upload(pdfPath, await buildSheetPdf([pages[i]], pageSpecs[i]), { contentType: "application/pdf", upsert: true });
     const [{ data: j }, { data: p }] = await Promise.all([
       storage.createSignedUrl(jpegPath, LINK_TTL_SECONDS),
       storage.createSignedUrl(pdfPath, LINK_TTL_SECONDS),

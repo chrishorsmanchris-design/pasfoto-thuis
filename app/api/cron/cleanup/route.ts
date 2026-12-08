@@ -34,7 +34,8 @@ export async function GET(request: Request) {
     .lt("shipped_at", cutoff)
     .not("sheet_path", "is", null);
   for (const o of orders ?? []) {
-    await storage.remove([o.sheet_path!]);
+    const { data: files } = await storage.list(`orders/${o.id}`);
+    await storage.remove((files ?? []).map((f) => `orders/${o.id}/${f.name}`));
     await db.from("orders").update({ sheet_path: null }).eq("id", o.id);
   }
 

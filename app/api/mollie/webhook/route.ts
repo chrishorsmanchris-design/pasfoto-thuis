@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import { mollie } from "@/lib/mollie";
+import { baseUrl, mollie } from "@/lib/mollie";
 import { supabaseAdmin } from "@/lib/supabase";
 import { fulfilPaidOrder } from "@/lib/fulfil";
+import { notifyOwner } from "@/lib/notify";
+import { openIncident } from "@/lib/service/incidents";
+import { euro, getPackage } from "@/lib/packages";
 
 
 /**
@@ -17,17 +20,50 @@ export async function POST(request: Request) {
   const db = supabaseAdmin();
   const { data: order } = await db
     .from("orders")
-    .select("id, status")
+    .select("id, status, package_id, amount_cents, name")
     .eq("mollie_payment_id", id)
     .single();
   if (!order) return new NextResponse(null, { status: 200 }); // onbekend: niets doen
 
   if (payment.status === "paid" && order.status === "open") {
     await db.from("orders").update({ status: "betaald", paid_at: payment.paidAt ?? new Date().toISOString() }).eq("id", order.id);
-    await fulfilPaidOrder(order.id);
+    try {
+      await fulfilPaidOrder(order.id);
+    } catch (err) {
+      // Mollie probeert niet opnieuw (status is al 'betaald'), dus dit moet zichtbaar worden.
+      await openIncident({
+        type: "systeem",
+        title: `Printvel maken mislukt voor bestelling ${order.id.slice(0, 8)}`,
+        summary: String(err),
+        severity: "hoog",
+        source: "detectie",
+        orderId: order.id,
+        proposedAction: "handmatig",
+        needsOwner: true,
+        dedupeKey: `printvel:${order.id}`,
+      });
+    }
+    await notifyOwner({
+      title: "Nieuwe bestelling",
+      message: `${getPackage(order.package_id)?.name ?? order.package_id}, ${euro(order.amount_cents)} - ${order.name}`,
+      tags: ["moneybag"],
+      click: `${baseUrl()}/admin`,
+    });
     // TODO: bevestigingsmail sturen (Resend/Postmark) en bij digital_addon de JPEG meesturen.
   } else if (["canceled", "expired", "failed"].includes(payment.status) && order.status === "open") {
     await db.from("orders").update({ status: payment.status === "canceled" ? "geannuleerd" : "verlopen" }).eq("id", order.id);
+    // Afgebroken of verlopen betalingen zijn normaal; alleen een geweigerde betaling loggen we.
+    if (payment.status === "failed") {
+      await openIncident({
+        type: "betaling_mislukt",
+        title: `Betaling geweigerd voor bestelling ${order.id.slice(0, 8)} (${order.name})`,
+        severity: "laag",
+        source: "detectie",
+        orderId: order.id,
+        proposedAction: "geen",
+        dedupeKey: `betaling:${id}`,
+      });
+    }
   }
   return new NextResponse(null, { status: 200 });
 }

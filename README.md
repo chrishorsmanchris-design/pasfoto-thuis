@@ -10,7 +10,8 @@ Klant maakt een selfie, krijgt gratis een gecontroleerde preview, betaalt met iD
 4. `/bestellen` pakket + adres, `POST /api/orders` maakt een Mollie-betaling
 5. `POST /api/mollie/webhook` zet de bestelling op betaald en maakt de printklare PDF (`lib/sheet.ts`)
 6. `/admin` werklijst: PDF downloaden, printen op 100%, markeren als verzonden (Basic Auth via `proxy.ts`)
-7. `GET /api/cron/cleanup` dagelijks (Vercel Cron): foto's zonder bestelling na 24 uur weg, na verzending na 30 dagen
+7. `/admin/service` klantenservice: incidenten, klantmail en reviews met de serviceagent (zie `docs/serviceagent.md`)
+8. `GET /api/cron/cleanup` dagelijks (Vercel Cron): foto's zonder bestelling na 24 uur weg, na verzending na 30 dagen
 
 ## Lokaal draaien
 

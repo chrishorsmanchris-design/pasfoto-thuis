@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inter } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"),
@@ -16,16 +17,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={inter.variable}>
+    <html lang="nl" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="flex min-h-screen flex-col">
-        <div className="bg-ink py-2 text-center text-sm text-white">
+        <div className="bg-ink py-2 text-center text-sm text-paper/90">
           Gratis verzending in Nederland · Gratis nieuwe set bij afkeur
         </div>
-        <header className="border-b border-slate-100 bg-white">
+        <header className="border-b border-ink/15 bg-paper">
           <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">P</span>
-              {BRAND.name}
+            <Link href="/" className="serif flex items-baseline gap-2 text-2xl font-semibold">
+              {BRAND.name}<span className="h-2 w-2 bg-accent" aria-hidden />
             </Link>
             <div className="hidden gap-8 text-slate-700 md:flex">
               <Link href="/#hoe-werkt-het">Hoe werkt het</Link>
@@ -40,10 +40,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-slate-200 bg-white py-12 text-sm text-slate-600">
+        <footer className="border-t border-ink/15 bg-slate-100 py-12 text-sm text-slate-600">
           <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-4">
             <div>
-              <p className="text-lg font-bold text-ink">{BRAND.name}</p>
+              <p className="serif text-xl font-semibold text-ink">{BRAND.name}</p>
               <p className="mt-2">{BRAND.tagline}</p>
             </div>
             <div className="space-y-2">

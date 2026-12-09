@@ -11,21 +11,21 @@ export default function PricingCards() {
         {PACKAGES.map((p) => (
           <div
             key={p.id}
-            className={`relative flex flex-col rounded-2xl bg-white p-6 ring-1 ${p.id === "duo" ? "ring-2 ring-brand" : "ring-slate-200"}`}
+            className={`relative flex flex-col rounded-md bg-white p-6 ring-1 ${p.id === "duo" ? "ring-2 ring-ink" : "ring-ink/15"}`}
           >
             {BADGES[p.id] && (
-              <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">
+              <span className="absolute -top-3 left-6 rounded-sm bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
                 {BADGES[p.id]}
               </span>
             )}
-            <h3 className="text-xl font-bold">{p.name}</h3>
+            <h3 className="serif text-2xl font-semibold">{p.name}</h3>
             <p className="text-slate-600">{p.description}</p>
-            <p className="mt-4 text-4xl font-extrabold">{euro(p.priceCents)}</p>
+            <p className="mt-4 serif text-4xl font-semibold">{euro(p.priceCents)}</p>
             <p className="text-sm text-slate-500">{euro(Math.round(p.priceCents / p.photos))} per pasfoto</p>
             <ul className="mt-4 flex-1 space-y-1 text-sm text-slate-600">
-              <li>✓ {p.sheets} {p.sheets === 1 ? "vel" : "vellen"} van 10 x 15 cm</li>
-              <li>✓ Gratis verzending in Nederland</li>
-              <li>✓ Gratis nieuwe set bij afkeur</li>
+              <li>– {p.sheets} {p.sheets === 1 ? "vel" : "vellen"} van 10 x 15 cm</li>
+              <li>– Gratis verzending in Nederland</li>
+              <li>– Gratis nieuwe set bij afkeur</li>
             </ul>
             <Link href="/maken" className={`mt-6 w-full justify-center ${p.id === "duo" ? "btn-primary" : "btn-secondary"}`}>
               Maak je pasfoto

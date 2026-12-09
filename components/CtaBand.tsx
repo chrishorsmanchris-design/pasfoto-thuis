@@ -7,11 +7,11 @@ export default function CtaBand() {
     <section className="bg-accent text-white">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-14 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-3xl font-bold">Klaar om je pasfoto te maken?</h2>
-          <p className="mt-2 text-white/80">Gratis proberen, pas betalen als hij goed is. Vanaf {euro(from)} inclusief verzending.</p>
+          <h2 className="text-3xl font-bold">Maak je pasfoto nu, betaal als hij klopt</h2>
+          <p className="mt-2 text-white/80">Vanaf {euro(from)} voor 6 pasfoto&apos;s, inclusief printen en verzending in Nederland.</p>
         </div>
         <Link href="/maken" className="rounded-full bg-white px-6 py-3 font-semibold text-accent shadow-sm">
-          Gratis proberen →
+          Maak je pasfoto →
         </Link>
       </div>
     </section>

@@ -20,19 +20,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const updated = new Date(guide.updated).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
   return (
     <>
-      <article className="mx-auto max-w-3xl px-6 py-12">
+      <article className="mx-auto max-w-3xl px-6 py-16">
         <nav className="text-sm text-slate-500">
           <Link href="/gids" className="underline">
             Gidsen
           </Link>{" "}
           / {guide.title}
         </nav>
-        <h1 className="mt-4 text-4xl font-bold">{guide.title}</h1>
+        <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">{guide.title}</h1>
         <p className="mt-2 text-sm text-slate-500">Bijgewerkt op {updated}</p>
-        <p className="mt-6 text-lg text-slate-700">{guide.intro}</p>
+        <p className="mt-6 rounded-2xl border-l-4 border-accent bg-white p-5 text-lg leading-relaxed text-slate-700 shadow-sm">{guide.intro}</p>
         {guide.sections.map((s) => (
           <section key={s.heading} className="mt-10">
-            <h2 className="text-2xl font-semibold">{s.heading}</h2>
+            <h2 className="text-2xl font-semibold sm:text-3xl">{s.heading}</h2>
             {s.paragraphs?.map((p) => (
               <p key={p} className="mt-3 text-slate-700">
                 {p}
@@ -42,7 +42,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <ul className="mt-3 space-y-2">
                 {s.bullets.map((b) => (
                   <li key={b} className="flex gap-2 text-slate-700">
-                    <span className="text-brand">✓</span> {b}
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand-dark">✓</span> {b}
                   </li>
                 ))}
               </ul>

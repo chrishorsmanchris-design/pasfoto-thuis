@@ -76,26 +76,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div className="space-y-2">
               <p className="font-semibold text-ink">Service</p>
-              <Link href="/veelgestelde-vragen" className="block">Veelgestelde vragen</Link>
-              <Link href="/garantie" className="block">Afkeurgarantie</Link>
-              <Link href="/verzending" className="block">Verzending</Link>
-              <Link href="/contact" className="block">Contact</Link>
+              <Link href="/veelgestelde-vragen" className="block py-1.5">Veelgestelde vragen</Link>
+              <Link href="/garantie" className="block py-1.5">Afkeurgarantie</Link>
+              <Link href="/verzending" className="block py-1.5">Verzending</Link>
+              <Link href="/contact" className="block py-1.5">Contact</Link>
             </div>
             <div className="space-y-2">
               <p className="font-semibold text-ink">Gidsen</p>
-              <Link href="/gids/pasfoto-eisen" className="block">Pasfoto-eisen</Link>
-              <Link href="/gids/pasfoto-paspoort" className="block">Paspoort</Link>
-              <Link href="/gids/pasfoto-id-kaart" className="block">ID-kaart</Link>
-              <Link href="/gids/pasfoto-baby-kind" className="block">Baby en kind</Link>
+              <Link href="/gids/pasfoto-eisen" className="block py-1.5">Pasfoto-eisen</Link>
+              <Link href="/gids/pasfoto-paspoort" className="block py-1.5">Paspoort</Link>
+              <Link href="/gids/pasfoto-id-kaart" className="block py-1.5">ID-kaart</Link>
+              <Link href="/gids/pasfoto-baby-kind" className="block py-1.5">Baby en kind</Link>
             </div>
             <div className="space-y-2">
               <p className="font-semibold text-ink">Juridisch</p>
-              <Link href="/voorwaarden" className="block">Algemene voorwaarden</Link>
-              <Link href="/privacy" className="block">Privacy</Link>
-              <Link href="/cookies" className="block">Cookies</Link>
+              <Link href="/voorwaarden" className="block py-1.5">Algemene voorwaarden</Link>
+              <Link href="/privacy" className="block py-1.5">Privacy</Link>
+              <Link href="/cookies" className="block py-1.5">Cookies</Link>
             </div>
           </div>
-          <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-400">
+          <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-600">
             © {BRAND.name}. Geen onderdeel van de Rijksoverheid of een gemeente. Foto&apos;s: Daniel Rocha en Korede Adenola via Pexels.
           </p>
         </footer>

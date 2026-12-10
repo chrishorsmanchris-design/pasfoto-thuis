@@ -47,3 +47,28 @@ export async function buildSheetPdf(photosPerPage: Buffer[]): Promise<Uint8Array
   }
   return pdf.save();
 }
+
+/** Hetzelfde vel als JPEG van 150 x 100 mm op 600 dpi (3543 x 2362 px), voor partners die beelden verwachten. */
+export async function buildSheetJpeg(photo: Buffer): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  const { mmToPx, PHOTO_PX } = await import("./specs");
+  const W = mmToPx(SHEET_MM.width);
+  const H = mmToPx(SHEET_MM.height);
+  const gapX = Math.round((W - SHEET_LAYOUT.cols * PHOTO_PX.width) / (SHEET_LAYOUT.cols + 1));
+  const gapY = Math.round((H - SHEET_LAYOUT.rows * PHOTO_PX.height) / (SHEET_LAYOUT.rows + 1));
+  const tiles: { input: Buffer; left: number; top: number }[] = [];
+  for (let r = 0; r < SHEET_LAYOUT.rows; r++) {
+    for (let c = 0; c < SHEET_LAYOUT.cols; c++) {
+      tiles.push({
+        input: photo,
+        left: gapX + c * (PHOTO_PX.width + gapX),
+        top: gapY + r * (PHOTO_PX.height + gapY),
+      });
+    }
+  }
+  return sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } })
+    .composite(tiles)
+    .jpeg({ quality: 95, chromaSubsampling: "4:4:4" })
+    .withMetadata({ density: 600 })
+    .toBuffer();
+}

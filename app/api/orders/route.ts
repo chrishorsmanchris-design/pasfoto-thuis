@@ -13,9 +13,16 @@ const OrderInput = z.object({
   name: z.string().min(2).max(100),
   street: z.string().min(2).max(100),
   houseNumber: z.string().min(1).max(10),
-  postalCode: z.string().regex(/^[1-9][0-9]{3} ?[A-Za-z]{2}$/, "Ongeldige postcode"),
+  postalCode: z.string().min(4).max(10),
   city: z.string().min(2).max(60),
+  country: z.enum(["NL", "BE", "DE"]),
 });
+
+const POSTCODE: Record<"NL" | "BE" | "DE", RegExp> = {
+  NL: /^[1-9][0-9]{3} ?[A-Za-z]{2}$/,
+  BE: /^[1-9][0-9]{3}$/,
+  DE: /^[0-9]{5}$/,
+};
 
 const MAX_PERSONS = { basis: 1, duo: 2, gezin: 4 } as const;
 
@@ -26,6 +33,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Controleer je gegevens.", issues: parsed.error.issues }, { status: 400 });
   }
   const input = parsed.data;
+  if (!POSTCODE[input.country].test(input.postalCode.trim())) {
+    return NextResponse.json({ error: "Ongeldige postcode voor dit land." }, { status: 400 });
+  }
   const pkg = getPackage(input.packageId)!;
   if (input.photoIds.length > MAX_PERSONS[pkg.id]) {
     return NextResponse.json({ error: `Pakket ${pkg.name} is voor maximaal ${MAX_PERSONS[pkg.id]} persoon/personen.` }, { status: 400 });
@@ -55,6 +65,7 @@ export async function POST(request: Request) {
       house_number: input.houseNumber,
       postal_code: input.postalCode.toUpperCase().replace(/\s/g, ""),
       city: input.city,
+      country: input.country,
     })
     .select("id")
     .single();

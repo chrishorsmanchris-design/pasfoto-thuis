@@ -11,7 +11,7 @@ async function OrdersTable() {
   await connection();
   const { data: orders, error } = await supabaseAdmin()
     .from("orders")
-    .select("id, created_at, status, package_id, digital_addon, amount_cents, name, street, house_number, postal_code, city, email, sheet_path")
+    .select("id, created_at, status, package_id, digital_addon, amount_cents, name, street, house_number, postal_code, city, country, email, sheet_path, print_provider, print_external_id")
     .in("status", ["betaald", "geprint", "verzonden"])
     .order("created_at", { ascending: true })
     .limit(200);
@@ -26,6 +26,7 @@ async function OrdersTable() {
             <th>Adres</th>
             <th>Bedrag</th>
             <th>Status</th>
+            <th>Printpartner</th>
             <th>Printvel</th>
             <th />
           </tr>
@@ -41,10 +42,14 @@ async function OrdersTable() {
               <td>
                 {o.name}
                 <br />
-                {o.street} {o.house_number}, {o.postal_code} {o.city}
+                {o.street} {o.house_number}, {o.postal_code} {o.city} ({o.country})
               </td>
               <td>{euro(o.amount_cents)}</td>
               <td>{o.status}</td>
+              <td>
+                {o.print_provider ?? "–"}
+                {o.print_external_id && <span className="block text-xs text-slate-400">{o.print_external_id}</span>}
+              </td>
               <td>
                 {o.sheet_path ? (
                   <a className="text-brand underline" href={`/api/admin/orders/${o.id}/sheet`}>

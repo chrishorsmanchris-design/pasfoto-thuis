@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Faq from "@/components/Faq";
 import PricingCards from "@/components/PricingCards";
+import HeroCheck from "@/components/HeroCheck";
+import CropMoment from "@/components/CropMoment";
 import HowItWorks from "@/components/HowItWorks";
 import TrustStrip from "@/components/TrustStrip";
 import CtaBand from "@/components/CtaBand";
@@ -136,35 +138,15 @@ export default function Home() {
             </ul>
           </div>
 
-          <div className="flex flex-col">
-            <div className="flex flex-1 flex-col overflow-hidden rounded-[2rem] bg-white shadow-lg ring-1 ring-slate-100">
-              <div className="flex items-center justify-between px-6 py-4 text-slate-600">
-                <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-accent" /> Camera klaar
-                </span>
-                <span>35 × 45 mm</span>
-              </div>
-              <div className="flex flex-1 items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100 p-10">
-                <div className="flex aspect-[3/4] w-3/4 max-w-sm flex-col items-center justify-center rounded-[50%] border-4 border-dashed border-white text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-2xl text-accent shadow">
-                    ◉
-                  </span>
-                  <p className="mt-4 font-semibold">Ga voor een lichte muur staan</p>
-                  <p className="mt-1 max-w-[14rem] text-sm text-slate-500">Je ziet live wat er nog moet tot de foto aan de eisen voldoet</p>
-                  <Link href="/maken" className="btn-primary mt-6">
-                    Camera openen
-                  </Link>
-                </div>
-              </div>
-            </div>
-            <p className="mt-3 text-center text-sm text-slate-500">Werkt op iPhone, Android en laptop met webcam</p>
-          </div>
+          <HeroCheck />
         </div>
       </section>
 
       <TrustStrip />
 
       <HowItWorks />
+
+      <CropMoment />
 
       <section className="bg-white py-16">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2">

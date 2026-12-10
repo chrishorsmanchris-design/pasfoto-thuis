@@ -12,6 +12,7 @@ import type { PrintJob, PrintProvider, PrintState } from "./types";
  * Env:
  *   PROFOTONET_API_KEY            sleutel, wordt als header "key" meegestuurd
  *   PROFOTONET_PRODUCT_ID         productId van de 10x15 fotoprint (uit GET /v1/products)
+ *   PROFOTONET_EXPRESS_SHIPPING   shippingMethod voor express (alleen invullen als Profotonet een snellere methode bevestigt)
  *   PROFOTONET_SHIPPING           shippingMethod: send (standaard), sendaspackage, pickup of postnlpickuppoint
  *   PROFOTONET_OPTIONS            optioneel, JSON: [{"code":"...","value":"..."}]
  *   PROFOTONET_TEST               "true" = alleen valideren, geen echte bestelling
@@ -51,6 +52,7 @@ export const profotonet: PrintProvider = {
   id: "profotonet",
   name: "Profotonet",
   isConfigured: () => Boolean(process.env.PROFOTONET_API_KEY && process.env.PROFOTONET_PRODUCT_ID),
+  supportsExpress: () => Boolean(process.env.PROFOTONET_EXPRESS_SHIPPING),
   supports: (country) => ["NL", "BE", "DE"].includes(country),
   async submit(job: PrintJob) {
     const r = job.recipient;
@@ -66,7 +68,7 @@ export const profotonet: PrintProvider = {
       zipCode: r.postalCode,
       city: r.city,
       country: r.country,
-      shippingMethod: process.env.PROFOTONET_SHIPPING ?? "send",
+      shippingMethod: (job.express && process.env.PROFOTONET_EXPRESS_SHIPPING) || (process.env.PROFOTONET_SHIPPING ?? "send"),
       ...(secret ? { notificationUrl: `${baseUrl()}/api/print/webhook/profotonet?secret=${encodeURIComponent(secret)}` } : {}),
       entries: job.sheets.map((sheet, i) => ({
         referenceId: `${job.orderId.slice(0, 30)}-${i + 1}`,

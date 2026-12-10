@@ -14,6 +14,7 @@ import type { PrintJob, PrintProvider, PrintState } from "./types";
  *   PRINTAPI_CLIENT_ID, PRINTAPI_CLIENT_SECRET   API-sleutels uit het dashboard
  *   PRINTAPI_PRODUCT_ID                          productId van de 10x15 fotoprint (uit de productlijst)
  *   PRINTAPI_OPTIONS                             optioneel, JSON: [{"id":"...","value":"..."}] (bijv. hoogglans)
+ *   PRINTAPI_EXPRESS_OPTIONS                     optioneel, JSON: extra opties voor een expressbestelling (spoed); leeg = geen express via deze partner
  *   PRINTAPI_FILE                                "pdf" (standaard) of "jpeg": welk bestand we sturen
  *   PRINTAPI_BASE_URL                            standaard de testomgeving; live: de URL uit het live-account
  */
@@ -38,14 +39,19 @@ async function getToken(): Promise<string> {
   return token.value;
 }
 
-function options(): { id: string; value: string }[] | undefined {
-  const raw = process.env.PRINTAPI_OPTIONS;
-  if (!raw) return undefined;
+function parseOptions(name: string): { id: string; value: string }[] {
+  const raw = process.env[name];
+  if (!raw) return [];
   try {
     return JSON.parse(raw);
   } catch {
-    throw new Error("PRINTAPI_OPTIONS is geen geldige JSON");
+    throw new Error(`${name} is geen geldige JSON`);
   }
+}
+
+function options(express?: boolean): { id: string; value: string }[] | undefined {
+  const all = [...parseOptions("PRINTAPI_OPTIONS"), ...(express ? parseOptions("PRINTAPI_EXPRESS_OPTIONS") : [])];
+  return all.length ? all : undefined;
 }
 
 /** Zet de status van Print API (Created, Processing, Shipped, Cancelled) om naar onze eigen. */
@@ -69,6 +75,7 @@ export const printApi: PrintProvider = {
   isConfigured: () =>
     Boolean(process.env.PRINTAPI_CLIENT_ID && process.env.PRINTAPI_CLIENT_SECRET && process.env.PRINTAPI_PRODUCT_ID),
   supports: (country) => ["NL", "BE", "DE"].includes(country),
+  supportsExpress: () => Boolean(process.env.PRINTAPI_EXPRESS_OPTIONS),
   async submit(job: PrintJob) {
     const r = job.recipient;
     const useJpeg = process.env.PRINTAPI_FILE === "jpeg";
@@ -80,7 +87,7 @@ export const printApi: PrintProvider = {
         productId: process.env.PRINTAPI_PRODUCT_ID,
         pageCount: 1,
         quantity: 1,
-        ...(options() ? { options: options() } : {}),
+        ...(options(job.express) ? { options: options(job.express) } : {}),
         files: { content: useJpeg ? sheet.jpegUrl : sheet.pdfUrl },
       })),
       shipping: {

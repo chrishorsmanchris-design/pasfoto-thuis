@@ -45,6 +45,7 @@ export async function routePrintJob(job: PrintJob) {
   for (const id of routesFor(job.recipient.country)) {
     const provider = PROVIDERS[id];
     if (!provider || !provider.isConfigured() || !provider.supports(job.recipient.country)) continue;
+    if (job.express && !provider.supportsExpress?.()) continue;
     try {
       const result = await provider.submit(job);
       attempts.push({ provider: id, ok: true });

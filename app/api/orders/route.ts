@@ -3,11 +3,13 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 import { DIGITAL_ADDON_CENTS, getPackage } from "@/lib/packages";
 import { baseUrl, mollie } from "@/lib/mollie";
+import { EXPRESS_ENABLED, expressPriceCents } from "@/lib/express";
 
 
 const OrderInput = z.object({
   packageId: z.enum(["basis", "duo", "gezin"]),
   digital: z.boolean(),
+  express: z.boolean().optional(),
   photoIds: z.array(z.uuid()).min(1).max(4),
   email: z.email(),
   name: z.string().min(2).max(100),
@@ -52,12 +54,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Een of meer foto's zijn niet (meer) goedgekeurd. Maak ze opnieuw." }, { status: 400 });
   }
 
-  const amount = pkg.priceCents + (input.digital ? DIGITAL_ADDON_CENTS : 0);
+  // Express bestaat voor klanten pas als EXPRESS_ENABLED aanstaat; anders wordt het veld genegeerd.
+  const express = EXPRESS_ENABLED && input.express === true;
+  const amount = pkg.priceCents + (input.digital ? DIGITAL_ADDON_CENTS : 0) + (express ? expressPriceCents() : 0);
   const { data: order, error } = await db
     .from("orders")
     .insert({
       package_id: pkg.id,
       digital_addon: input.digital,
+      ...(express ? { express: true } : {}), // kolom bestaat pas na migratie 20261210230000
       amount_cents: amount,
       email: input.email,
       name: input.name,

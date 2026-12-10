@@ -72,7 +72,10 @@ async function OrdersTable() {
 export default function AdminPage() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="text-2xl font-bold">Bestellingen</h1>
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-2xl font-bold">Bestellingen</h1>
+        <a href="/admin/service" className="text-sm text-brand underline">Klantenservice</a>
+      </div>
       <p className="mt-1 text-sm text-slate-500">
         Print het printvel op 100% (geen schaalaanpassing) op glad fotopapier 10 x 15 cm.
       </p>

@@ -96,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-400">
-            © {BRAND.name}. Geen onderdeel van de Rijksoverheid of een gemeente.
+            © {BRAND.name}. Geen onderdeel van de Rijksoverheid of een gemeente. Foto&apos;s: Daniel Rocha en Korede Adenola via Pexels.
           </p>
         </footer>
       </body>

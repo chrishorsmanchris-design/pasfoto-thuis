@@ -1,13 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
 
 const CHECKS = [
-  { label: "Effen lichte achtergrond", ok: true },
-  { label: "Hoofd op de juiste hoogte", ok: true },
-  { label: "Schaduw links van je gezicht", ok: false },
   { label: "Scherp en in kleur", ok: true },
+  { label: "Recht in de camera", ok: true },
+  { label: "Neutrale uitdrukking", ok: true },
+  { label: "Achtergrond is te donker", ok: false },
 ];
 
 /** Laat in een paar seconden zien wat de check doet. Speelt één keer en rust daarna; opnieuw afspelen kan met de knop. */
@@ -24,13 +25,9 @@ export default function HeroCheck() {
         </div>
 
         <div key={run} className="grid gap-0 sm:grid-cols-[1fr_1.1fr]">
-          <div className="relative flex items-end justify-center overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200 px-6 pt-8" aria-hidden="true">
-            <div className="absolute inset-x-8 top-6 bottom-0 rounded-t-[50%] border-4 border-dashed border-white/90" />
-            <div className="relative flex flex-col items-center">
-              <div className="h-24 w-20 rounded-full bg-amber-300" />
-              <div className="-mt-2 h-28 w-44 rounded-t-full bg-accent/80" />
-            </div>
-            <div className="absolute left-0 top-0 h-full w-1/3 bg-gradient-to-r from-slate-900/15 to-transparent" />
+          <div className="relative min-h-72 overflow-hidden bg-slate-200" aria-hidden="true">
+            <Image src="/images/hero-controle.jpg" alt="" fill sizes="(min-width:640px) 260px, 100vw" className="object-cover object-top" priority />
+            <div className="absolute inset-x-[18%] top-[8%] bottom-[18%] rounded-[50%] border-4 border-dashed border-white/90" />
             <div className="hero-scan absolute inset-x-6 top-6 h-0.5 rounded bg-brand shadow-[0_0_14px_3px_rgba(47,138,91,.55)]" />
           </div>
 
@@ -48,7 +45,7 @@ export default function HeroCheck() {
               </li>
             ))}
             <li style={{ animationDelay: "4.1s" }} className="hero-item rounded-xl bg-ink px-3 py-2.5 text-sm text-white">
-              Draai naar het raam en probeer opnieuw. Dat kan zo vaak je wilt.
+              Ga voor een lichte muur staan en probeer opnieuw. Dat kan zo vaak je wilt.
             </li>
           </ul>
         </div>

@@ -70,14 +70,21 @@ export async function handleReview(reviewId: string) {
     incidentId = res.id;
   }
 
-  const canAutoPost =
-    reviewMode() === "auto" && review.source === "google" && (review.rating ?? 0) >= 4 && !out.probleem_gemeld;
+  // Eigen invoer ("handmatig") kan niet via de API geplaatst worden; die blijft concept.
+  const canAutoPost = reviewMode() === "auto" && review.source === "google" && !!review.external_id;
   if (canAutoPost) {
     await postGoogleReply(review.external_id!, out.antwoord);
     await db.from("reviews").update({
       status: "geplaatst", reply_draft: out.antwoord, reply_posted: out.antwoord,
       replied_at: new Date().toISOString(), incident_id: incidentId,
     }).eq("id", review.id);
+    await notifyOwner({
+      title: `Review beantwoord (${review.rating} sterren)`,
+      message: `${review.author_name ?? "Anoniem"}: ${(review.body ?? "").slice(0, 150)}\nAutomatisch beantwoord op Google.${incidentId ? " Er staat een incident open." : ""}`,
+      priority: incidentId ? "default" : "low",
+      tags: ["star", "white_check_mark"],
+      click: `${baseUrl()}/admin/service`,
+    });
     return;
   }
   await db.from("reviews").update({ status: "concept_klaar", reply_draft: out.antwoord, incident_id: incidentId }).eq("id", review.id);

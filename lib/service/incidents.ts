@@ -2,6 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "../supabase";
 import { notifyOwner } from "../notify";
 import { baseUrl } from "../mollie";
+import { workdaysSince } from "../delivery";
 
 export type IncidentType =
   | "foto_afgekeurd" | "zending_vertraagd" | "zending_kwijt" | "printfout" | "betaling_mislukt"
@@ -39,11 +40,19 @@ export async function openIncident(input: {
   needsOwner?: boolean;
   dedupeKey?: string;
   actor?: Actor;
+  /** Pushmelding bij needsOwner of hoge ernst (standaard aan). Zet uit als de aanroeper zelf één melding stuurt. */
+  notify?: boolean;
 }): Promise<{ id: string; created: boolean }> {
   const db = supabaseAdmin();
   if (input.dedupeKey) {
-    const { data: existing } = await db.from("incidents").select("id").eq("dedupe_key", input.dedupeKey).maybeSingle();
-    if (existing) return { id: existing.id, created: false };
+    const { data: existing } = await db.from("incidents").select("id, status").eq("dedupe_key", input.dedupeKey).maybeSingle();
+    if (existing) {
+      // Dezelfde klacht komt terug nadat de agent hem sloot, en nu moet de eigenaar eraan: heropenen.
+      if (input.needsOwner && ["opgelost", "gesloten"].includes(existing.status)) {
+        await setIncidentStatus(existing.id, "geescaleerd", input.actor ?? "systeem", "opnieuw opgepakt na een nieuwe mail");
+      }
+      return { id: existing.id, created: false };
+    }
   }
   const needsOwner = input.needsOwner ?? false;
   const { data, error } = await db
@@ -73,7 +82,7 @@ export async function openIncident(input: {
   }
   await logIncidentEvent(data.id, input.actor ?? "systeem", "aangemaakt", input.summary ?? input.title);
 
-  if (needsOwner || input.severity === "hoog") {
+  if (input.notify !== false && (needsOwner || input.severity === "hoog")) {
     await notifyOwner({
       title: `Incident: ${INCIDENT_LABEL[input.type]}`,
       message: input.title + (needsOwner ? "\nWacht op jouw beslissing." : ""),
@@ -111,19 +120,26 @@ export async function setIncidentStatus(incidentId: string, status: IncidentStat
 
 /**
  * Automatische detectie (draait in de service-cron):
- * - betaalde bestellingen die na 2 dagen nog niet verzonden zijn;
- * - verzonden bestellingen zonder klacht worden niet gevolgd (PostNL-briefpost heeft geen track & trace);
- *   'kwijt' ontstaat dus alleen via een klantmail.
+ * betaalde bestellingen die na 2 werkdagen nog niet verzonden zijn (de site belooft: binnen 1 werkdag naar de
+ * drukker, 2 tot 3 werkdagen in de brievenbus). Weekenden en feestdagen tellen niet mee.
+ * "Kwijt" volgt alleen uit een klantmail: leveringsbevestiging krijgen we niet van de post.
  */
-export async function detectIncidents(): Promise<{ lateToShip: number }> {
+export async function detectIncidents(now = new Date()): Promise<{ lateToShip: number }> {
   const db = supabaseAdmin();
-  const { data: late, error } = await db.from("orders_late_to_ship").select("id, paid_at, name").limit(100);
+  const { data: open, error } = await db
+    .from("orders")
+    .select("id, paid_at, name, status, print_status")
+    .in("status", ["betaald", "geprint"])
+    .not("paid_at", "is", null)
+    .lt("paid_at", new Date(now.getTime() - 2 * 86_400_000).toISOString())
+    .limit(100);
   if (error) throw error;
   let created = 0;
-  for (const o of late ?? []) {
+  for (const o of open ?? []) {
+    if (workdaysSince(new Date(o.paid_at!), now) < 2) continue;
     const res = await openIncident({
       type: "zending_vertraagd",
-      title: `Bestelling ${o.id.slice(0, 8)} (${o.name}) is na 2 dagen nog niet verzonden`,
+      title: `Bestelling ${o.id.slice(0, 8)} (${o.name.trim().split(/\s+/)[0]}) is ${workdaysSince(new Date(o.paid_at!), now)} werkdagen na betaling nog niet verzonden${o.print_status ? ` (drukker: ${o.print_status})` : ""}`,
       severity: "hoog",
       source: "detectie",
       orderId: o.id,

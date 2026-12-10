@@ -35,6 +35,7 @@ export default function PhotoMaker() {
   const [stage, setStage] = useState<Stage>("start");
   const [liveHint, setLiveHint] = useState<string | null>("Camera starten...");
   const [error, setError] = useState<string | null>(null);
+  const [cameraProblem, setCameraProblem] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
   const stopCamera = useCallback(() => {
@@ -48,39 +49,78 @@ export default function PhotoMaker() {
   useEffect(() => {
     if (stage !== "camera") return;
     let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const startedAt = Date.now();
+    let failures = 0;
+    const giveUp = (message: string) => {
+      stop = true;
+      setCameraProblem(message);
+    };
     const loop = async () => {
       const video = videoRef.current;
       if (stop || !video) return;
-      if (video.readyState >= 2) {
+      if (video.paused && video.srcObject) video.play().catch(() => {});
+      if (video.readyState >= 2 && video.videoWidth > 0) {
         try {
-          setLiveHint(hint(await analyseVideoFrame(video)));
+          const next = hint(await analyseVideoFrame(video));
+          if (!stop) {
+            failures = 0;
+            setLiveHint(next);
+          }
         } catch {
-          /* model nog niet klaar */
+          failures++;
+          if (failures >= 3) {
+            giveUp("De gezichtscontrole kon niet worden geladen. Controleer je internetverbinding of upload een foto.");
+          }
         }
+      } else if (Date.now() - startedAt > 10000) {
+        giveUp("De camera geeft geen beeld. Sluit andere apps die de camera gebruiken, of upload een foto.");
       }
-      setTimeout(loop, 200);
+      if (!stop) timer = setTimeout(loop, 200);
     };
     loop();
     return () => {
       stop = true;
+      if (timer) clearTimeout(timer);
     };
   }, [stage]);
 
   async function openCamera() {
     setError(null);
+    setCameraProblem(null);
+    setLiveHint("Camera starten...");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("Deze browser of verbinding staat camera-gebruik niet toe. Upload een foto, of open de pagina in Chrome, Safari of Firefox via https.");
+      return;
+    }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 3840 }, height: { ideal: 2160 } },
-        audio: false,
-      });
+      const stream = await Promise.race([
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false,
+        }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 15000)),
+      ]);
       streamRef.current = stream;
       setStage("camera");
-      getLandmarker();
+      getLandmarker().catch(() => {});
       requestAnimationFrame(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream;
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        video.play().catch(() => {});
       });
-    } catch {
-      setError("We kunnen de camera niet openen. Geef toestemming in je browser of upload een foto.");
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : "";
+      setError(
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "De camera is geblokkeerd. Geef toestemming via het camera-icoon in de adresbalk en probeer opnieuw, of upload een foto."
+          : name === "NotFoundError"
+            ? "We vinden geen camera op dit apparaat. Upload een foto."
+            : name === "NotReadableError"
+              ? "De camera wordt al door een andere app gebruikt. Sluit die app en probeer opnieuw, of upload een foto."
+              : "We kunnen de camera niet starten. Controleer de toestemming in je browser of upload een foto.",
+      );
     }
   }
 
@@ -99,6 +139,12 @@ export default function PhotoMaker() {
     }
     setResult(json);
     setStage("result");
+  }
+
+  function leaveCamera() {
+    stopCamera();
+    setCameraProblem(null);
+    setStage("start");
   }
 
   async function capture() {
@@ -192,10 +238,29 @@ export default function PhotoMaker() {
             </p>
           </div>
           <div className="flex justify-center p-5">
-            <button onClick={capture} disabled={liveHint !== null} className="btn-primary disabled:opacity-40">
+            <button onClick={capture} disabled={liveHint !== null || cameraProblem !== null} className="btn-primary disabled:opacity-40">
               Foto maken
             </button>
           </div>
+          {cameraProblem && (
+            <div className="border-t border-slate-200 bg-amber-50 p-5 text-center text-sm text-amber-900">
+              <p>{cameraProblem}</p>
+              <div className="mt-3 flex flex-wrap justify-center gap-3">
+                <button
+                  onClick={() => {
+                    leaveCamera();
+                    setTimeout(() => fileRef.current?.click(), 50);
+                  }}
+                  className="btn-primary"
+                >
+                  Foto uploaden
+                </button>
+                <button onClick={leaveCamera} className="btn-secondary">
+                  Terug
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

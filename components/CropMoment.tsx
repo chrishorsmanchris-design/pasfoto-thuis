@@ -8,7 +8,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // Alles in procenten van de foto (2:3). Eindkader: 35:45 om het hoofd.
-const END = { x: 13.9, y: 11, w: 72.3, h: 62 };
+const END = { x: 9.7, y: 13.5, w: 80.5, h: 69 };
 
 const PHASES = [
   { until: 0.3, title: "Je selfie", text: "Gewoon thuis gemaakt. Er is veel ruimte om je heen en je hoofd is klein in beeld." },

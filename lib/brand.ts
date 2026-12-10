@@ -2,5 +2,5 @@
 export const BRAND = {
   name: "IDphotolab",
   tagline: "Je pasfoto of ID-foto, thuis gemaakt en in de bus.",
-  email: "hallo@idphotolab.nl",
+  email: "contact@idphotolab.nl",
 } as const;

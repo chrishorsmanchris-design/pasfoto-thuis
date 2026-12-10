@@ -13,11 +13,12 @@ De code leest de site-URL uit `NEXT_PUBLIC_BASE_URL` (sitemap, robots, metadata,
 4. Voeg de records uit stap 2 toe en verwijder het standaard A-record of de parkeerpagina die er staat.
 5. Zet DNSSEC alleen aan als je dat wilt; het werkt zonder.
 
-**Mail hallo@idphotolab.nl**
-6. Eenvoudigst: maak in TransIP een mailbox of alias `hallo@idphotolab.nl` die naar je eigen adres doorstuurt (Domeinen > E-mail). Dan werken MX-records vanzelf.
-7. Voeg SPF toe als TXT-record op `idphotolab.nl`, passend bij de mailprovider (bij TransIP-mail: `v=spf1 include:_spf.transip.email ~all`; controleer de exacte waarde in hun paneel). Zet daarna ook DKIM en DMARC (`v=DMARC1; p=none; rua=mailto:hallo@idphotolab.nl`) aan, anders komt mail van de site (orderbevestigingen) sneller in de spam.
+**Mail contact@idphotolab.nl** (zelfde opzet als Keukenkastje)
+6. TransIP: bestel de Doorstuurservice voor idphotolab.nl (circa 7,99 per jaar volgens de TransIP-site) en stel `contact@idphotolab.nl` in op doorsturen naar je Gmail. Gratis alternatief: ImprovMX met MX-records in TransIP.
+7. Gmail: Instellingen > Accounts > "Een ander e-mailadres toevoegen" > `contact@idphotolab.nl`, bevestig met de Google-code in je inbox. Dan kun je ook als contact@ antwoorden.
+8. Laat de bestaande SPF-, DKIM- en DMARC-records staan. Controleer na het doorsturen of orderbevestigingen niet in de spam komen; pas SPF alleen aan als daar een reden voor is.
 
 **Mollie**
-8. Vul bij het live-profiel de website `https://idphotolab.nl` in. De webhook wordt automatisch `https://idphotolab.nl/api/mollie/webhook`.
+9. Vul bij het live-profiel de website `https://idphotolab.nl` in. De webhook wordt automatisch `https://idphotolab.nl/api/mollie/webhook`.
 
 Niets hiervan is uitgevoerd; het zijn instructies.

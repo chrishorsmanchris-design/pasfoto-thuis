@@ -35,7 +35,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "Op wat voor papier worden de pasfoto's gedrukt?",
-    a: "Op glad fotopapier van hoge kwaliteit, met minimaal 400 dpi, zoals de Rijksoverheid eist. Je krijgt een vel van 10 x 15 cm met zes pasfoto's van 35 x 45 mm en snijtekens.",
+    a: "Op glad fotopapier, met minimaal 400 dpi, zoals de Rijksoverheid eist. Je krijgt een vel van 10 x 15 cm met zes pasfoto's van 35 x 45 mm en snijtekens.",
   },
   {
     q: "Wat gebeurt er met mijn foto?",

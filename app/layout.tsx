@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: { default: `Pasfoto thuis maken | ${BRAND.name}`, template: `%s | ${BRAND.name}` },
   openGraph: { locale: "nl_NL", siteName: BRAND.name, type: "website" },
   description:
-    "Maak je pasfoto voor paspoort of ID-kaart thuis met je telefoon. Gratis controle op de officiële eisen, daarna printen en bezorgen in je brievenbus.",
+    "Maak je pasfoto voor paspoort of ID-kaart thuis met je telefoon. We checken hem gratis op de eisen van de Rijksoverheid. 6 pasfoto's voor €9,95, in je brievenbus.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

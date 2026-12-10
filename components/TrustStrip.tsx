@@ -1,8 +1,8 @@
 const ITEMS = [
-  { title: "Gratis proberen", text: "Betalen pas na de controle" },
+  { title: "Gratis proberen", text: "Je betaalt pas na de check" },
   { title: "Geen account nodig", text: "Klaar in een paar minuten" },
-  { title: "Gratis verzending", text: "In NL, BE en DE" },
-  { title: "Afkeurgarantie", text: "Gratis nieuwe set" },
+  { title: "Gratis verzending", text: "In Nederland, via de brievenbus" },
+  { title: "Afkeurgarantie", text: "Gratis nieuwe set bij afkeur" },
 ];
 
 export default function TrustStrip() {
@@ -17,7 +17,7 @@ export default function TrustStrip() {
         ))}
       </div>
       <p className="mx-auto max-w-6xl px-6 pb-5 text-sm text-slate-500">
-        Betalen met iDEAL, creditcard of Apple Pay · Bezorging via de brievenbus
+        Betalen met iDEAL, creditcard of Apple Pay
       </p>
     </div>
   );

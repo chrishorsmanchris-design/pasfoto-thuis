@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CtaBand from "@/components/CtaBand";
+import FrameTester from "@/components/interactive/FrameTester";
 import { GUIDES, getGuide } from "@/lib/content/guides";
 
 export function generateStaticParams() {
@@ -48,6 +49,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             )}
           </section>
         ))}
+        {guide.slug === "pasfoto-eisen" && (
+          <section className="mt-10">
+            <h2 className="text-2xl font-semibold">Probeer de maatvoering zelf</h2>
+            <p className="mb-6 mt-3 text-slate-700">
+              Schuif een voorbeeld of je eigen foto in het kader en zie of kin en kruin op de goede hoogte staan.
+            </p>
+            <FrameTester />
+          </section>
+        )}
         <section className="mt-12 rounded-2xl bg-white p-5 text-sm ring-1 ring-slate-100">
           <h2 className="font-semibold">Bronnen</h2>
           <ul className="mt-2 space-y-1">

@@ -4,22 +4,27 @@ import PricingCards from "@/components/PricingCards";
 import TrustStrip from "@/components/TrustStrip";
 import CtaBand from "@/components/CtaBand";
 import MobileCta from "@/components/MobileCta";
+import CountryChecker from "@/components/interactive/CountryChecker";
+import FrameTester from "@/components/interactive/FrameTester";
+import PackagePicker from "@/components/interactive/PackagePicker";
 import { FAQ } from "@/lib/content/faq";
 import { GUIDES } from "@/lib/content/guides";
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGES, euro } from "@/lib/packages";
 import { BRAND } from "@/lib/brand";
 
+const BASIS = PACKAGES.reduce((a, b) => (a.priceCents <= b.priceCents ? a : b));
+
 const USPS = [
-  "Volgens de officiële Nederlandse eisen",
-  "Binnen 2 tot 3 werkdagen in je brievenbus",
-  "Onbeperkt gratis proberen",
-  "Gratis nieuwe set bij afkeur",
+  "Gecontroleerd op de eisen van de Rijksoverheid",
+  "Meestal binnen 2 tot 3 werkdagen in je brievenbus",
+  "Zo vaak opnieuw proberen als je wilt",
+  "Gratis nieuwe set als de gemeente hem afkeurt",
 ];
 
 const STEPS = [
-  { title: "Maak een selfie", text: "Met je telefoon of laptop. We begeleiden je live tot de foto goed is." },
-  { title: "Wij controleren en snijden bij", text: "Automatische check op achtergrond, licht, houding en maat: 35 x 45 mm." },
-  { title: "In je brievenbus", text: "Gedrukt op glad fotopapier en binnen 1 werkdag verstuurd." },
+  { title: "Maak de foto", text: "Met je telefoon of laptop. Terwijl je in beeld staat, zie je wat er nog moet: dichterbij, meer licht, hoofd recht." },
+  { title: "Wij checken en snijden bij", text: "Op achtergrond, licht, houding en maat. Klopt het, dan snijden we hem bij op 35 x 45 mm." },
+  { title: "Zes foto's in de bus", text: "Gedrukt op glad fotopapier, met snijtekens. Binnen 1 werkdag na betaling gaat je bestelling naar de drukker." },
 ];
 
 
@@ -43,7 +48,7 @@ const TIPS = [
 const DOCS = [
   { title: "Paspoort", text: "Geprinte pasfoto mee naar de gemeente, niet ouder dan 6 maanden.", href: "/gids/pasfoto-paspoort" },
   { title: "ID-kaart", text: "Dezelfde eisen als het paspoort. Eén vel is genoeg voor beide.", href: "/gids/pasfoto-id-kaart" },
-  { title: "Rijbewijs aan de balie", text: "Geschikt voor verlengen aan het loket; niet voor online verlengen.", href: "/gids/pasfoto-rijbewijs" },
+  { title: "Rijbewijs aan de balie", text: "Geschikt als je aan het loket verlengt. Online verlengen vraagt een digitale foto van een RDW-erkende fotograaf.", href: "/gids/pasfoto-rijbewijs" },
 ];
 
 const COMPARE = [
@@ -90,14 +95,16 @@ export default function Home() {
       <section className="bg-gradient-to-b from-white to-slate-50">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
           <div>
-            <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+            <p className="text-sm font-semibold text-accent">Pasfoto voor paspoort en ID-kaart</p>
+            <h1 className="mt-3 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
               <span className="text-accent">Je pasfoto,</span>
               <br />
               thuis gemaakt en in de bus.
             </h1>
             <p className="mt-6 max-w-xl text-xl text-slate-600">
-              Maak je officiële pasfoto met je telefoon of laptop. Gratis proberen tot hij goed is; wij printen hem
-              en bezorgen hem in je brievenbus.
+              Maak de foto met je telefoon of laptop. We checken hem meteen op de eisen van de Rijksoverheid en je
+              probeert opnieuw tot alles klopt. Pas dan betaal je: {BASIS.photos} pasfoto&apos;s voor{" "}
+              {euro(BASIS.priceCents)}, printen en verzending in Nederland inbegrepen.
             </p>
 
             <div className="mt-8 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
@@ -111,12 +118,13 @@ export default function Home() {
 
             <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/maken" className="btn-primary text-lg">
-                Direct beginnen →
+                Maak je pasfoto →
               </Link>
               <Link href="#hoe-werkt-het" className="btn-secondary text-lg">
                 Hoe werkt het?
               </Link>
             </div>
+            <p className="mt-3 text-sm text-slate-500">Proberen is gratis en zonder account. Je betaalt pas na de check.</p>
 
             <ul className="mt-8 grid gap-3 text-slate-700 sm:grid-cols-2">
               {USPS.map((u) => (
@@ -140,10 +148,10 @@ export default function Home() {
                   <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-2xl text-accent shadow">
                     ◉
                   </span>
-                  <p className="mt-4 font-semibold">Klaar voor je pasfoto?</p>
-                  <p className="mt-1 max-w-[14rem] text-sm text-slate-500">We helpen je live tot de foto perfect is</p>
+                  <p className="mt-4 font-semibold">Ga voor een lichte muur staan</p>
+                  <p className="mt-1 max-w-[14rem] text-sm text-slate-500">Je ziet live wat er nog moet tot de foto aan de eisen voldoet</p>
                   <Link href="/maken" className="btn-primary mt-6">
-                    Gratis proberen
+                    Camera openen
                   </Link>
                 </div>
               </div>
@@ -173,10 +181,11 @@ export default function Home() {
       <section className="bg-white py-16">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2">
           <div>
-            <h2 className="text-3xl font-bold">Wij controleren wat de gemeente controleert</h2>
+            <h2 className="text-3xl font-bold">Dezelfde eisen als aan de balie</h2>
             <p className="mt-4 text-slate-600">
-              Na het maken van je foto toetsen we hem op de officiële eisen van de Rijksoverheid. Je ziet per punt of
-              het goed is, en wat je kunt verbeteren. Pas als alles klopt, kun je bestellen.
+              De medewerker van de gemeente legt je foto naast de eisen van de Rijksoverheid. Wij doen dat eerst. Je
+              ziet per punt of het goed is en wat je kunt verbeteren, en je kunt pas bestellen als alles klopt. Keurt
+              de gemeente hem toch af, dan krijg je gratis een nieuwe set.
             </p>
             <Link href="/gids/pasfoto-eisen" className="mt-6 inline-block font-semibold text-accent underline">
               Alle pasfoto-eisen bekijken
@@ -193,7 +202,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold">Tips voor een goede foto</h2>
+        <h2 className="text-3xl font-bold">Zo lukt het in één keer</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {TIPS.map((t) => (
             <div key={t.title} className="rounded-2xl bg-white p-6 ring-1 ring-slate-100">
@@ -201,6 +210,14 @@ export default function Home() {
               <p className="mt-2 text-slate-600">{t.text}</p>
             </div>
           ))}
+        </div>
+        <div id="kader" className="mt-14 scroll-mt-24">
+          <h3 className="text-2xl font-bold">Probeer het kader</h3>
+          <p className="mb-6 mt-2 max-w-2xl text-slate-600">
+            Zie hoe groot je hoofd op een pasfoto moet staan. Schuif en zoom tot alles groen is, met het voorbeeld of met
+            een foto van jezelf.
+          </p>
+          <FrameTester />
         </div>
       </section>
 
@@ -216,12 +233,24 @@ export default function Home() {
               </Link>
             ))}
           </div>
+          <div id="landen" className="mt-14 scroll-mt-24">
+            <h3 className="text-2xl font-bold">Vraag je je paspoort in een ander land aan?</h3>
+            <p className="mb-6 mt-2 max-w-2xl text-slate-600">
+              Niet elk land neemt een geprinte pasfoto aan. Kies het land waar je je document aanvraagt en zie meteen
+              of een thuisgemaakte foto mag en welke eisen gelden.
+            </p>
+            <CountryChecker />
+          </div>
         </div>
       </section>
 
       <section id="prijzen" className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-3xl font-bold">Prijzen</h2>
-        <p className="mb-10 mt-2 text-slate-600">Eén vaste prijs, inclusief printen en verzending.</p>
+        <p className="mb-10 mt-2 text-slate-600">
+          Printen en verzending in Nederland zitten in de prijs. Je betaalt pas nadat je foto is goedgekeurd.
+        </p>
+        <PackagePicker />
+        <h3 className="mb-6 mt-14 text-2xl font-bold">Alle pakketten</h3>
         <PricingCards />
       </section>
 

@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { fulfilPaidOrder } from "@/lib/fulfil";
 import { notifyOwner } from "@/lib/notify";
 import { openIncident } from "@/lib/service/incidents";
+import { sendOrderConfirmationSafe } from "@/lib/orderMail";
 import { euro, getPackage } from "@/lib/packages";
 
 
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   const db = supabaseAdmin();
   const { data: order } = await db
     .from("orders")
-    .select("id, status, package_id, amount_cents, name")
+    .select("id, status, package_id, amount_cents, name, digital_addon, country")
     .eq("mollie_payment_id", id)
     .single();
   if (!order) return new NextResponse(null, { status: 200 }); // onbekend: niets doen
@@ -45,18 +46,18 @@ export async function POST(request: Request) {
     }
     await notifyOwner({
       title: "Nieuwe bestelling",
-      message: `${getPackage(order.package_id)?.name ?? order.package_id}, ${euro(order.amount_cents)} - ${order.name}`,
+      message: `${getPackage(order.package_id)?.name ?? order.package_id}${order.digital_addon ? " + digitaal" : ""}, ${euro(order.amount_cents)} - ${order.name.trim().split(/\s+/)[0]}${order.country !== "NL" ? ` (${order.country})` : ""}`,
       tags: ["moneybag"],
       click: `${baseUrl()}/admin`,
     });
-    // TODO: bevestigingsmail sturen (Resend/Postmark) en bij digital_addon de JPEG meesturen.
+    await sendOrderConfirmationSafe(order.id, order.digital_addon);
   } else if (["canceled", "expired", "failed"].includes(payment.status) && order.status === "open") {
     await db.from("orders").update({ status: payment.status === "canceled" ? "geannuleerd" : "verlopen" }).eq("id", order.id);
     // Afgebroken of verlopen betalingen zijn normaal; alleen een geweigerde betaling loggen we.
     if (payment.status === "failed") {
       await openIncident({
         type: "betaling_mislukt",
-        title: `Betaling geweigerd voor bestelling ${order.id.slice(0, 8)} (${order.name})`,
+        title: `Betaling geweigerd voor bestelling ${order.id.slice(0, 8)}`,
         severity: "laag",
         source: "detectie",
         orderId: order.id,

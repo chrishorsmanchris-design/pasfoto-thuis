@@ -4,7 +4,9 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
 import { INCIDENT_LABEL, type IncidentType } from "@/lib/service/incidents";
 import { reviewMode, serviceMode } from "@/lib/service/policy";
-import { AddReview, IncidentActions, ReviewDraft, TicketDraft } from "@/components/ServiceActions";
+import { AddReview, IncidentActions, ReviewDraft, TestNotify, TicketDraft } from "@/components/ServiceActions";
+import { googleConfigured } from "@/lib/service/reviews";
+import { baseUrl } from "@/lib/mollie";
 
 export const metadata = { title: "Klantenservice", robots: { index: false } };
 
@@ -137,6 +139,40 @@ async function Reviews() {
   );
 }
 
+/** Welke instellingen staan er? Alleen aanwezig of niet, nooit de waarde. */
+function Config() {
+  const on = (v?: string) => !!v;
+  const e = process.env;
+  const rows: [string, boolean, string][] = [
+    ["Claude API (ANTHROPIC_API_KEY)", on(e.ANTHROPIC_API_KEY), "zonder dit kan de agent niet lezen of schrijven"],
+    ["Postmark verzenden (POSTMARK_SERVER_TOKEN)", on(e.POSTMARK_SERVER_TOKEN), "zonder dit gaan er geen mails uit"],
+    ["Postmark ontvangen (INBOUND_WEBHOOK_TOKEN)", on(e.INBOUND_WEBHOOK_TOKEN), "zonder dit weigert de webhook alle mail"],
+    ["Meldingen (NTFY_TOPIC)", on(e.NTFY_TOPIC), "zonder dit geen pushmeldingen"],
+    ["Cron (CRON_SECRET)", on(e.CRON_SECRET), "zonder dit draaien de dagelijkse controles niet"],
+    ["Google-reviews (GOOGLE_*)", googleConfigured(), "optioneel; zonder dit voer je reviews zelf in"],
+    ["Antwoord-aan-adres (MAIL_REPLY_TO)", on(e.MAIL_REPLY_TO), "alleen nodig bij route 2 (zie docs/serviceagent.md)"],
+  ];
+  const mollie = e.MOLLIE_API_KEY?.startsWith("live_") ? "live" : e.MOLLIE_API_KEY?.startsWith("test_") ? "test" : "niet ingesteld";
+  return (
+    <details className="mt-4 rounded-xl border bg-white p-4 text-sm">
+      <summary className="cursor-pointer font-medium">Instellingen controleren</summary>
+      <ul className="mt-3 space-y-1">
+        {rows.map(([name, ok, note]) => (
+          <li key={name}>
+            <span className={ok ? "text-emerald-700" : "text-slate-400"}>{ok ? "✓" : "✗"}</span> {name}{" "}
+            {!ok && <span className="text-xs text-slate-500">({note})</span>}
+          </li>
+        ))}
+        <li>Mollie: {mollie}</li>
+      </ul>
+      <p className="mt-3 text-xs text-slate-500">
+        Webhook voor Postmark: <code>{baseUrl()}/api/inbound/email?token=&lt;INBOUND_WEBHOOK_TOKEN&gt;</code>
+      </p>
+      <div className="mt-3"><TestNotify /></div>
+    </details>
+  );
+}
+
 export default function ServicePage() {
   return (
     <section className="mx-auto max-w-5xl px-6 py-10">
@@ -148,6 +184,7 @@ export default function ServicePage() {
         Mail: {serviceMode() === "auto" ? "laag-risico-antwoorden gaan automatisch" : "alle antwoorden wachten op jouw goedkeuring"} ·
         Reviews: {reviewMode() === "auto" ? "4-5 sterren automatisch" : "alles als concept"}
       </p>
+      <Config />
       <h2 className="mt-8 text-lg font-semibold">Incidenten</h2>
       <Suspense fallback={<p className="mt-3 text-slate-500">Laden...</p>}><Incidents /></Suspense>
       <h2 className="mt-10 text-lg font-semibold">Klantmail</h2>

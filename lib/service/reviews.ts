@@ -78,6 +78,13 @@ export async function handleReview(reviewId: string) {
       status: "geplaatst", reply_draft: out.antwoord, reply_posted: out.antwoord,
       replied_at: new Date().toISOString(), incident_id: incidentId,
     }).eq("id", review.id);
+    await notifyOwner({
+      title: `Review beantwoord (${review.rating} sterren)`,
+      message: `${review.author_name ?? "Anoniem"}: ${(review.body ?? "").slice(0, 150)}\nAutomatisch beantwoord op Google.`,
+      priority: "low",
+      tags: ["star", "white_check_mark"],
+      click: `${baseUrl()}/admin/service`,
+    });
     return;
   }
   await db.from("reviews").update({ status: "concept_klaar", reply_draft: out.antwoord, incident_id: incidentId }).eq("id", review.id);

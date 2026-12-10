@@ -1,87 +1,116 @@
-# Serviceagent: ontwerp
+# Serviceagent IDphotolab
 
-De serviceagent handelt klantcontact af: klantmail beantwoorden, incidenten registreren en opvolgen, en reviews beantwoorden. Daarnaast krijgt de eigenaar pushmeldingen bij een nieuwe bestelling en bij incidenten die aandacht nodig hebben.
+De serviceagent handelt klantcontact af: klantmail beantwoorden, incidenten registreren en opvolgen, en reviews beantwoorden. Jij krijgt pushmeldingen op je telefoon. Beheer: `/admin/service`.
 
-## Architectuur
+## Hoe het werkt
 
 ```
-klant mailt hallo@...  ──doorsturen──►  Postmark Inbound  ──webhook──►  /api/inbound/email
-                                                                          │ ticket + bericht opslaan (Supabase)
-                                                                          ▼ (na het antwoord aan Postmark)
-                                                    lib/service/agent.ts: bestellingen opzoeken, Claude-analyse
-                                                                          │
-                       lib/service/policy.ts (code beslist) ◄─────────────┘
-                         ├─ laag risico + SERVICE_MODE=auto ──► direct versturen via Postmark
-                         ├─ anders ──► concept in /admin/service
-                         └─ escalatie ──► incident 'wacht op jou' + pushmelding (ntfy)
+klant mailt contact@idphotolab.nl ──► Postmark (inbound) ──► /api/inbound/email
+                                                              │ ticket + bericht opslaan
+                                                              ▼
+                                   lib/service/agent.ts: bestellingen zoeken (e-mailadres of bestelnummer),
+                                   Claude-analyse en conceptantwoord
+                                                              │
+                              lib/service/rules.ts (code beslist, niet het model)
+                                ├─ mag automatisch + SERVICE_MODE=auto ──► direct versturen via Postmark
+                                ├─ anders ──► concept in /admin/service
+                                └─ eigenaar moet beslissen ──► incident "wacht op jou"
+                                                              ▼
+                                                    één ntfy-melding per mail
 
-Mollie-webhook ──► betaald: pushmelding "Nieuwe bestelling"; printvel mislukt: incident (hoog)
-                └► geweigerd: incident (laag)
-Dagelijkse cron /api/cron/service ──► detectie (betaald maar na 2 dagen niet verzonden),
-                                      hangende tickets opnieuw, Google-reviews ophalen + concept
+Mollie-webhook ──► betaald: bevestigingsmail (met bestelnummer en eventueel het digitale bestand) + melding
+Print-status (Print API) ──► verzonden: verzendmail met trackinglink
+Dagelijkse cron /api/cron/service ──► niet verzonden na 2 werkdagen, hangende tickets en bevestigingen
+                                      opnieuw, Google-reviews ophalen
 ```
 
-De agent is bewust een **workflow** en geen vrij rondlopende agent: per mail is er één Claude-aanroep (Opus 5.5, gestructureerde output) met alle bestelgegevens die bij de afzender of het bestelnummer passen. Claude levert categorie, risico, eventueel incident, voorgestelde actie en een conceptantwoord. Wat er daarna gebeurt, bepaalt de code in `lib/service/policy.ts`. De agent kan dus zelf geen geld terugstorten, bestellingen wijzigen of mail sturen buiten deze regels, ook niet als een klant dat in een mail probeert af te dwingen.
+De agent is een workflow, geen vrij rondlopende agent: per mail één Claude-aanroep (Opus 5.5, gestructureerde uitvoer). Claude levert categorie, risico, incident, voorgestelde actie en een conceptantwoord. Wat er daarna gebeurt bepaalt `lib/service/rules.ts`, getest in `scripts/test-service.ts`. De agent kan dus zelf niets terugbetalen, wijzigen of toezeggen buiten die regels, ook niet als een klant daarom vraagt.
 
-## Tabellen
-
-Migratie `supabase/migrations/20261208220000_service_agent.sql`:
-
-| Tabel | Inhoud |
-|---|---|
-| `incidents` | type, status (nieuw, in_behandeling, wacht_op_klant, geescaleerd, opgelost, gesloten), ernst, bron (klant, detectie, beheer), bestelling, voorgestelde actie, `needs_owner` |
-| `incident_events` | tijdlijn per incident (aangemaakt, statuswissel, notitie, actie) |
-| `tickets` | e-mailgesprek per klant; status nieuw, concept_klaar, beantwoord, wacht_op_beheer, gesloten |
-| `ticket_messages` | berichten in, uit en concept, met de volledige analyse van de agent |
-| `reviews` | Google of handmatig, sterren, tekst, concept- en geplaatst antwoord |
+Bestellingen die de agent opzoekt: die van het afzenderadres, en die met een bestelnummer in de mail (de eerste 8 tekens van het bestel-id, staat in de bevestigingsmail). Hoort een bestelnummer bij een ander e-mailadres, dan geeft de agent geen details en escaleert hij.
 
 ## Wat de agent zelf mag
 
-| Situatie | Zelfstandig | Escaleert naar de eigenaar |
+| Situatie | Zelfstandig | Naar jou |
 |---|---|---|
-| Vraag over product, prijs, levertijd, status van een bestelling | Antwoorden (in auto-modus direct, anders concept) | Als het antwoord niet in de feiten staat |
-| Foto afgekeurd door de gemeente, post niet aangekomen | Incident openen, gratis herdruk toezeggen als de herdrukgarantie geldt (verzonden, binnen 30 dagen, printvel nog aanwezig); pushmelding "Herdruk nodig" | Buiten de garantie of bestelling onbekend |
-| Betaling mislukt | Uitleggen dat er niets is afgeschreven en dat opnieuw bestellen kan | Dubbel betaald |
-| Terugbetaling, annuleren, adres wijzigen | Nooit | Altijd, klant krijgt "je hoort binnen 1 werkdag van ons" |
-| Privacyverzoek (inzage, verwijderen), klacht, boze klant, juridische dreiging | Nooit | Altijd |
-| Spam, automatische mails | Negeren | Nee |
+| Vraag over product, prijs, levertijd, betaling, status van een bestelling (met verwachte leverdatum en trackinglink) | Antwoorden (in automodus direct, anders concept) | Als het antwoord niet in de feiten staat |
+| Bestelling is na 7 werkdagen niet binnen (de belofte op /verzending) | Gratis nieuwe set toezeggen; jij verstuurt hem (melding "Nieuwe set versturen") | Als het nog geen 7 werkdagen zijn |
+| Afkeur door de gemeente (afkeurgarantie) | Concept schrijven en ontbrekende gegevens vragen | Altijd: uitzonderingen (ongeschikt document, foto ouder dan 6 maanden) en de gratis link regel jij |
+| Beschadigd, verkeerde maat, printfout | Concept | Altijd |
+| Terugbetaling, annuleren, adres wijzigen, privacyverzoek, klacht, boze klant | Nooit | Altijd |
+| Spam en automatische mails | Negeren | Nee |
 | Review 4-5 sterren | Bij `REVIEW_MODE=auto` direct plaatsen op Google | Nee |
 | Review 1-3 sterren of met een concreet probleem | Concept schrijven | Altijd (incident + melding) |
 
-**Standaard staat alles op concept** (`SERVICE_MODE=concept`, `REVIEW_MODE=concept`): elk antwoord wacht op een klik in `/admin/service`, waar je het kunt aanpassen. Zet `SERVICE_MODE=auto` pas als de concepten een paar weken goed zijn. De feiten die de agent gebruikt (levertijd, herdrukgarantie, wat niet via mail kan) staan in `SERVICE_FACTS` in `lib/service/policy.ts`; controleer die eerst.
+Standaard staat alles op **concept** (`SERVICE_MODE=concept`): elk antwoord wacht op een klik in `/admin/service`, waar je het kunt aanpassen. Zet `SERVICE_MODE=auto` pas na een paar weken goede concepten. De feiten die de agent mag gebruiken staan in `SERVICE_FACTS` in `lib/service/policy.ts` en volgen de site (levertijd 2 tot 3 werkdagen, 7 werkdagen, garantie, prijzen, privacy). Wijzig je de site, wijzig dat blok mee.
 
-## Pushmeldingen
+Een klant die in 24 uur meer dan 8 mails stuurt, wordt niet meer automatisch afgehandeld (spam, mailloops, kosten).
 
-[ntfy](https://ntfy.sh): gratis, geen account nodig, app voor iOS en Android. Installeer de app, abonneer op een lang willekeurig onderwerp en zet dat in `NTFY_TOPIC`. Meldingen bij:
+## Pushmeldingen (ntfy)
 
-- nieuwe betaalde bestelling;
-- incident met ernst hoog of dat op jou wacht;
-- klantmail die op jouw beslissing wacht;
-- herdruk nodig;
-- nieuwe review.
+| Gebeurtenis | Melding |
+|---|---|
+| Nieuwe betaalde bestelling | "Nieuwe bestelling": pakket, bedrag, voornaam |
+| Agent beantwoordt een vraag zelf | "Vraag beantwoord" |
+| Agent beantwoordt en jij moet een nieuwe set versturen | "Nieuwe set versturen" (hoge prioriteit) |
+| Antwoord als concept klaar | "Concept klaar" |
+| Iets wat jij moet beslissen | "Klantmail wacht op jou" (hoge prioriteit) |
+| Incident: niet verzonden na 2 werkdagen, printpartner houdt bestelling vast, printvel maken mislukt, bevestiging met digitaal bestand mislukt | Incidentmelding (hoge prioriteit) |
+| Nieuwe review (concept klaar), of automatisch beantwoord | "Nieuwe review" / "Review beantwoord" |
 
-Iedereen die de onderwerpnaam kent kan meelezen; de berichten bevatten daarom alleen een korte titel, pakket en voornaam. Wil je dat afschermen, gebruik dan een ntfy-account met `NTFY_TOKEN` of een eigen ntfy-server.
+Meldingen bevatten bewust alleen voornaam en pakket, geen adres of e-mailadres. Iedereen die de onderwerpnaam kent kan meelezen, dus maak hem lang en willekeurig.
+
+## Inkomende mail zonder IMAP
+
+Zoho Mail Free heeft volgens de community van Zoho geen IMAP, POP of doorsturen meer ([bron](https://help.zoho.com/portal/en/community/topic/imap-email-forwarding-pop-now-only-available-in-paid-accounts); controleer in je eigen account). De agent kan de mailbox dus niet uitlezen, en doorsturen naar de agent kan niet. Daarom ontvangt Postmark de mail en stuurt die per webhook naar de site.
+
+**Route 1 (aanbevolen): MX van idphotolab.nl naar Postmark.**
+Alle mail naar `@idphotolab.nl` gaat dan naar Postmark en daarna naar `/api/inbound/email`; jij leest en beantwoordt alles in `/admin/service` en via meldingen. Gevolg: de Zoho-mailbox ontvangt niets meer, dus gebruik hem niet meer voor `contact@`. Bevestigingen, verzendmails en antwoorden gaan al via Postmark uit.
+
+**Route 2 (Zoho blijft): alleen antwoorden op onze mails gaan naar de agent.**
+Maak een subdomein `mail.idphotolab.nl` met MX naar Postmark en zet `MAIL_REPLY_TO=hulp@mail.idphotolab.nl`. Klanten die op een automatische mail antwoorden komen bij de agent; wie naar `contact@idphotolab.nl` mailt komt bij Zoho terecht en de agent ziet dat niet (je kunt zo'n mail handmatig doorsturen naar `hulp@mail.idphotolab.nl`). Het contactadres op de site blijft dan `contact@idphotolab.nl`, dus de belangrijkste route (klant mailt jou) blijft buiten de agent.
+
+## Stappenplan voor jou
+
+Volgorde is zo gekozen dat er pas op het laatst iets verandert aan je bestaande mail (stap 5).
+
+1. **Database**: voer in Supabase (SQL-editor) de migraties uit die nog niet zijn uitgevoerd, in volgorde: `20261208220000_service_agent.sql`, `20261210220000_print_status.sql`, `20261211100000_confirmation_mail.sql`.
+2. **ntfy** (gratis):
+   - Installeer de app *ntfy* (iOS of Android) en kies *Abonneren op onderwerp*.
+   - Verzin een onderwerp, bijvoorbeeld `idphotolab-` plus de uitvoer van `openssl rand -hex 10`. Abonneer je daarop in de app (standaardserver ntfy.sh).
+   - Zet dat onderwerp in Vercel als `NTFY_TOPIC`. Test na de volgende deploy met *Stuur testmelding* onder *Instellingen controleren* in `/admin/service`.
+3. **Postmark** (postmarkapp.com, gratis tot 100 mails per maand, verzonden en ontvangen samen; daarna vanaf ongeveer $15 per maand voor 10.000):
+   - Maak een account en een *Server* aan (bijvoorbeeld "IDphotolab").
+   - Onder *Sender Signatures* voeg je het domein `idphotolab.nl` toe. Postmark geeft een DKIM-record (TXT) en een Return-Path-record (CNAME); zet die bij je domeinbeheerder. Wacht tot Postmark beide als *Verified* toont. Dit raakt je bestaande Zoho-mail niet.
+   - Nieuwe Postmark-accounts staan eerst in een testmodus; vraag de goedkeuring aan (*Request approval*) zodat je naar klanten kunt mailen.
+   - Server, *API Tokens*: kopieer het *Server API token* naar Vercel als `POSTMARK_SERVER_TOKEN`.
+4. **Vercel-variabelen** (Settings, Environment Variables; waarden zelf invullen, ik heb niets ingevuld):
+   - `POSTMARK_SERVER_TOKEN` en `NTFY_TOPIC` (hierboven).
+   - `INBOUND_WEBHOOK_TOKEN`: een willekeurige string, bijvoorbeeld uit `openssl rand -hex 24`.
+   - `SERVICE_MODE=concept` en `REVIEW_MODE=concept`.
+   - `NEXT_PUBLIC_BASE_URL=https://idphotolab.nl` en `CRON_SECRET` (waarschijnlijk al gezet).
+   - `ANTHROPIC_API_KEY` (staat al voor de fotocontrole).
+   - Alleen bij route 2: `MAIL_REPLY_TO=hulp@mail.idphotolab.nl`. `MAIL_FROM` mag leeg blijven (dan `IDphotolab <contact@idphotolab.nl>`).
+   - Daarna opnieuw deployen. Onder *Instellingen controleren* in `/admin/service` zie je wat ontbreekt.
+5. **Inkomende mail** (Postmark, Server, *Inbound* stream, *Settings*):
+   - Webhook: `https://idphotolab.nl/api/inbound/email?token=<jouw INBOUND_WEBHOOK_TOKEN>`.
+   - Route 1: zet bij *Inbound Domain Forwarding* het domein `idphotolab.nl`, en vervang bij je domeinbeheerder de MX-records van Zoho door één MX-record met prioriteit 10 naar `inbound.postmarkapp.com`. Doe dit op een rustig moment: mail die tijdens het omzetten onderweg is, kan bij Zoho of bij Postmark terechtkomen.
+   - Route 2: hetzelfde voor het subdomein `mail.idphotolab.nl` (MX op dat subdomein, Zoho blijft ongemoeid) en maak het adres `hulp@mail.idphotolab.nl` aan.
+6. **Testen**: mail vanaf een ander adres naar `contact@idphotolab.nl` (route 2: naar `hulp@mail.idphotolab.nl`). Binnen een minuut staat er een ticket in `/admin/service` en krijg je een melding. Doe daarna een testbestelling met Mollie-testmodus: je krijgt een melding en de klant (jij) een bevestigingsmail.
+7. **Google-reviews** (optioneel, later): zie hieronder. Tot dan voer je reviews zelf in bij *Review handmatig toevoegen*.
 
 ## Reviews: bron
 
-**Google Business Profile** is gekozen: gratis, en de API kan reviews ophalen en beantwoorden. Wat een koppeling vraagt:
+Google Business Profile is gekozen: gratis, en de API kan reviews ophalen en beantwoorden. Een koppeling vraagt:
 
-1. Een geverifieerd Google-bedrijfsprofiel (voor een webwinkel: een servicegebied zonder adres kan).
+1. Een geverifieerd Google-bedrijfsprofiel (een webwinkel kan met een servicegebied zonder adres).
 2. Een Google Cloud-project en een aanvraag voor toegang tot de Business Profile API (formulier bij Google; goedkeuring duurt doorgaans een tot twee weken).
 3. Een OAuth-client en een refresh token van het Google-account dat het profiel beheert; daarna `GOOGLE_*` invullen.
 
-Tot die toegang er is, kun je reviews (ook van Trustpilot of Kiyoh) handmatig invoeren in `/admin/service`; de agent schrijft dan een concept dat je zelf plakt. Trustpilot heeft wel een API voor antwoorden, maar alleen in de betaalde abonnementen.
+Trustpilot kan reageren via de API, maar alleen in de betaalde abonnementen.
 
-## In gebruik nemen
+## Bekende beperkingen
 
-1. Migratie uitvoeren in Supabase.
-2. Postmark: account, afzenderdomein verifiëren (SPF/DKIM), inbound-stream aanmaken met webhook `https://<domein>/api/inbound/email?token=<INBOUND_WEBHOOK_TOKEN>`, en het servicemailadres laten doorsturen naar het Postmark-inbound-adres.
-3. Omgevingsvariabelen uit `.env.example` invullen in Vercel.
-4. ntfy-app installeren en abonneren.
-5. Testen: stuur zelf een mail naar het servicemailadres en kijk in `/admin/service`.
-
-## Bewust nog niet
-
-- Antwoorden in de klantmail zelf op de bestelling uitvoeren (adres wijzigen, terugbetalen via Mollie): kan later als knop in beheer, niet door de agent.
-- Track & trace: PostNL-brievenbuspost heeft dat niet; "kwijt" komt alleen via een klantmail binnen.
-- De cron draait dagelijks (Vercel Hobby staat niet vaker toe). Op Vercel Pro kan `/api/cron/service` elk uur.
+- **De "gratis link" van de afkeurgarantie bestaat nog niet.** De site belooft (/garantie) dat de klant een link krijgt waarmee hij niet opnieuw betaalt. De agent zegt dat nooit zelf toe; elk garantieverzoek komt bij jou, die de nieuwe set handmatig regelt. Een kortingslink of €0-bestelling bouwen is een logische vervolgstap.
+- De agent ziet geen bijlagen (bijvoorbeeld een foto van de afgekeurde pasfoto); hij weet dat er een bijlage is en escaleert dan.
+- Leveringsbevestiging krijgen we niet van de post, dus "kwijt" volgt alleen uit een klantmail.
+- De cron draait dagelijks (Vercel Hobby). Hangende tickets worden dus pas de volgende ochtend opnieuw geprobeerd.

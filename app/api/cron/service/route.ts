@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { handleTicket } from "@/lib/service/agent";
 import { detectIncidents } from "@/lib/service/incidents";
 import { handleReview, syncGoogleReviews } from "@/lib/service/reviews";
+import { sendOrderConfirmationSafe } from "@/lib/orderMail";
 
 export const maxDuration = 300;
 
@@ -10,6 +11,7 @@ export const maxDuration = 300;
  * Service-cron (Vercel Cron, zie vercel.json):
  * - detecteert incidenten (betaald maar na 2 dagen niet verzonden);
  * - pakt tickets op die bleven hangen (analyse mislukt);
+ * - stuurt bevestigingsmails opnieuw die niet verzonden zijn (bijv. Postmark tijdelijk onbereikbaar);
  * - haalt nieuwe Google-reviews op en maakt conceptantwoorden.
  */
 export async function GET(request: Request) {
@@ -33,6 +35,19 @@ export async function GET(request: Request) {
     }
   }
   result.ticketsOpnieuw = retried;
+
+  const waited = new Date(Date.now() - 10 * 60_000).toISOString();
+  const week = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const { data: unconfirmed } = await db
+    .from("orders")
+    .select("id, digital_addon")
+    .in("status", ["betaald", "geprint", "verzonden"])
+    .is("confirmation_mail_sent_at", null)
+    .lt("paid_at", waited)
+    .gt("paid_at", week)
+    .limit(20);
+  for (const o of unconfirmed ?? []) await sendOrderConfirmationSafe(o.id, o.digital_addon);
+  result.bevestigingenOpnieuw = unconfirmed?.length ?? 0;
 
   try {
     const fresh = await syncGoogleReviews();

@@ -135,3 +135,21 @@ export function AddReview() {
     </div>
   );
 }
+
+export function TestNotify() {
+  const [state, setState] = useState<"idle" | "busy" | "ok" | string>("idle");
+  async function send() {
+    setState("busy");
+    const err = await call("/api/admin/service/test-notify", "POST", {});
+    setState(err ?? "ok");
+  }
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button onClick={send} disabled={state === "busy"} className="rounded-full border px-3 py-1 text-xs">
+        Stuur testmelding
+      </button>
+      {state === "ok" && <span className="text-xs text-emerald-700">Verstuurd, kijk op je telefoon</span>}
+      {state !== "idle" && state !== "busy" && state !== "ok" && <span className="text-xs text-red-600">{state}</span>}
+    </span>
+  );
+}

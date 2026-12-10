@@ -68,3 +68,15 @@ export function deliveryWindow(orderDate: Date) {
 }
 
 export const formatDay = (d: Date) => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+
+/** Aantal werkdagen dat `now` na `from` ligt (de dag van `from` zelf telt niet mee). */
+export function workdaysSince(from: Date, now: Date = new Date()): number {
+  let d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let n = 0;
+  while (d < end) {
+    d = addDays(d, 1);
+    if (isWorkday(d)) n++;
+  }
+  return n;
+}

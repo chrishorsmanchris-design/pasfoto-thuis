@@ -4,6 +4,9 @@ import PricingCards from "@/components/PricingCards";
 import TrustStrip from "@/components/TrustStrip";
 import CtaBand from "@/components/CtaBand";
 import MobileCta from "@/components/MobileCta";
+import CountryChecker from "@/components/interactive/CountryChecker";
+import FrameTester from "@/components/interactive/FrameTester";
+import PackagePicker from "@/components/interactive/PackagePicker";
 import { FAQ } from "@/lib/content/faq";
 import { GUIDES } from "@/lib/content/guides";
 import { PACKAGES, euro } from "@/lib/packages";
@@ -208,6 +211,14 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <div id="kader" className="mt-14 scroll-mt-24">
+          <h3 className="text-2xl font-bold">Probeer het kader</h3>
+          <p className="mb-6 mt-2 max-w-2xl text-slate-600">
+            Zie hoe groot je hoofd op een pasfoto moet staan. Schuif en zoom tot alles groen is, met het voorbeeld of met
+            een foto van jezelf.
+          </p>
+          <FrameTester />
+        </div>
       </section>
 
       <section className="bg-white py-16">
@@ -222,6 +233,14 @@ export default function Home() {
               </Link>
             ))}
           </div>
+          <div id="landen" className="mt-14 scroll-mt-24">
+            <h3 className="text-2xl font-bold">Vraag je je paspoort in een ander land aan?</h3>
+            <p className="mb-6 mt-2 max-w-2xl text-slate-600">
+              Niet elk land neemt een geprinte pasfoto aan. Kies het land waar je je document aanvraagt en zie meteen
+              of een thuisgemaakte foto mag en welke eisen gelden.
+            </p>
+            <CountryChecker />
+          </div>
         </div>
       </section>
 
@@ -230,6 +249,8 @@ export default function Home() {
         <p className="mb-10 mt-2 text-slate-600">
           Printen en verzending in Nederland zitten in de prijs. Je betaalt pas nadat je foto is goedgekeurd.
         </p>
+        <PackagePicker />
+        <h3 className="mb-6 mt-14 text-2xl font-bold">Alle pakketten</h3>
         <PricingCards />
       </section>
 

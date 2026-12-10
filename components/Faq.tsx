@@ -99,7 +99,7 @@ export default function Faq({
                   return next;
                 });
               }}
-              className="group scroll-mt-24 py-4"
+              className="group py-4"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
                 {f.q}

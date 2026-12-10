@@ -14,6 +14,14 @@ export const metadata: Metadata = {
     "Maak je pasfoto voor paspoort of ID-kaart thuis met je telefoon. We checken hem gratis op de eisen van de Rijksoverheid. 6 pasfoto's voor €9,95, in je brievenbus.",
 };
 
+const NAV: [string, string][] = [
+  ["/#hoe-werkt-het", "Hoe werkt het"],
+  ["/#prijzen", "Prijzen"],
+  ["/gids/pasfoto-eisen", "Eisen"],
+  ["/gids", "Gidsen"],
+  ["/veelgestelde-vragen", "Vragen"],
+];
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="nl" className={inter.variable}>
@@ -21,22 +29,42 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="bg-ink py-2 text-center text-sm text-white">
           Gratis verzending in Nederland · Gratis nieuwe set bij afkeur
         </div>
-        <header className="border-b border-slate-100 bg-white">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">P</span>
+        <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6" aria-label="Hoofdmenu">
+            <Link href="/" className="flex items-center gap-2 text-lg font-bold sm:text-xl">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white max-[359px]:hidden">P</span>
               {BRAND.name}
             </Link>
             <div className="hidden gap-8 text-slate-700 md:flex">
-              <Link href="/#hoe-werkt-het">Hoe werkt het</Link>
-              <Link href="/#prijzen">Prijzen</Link>
-              <Link href="/gids/pasfoto-eisen">Eisen</Link>
-              <Link href="/gids">Gidsen</Link>
-              <Link href="/veelgestelde-vragen">Vragen</Link>
+              {NAV.map(([href, label]) => (
+                <Link key={href} href={href} className="underline-offset-8 transition hover:text-accent hover:underline">
+                  {label}
+                </Link>
+              ))}
             </div>
-            <Link href="/maken" className="btn-primary py-2">
-              Pasfoto maken
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link href="/maken" className="btn-primary whitespace-nowrap px-3 py-2 text-sm sm:px-6 sm:text-base">
+                Pasfoto maken
+              </Link>
+              <details className="group relative md:hidden">
+                <summary
+                  className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white [&::-webkit-details-marker]:hidden"
+                  aria-label="Menu"
+                >
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path className="group-open:hidden" d="M3 6h14M3 10h14M3 14h14" />
+                    <path className="hidden group-open:block" d="M5 5l10 10M15 5L5 15" />
+                  </svg>
+                </summary>
+                <div className="absolute right-0 top-14 w-64 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-200">
+                  {NAV.map(([href, label]) => (
+                    <Link key={href} href={href} className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-slate-50">
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            </div>
           </nav>
         </header>
         <main className="flex-1">{children}</main>
@@ -68,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-400">
-            © {BRAND.name}. Geen onderdeel van de Rijksoverheid of een gemeente.
+            © {BRAND.name}. Geen onderdeel van de Rijksoverheid of een gemeente. Foto&apos;s: Daniel Rocha en Korede Adenola via Pexels.
           </p>
         </footer>
       </body>

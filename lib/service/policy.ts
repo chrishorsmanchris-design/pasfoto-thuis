@@ -8,10 +8,14 @@ import { DELIVERY_WORKDAYS } from "../delivery";
  * De feiten in SERVICE_FACTS moeten overeenkomen met de site (/verzending, /garantie, /voorwaarden, FAQ).
  */
 
-/** concept: elk antwoord wacht op goedkeuring in /admin/service. auto: laag-risico-antwoorden gaan direct de deur uit. */
-export const serviceMode = (): "concept" | "auto" => (process.env.SERVICE_MODE === "auto" ? "auto" : "concept");
-/** concept: elk review-antwoord wacht op goedkeuring. auto: antwoorden op 4 en 5 sterren worden direct geplaatst. */
-export const reviewMode = (): "concept" | "auto" => (process.env.REVIEW_MODE === "auto" ? "auto" : "concept");
+/**
+ * auto (standaard): de agent beantwoordt klantmail zelf. Wat de eigenaar moet beslissen (terugbetaling, garantie,
+ * privacy, klachten) krijgt een neutraal ontvangstbericht en een melding; bij hoog risico gaat er niets uit.
+ * concept: elk antwoord wacht op goedkeuring in /admin/service (SERVICE_MODE=concept).
+ */
+export const serviceMode = (): "concept" | "auto" => (process.env.SERVICE_MODE === "concept" ? "concept" : "auto");
+/** auto (standaard): reviews op Google worden zelf beantwoord. concept: antwoorden wachten op goedkeuring (REVIEW_MODE=concept). */
+export const reviewMode = (): "concept" | "auto" => (process.env.REVIEW_MODE === "concept" ? "concept" : "auto");
 
 /**
  * Categorieën die de agent zonder tussenkomst mag beantwoorden (alleen in auto-modus, en alleen bij laag risico).

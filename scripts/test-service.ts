@@ -49,22 +49,27 @@ async function main() {
   const now = new Date("2026-11-20T12:00:00Z"); // ruim 7 werkdagen na 2 november
   const recent = new Date("2026-11-05T12:00:00Z"); // 3 werkdagen
 
-  // --- decide: altijd naar de eigenaar ---
+  // --- decide: zaken voor de eigenaar krijgen in automodus een neutraal ontvangstbericht ---
   for (const categorie of ["terugbetaling", "annuleren", "adres_wijzigen", "privacy", "klacht", "foto_afgekeurd", "printfout"]) {
     process.env.SERVICE_MODE = "auto";
     const d = decide(triage({ categorie }), [order()], now);
     assert.equal(d.escalate, true, categorie);
-    assert.equal(d.autoSend, false, categorie);
+    assert.equal(d.autoSend, true, `${categorie}: ontvangstbericht`);
+    process.env.SERVICE_MODE = "concept";
+    assert.equal(decide(triage({ categorie }), [order()], now).autoSend, false, `${categorie}: concept`);
   }
-  assert.equal(decide(triage({ gewenste_actie: "terugbetaling" }), [order()], now).escalate, true);
-  assert.equal(decide(triage({ risico: "hoog" }), [order()], now).escalate, true);
-  assert.equal(decide(triage({ escaleren: true }), [order()], now).autoSend, false);
+  process.env.SERVICE_MODE = "auto";
+  const refund = decide(triage({ gewenste_actie: "terugbetaling" }), [order()], now);
+  assert.deepEqual([refund.escalate, refund.autoSend], [true, true]);
+  const angry = decide(triage({ risico: "hoog", categorie: "klacht" }), [order()], now);
+  assert.deepEqual([angry.escalate, angry.autoSend], [true, false], "hoog risico: niets automatisch");
+  assert.equal(decide(triage({ escaleren: true, antwoord: null }), [order()], now).autoSend, false);
 
-  // --- decide: conceptmodus en automodus ---
+  // --- decide: standaard is automatisch, concept alleen op verzoek ---
+  delete process.env.SERVICE_MODE;
+  assert.equal(decide(triage(), [order()], now).autoSend, true, "standaard is auto");
   process.env.SERVICE_MODE = "concept";
   assert.equal(decide(triage(), [order()], now).autoSend, false);
-  delete process.env.SERVICE_MODE;
-  assert.equal(decide(triage(), [order()], now).autoSend, false, "standaard is concept");
   process.env.SERVICE_MODE = "auto";
   assert.equal(decide(triage(), [order()], now).autoSend, true);
   assert.equal(decide(triage({ risico: "middel" }), [order()], now).autoSend, false);
@@ -77,7 +82,7 @@ async function main() {
   assert.deepEqual([late.autoSend, late.escalate, late.ownerTask], [true, false, true]);
   const early = decide(lost, [order()], recent);
   assert.equal(early.escalate, true, "te vroeg: eigenaar beslist");
-  assert.equal(early.autoSend, false);
+  assert.equal(early.ownerTask, true);
   assert.equal(decide(triage({ categorie: "vraag_product", gewenste_actie: "herdruk" }), [order()], now).escalate, true);
   assert.equal(decide(lost, [], now).escalate, true, "zonder bestelling geen toezegging");
   assert.equal(lostEligible(order({ status: "open" }), now), false);

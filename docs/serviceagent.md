@@ -12,8 +12,8 @@ klant mailt contact@idphotolab.nl ──► Postmark (inbound) ──► /api/in
                                    Claude-analyse en conceptantwoord
                                                               │
                               lib/service/rules.ts (code beslist, niet het model)
-                                ├─ mag automatisch + SERVICE_MODE=auto ──► direct versturen via Postmark
-                                ├─ anders ──► concept in /admin/service
+                                ├─ SERVICE_MODE=auto (standaard) ──► direct versturen via Postmark (bij zaken voor jou: ontvangstbericht)
+                                ├─ SERVICE_MODE=concept of hoog risico ──► concept of niets, jij beslist in /admin/service
                                 └─ eigenaar moet beslissen ──► incident "wacht op jou"
                                                               ▼
                                                     één ntfy-melding per mail
@@ -28,20 +28,24 @@ De agent is een workflow, geen vrij rondlopende agent: per mail één Claude-aan
 
 Bestellingen die de agent opzoekt: die van het afzenderadres, en die met een bestelnummer in de mail (de eerste 8 tekens van het bestel-id, staat in de bevestigingsmail). Hoort een bestelnummer bij een ander e-mailadres, dan geeft de agent geen details en escaleert hij.
 
-## Wat de agent zelf mag
+## Wat de agent zelf doet
 
-| Situatie | Zelfstandig | Naar jou |
+De agent antwoordt standaard zelf, zonder dat jij iets goedkeurt (`SERVICE_MODE=auto`). Wat hij niet kan of mag beslissen, krijgt van hem een neutraal ontvangstbericht ("ontvangen, de eigenaar reageert binnen 1 werkdag", zonder toezeggingen) en een melding aan jou.
+
+| Situatie | Antwoord van de agent | Jij |
 |---|---|---|
-| Vraag over product, prijs, levertijd, betaling, status van een bestelling (met verwachte leverdatum en trackinglink) | Antwoorden (in automodus direct, anders concept) | Als het antwoord niet in de feiten staat |
-| Bestelling is na 7 werkdagen niet binnen (de belofte op /verzending) | Gratis nieuwe set toezeggen; jij verstuurt hem (melding "Nieuwe set versturen") | Als het nog geen 7 werkdagen zijn |
-| Afkeur door de gemeente (afkeurgarantie) | Concept schrijven en ontbrekende gegevens vragen | Altijd: uitzonderingen (ongeschikt document, foto ouder dan 6 maanden) en de gratis link regel jij |
-| Beschadigd, verkeerde maat, printfout | Concept | Altijd |
-| Terugbetaling, annuleren, adres wijzigen, privacyverzoek, klacht, boze klant | Nooit | Altijd |
-| Spam en automatische mails | Negeren | Nee |
-| Review 4-5 sterren | Bij `REVIEW_MODE=auto` direct plaatsen op Google | Nee |
-| Review 1-3 sterren of met een concreet probleem | Concept schrijven | Altijd (incident + melding) |
+| Vraag over product, prijs, levertijd, betaling, status van een bestelling (met verwachte leverdatum en trackinglink) | Inhoudelijk antwoord | Niets |
+| Bestelling is na 7 werkdagen niet binnen (de belofte op /verzending) | Zegt een gratis nieuwe set toe | Verstuurt de nieuwe set (melding "Nieuwe set versturen") |
+| Nog geen 7 werkdagen onderweg | Legt de verwachte leverperiode uit | Niets |
+| Afkeur door de gemeente (afkeurgarantie), printfout, beschadigd | Ontvangstbericht, vraagt ontbrekende gegevens | Beslist en regelt de nieuwe set (de gratis link bestaat nog niet, zie onderaan) |
+| Terugbetaling, annuleren, adres wijzigen, privacyverzoek, klacht | Ontvangstbericht | Beslist en voert uit |
+| Boze klant, juridische dreiging (hoog risico) | Niets | Reageert zelf (melding met hoge prioriteit) |
+| Spam en automatische mails | Negeert | Niets |
+| Google-review (elk aantal sterren) | Plaatst een openbaar antwoord | Bij 1 tot 2 sterren of een concreet probleem staat er een incident open |
 
-Standaard staat alles op **concept** (`SERVICE_MODE=concept`): elk antwoord wacht op een klik in `/admin/service`, waar je het kunt aanpassen. Zet `SERVICE_MODE=auto` pas na een paar weken goede concepten. De feiten die de agent mag gebruiken staan in `SERVICE_FACTS` in `lib/service/policy.ts` en volgen de site (levertijd 2 tot 3 werkdagen, 7 werkdagen, garantie, prijzen, privacy). Wijzig je de site, wijzig dat blok mee.
+De agent kan zelf geen geld terugstorten, bestellingen wijzigen of nieuwe sets versturen: dat staat niet in de code, dus ook een klant die erom vraagt krijgt het niet. De feiten die hij mag gebruiken staan in `SERVICE_FACTS` in `lib/service/policy.ts` en volgen de site (levertijd 2 tot 3 werkdagen, 7 werkdagen, garantie, prijzen, privacy). Wijzig je de site, wijzig dat blok mee.
+
+Wil je alles eerst zelf goedkeuren, zet dan `SERVICE_MODE=concept` (en `REVIEW_MODE=concept` voor reviews): antwoorden wachten dan als concept in `/admin/service`. Handig voor de eerste dagen na livegang.
 
 Een klant die in 24 uur meer dan 8 mails stuurt, wordt niet meer automatisch afgehandeld (spam, mailloops, kosten).
 
@@ -52,10 +56,10 @@ Een klant die in 24 uur meer dan 8 mails stuurt, wordt niet meer automatisch afg
 | Nieuwe betaalde bestelling | "Nieuwe bestelling": pakket, bedrag, voornaam |
 | Agent beantwoordt een vraag zelf | "Vraag beantwoord" |
 | Agent beantwoordt en jij moet een nieuwe set versturen | "Nieuwe set versturen" (hoge prioriteit) |
-| Antwoord als concept klaar | "Concept klaar" |
-| Iets wat jij moet beslissen | "Klantmail wacht op jou" (hoge prioriteit) |
+| Antwoord als concept klaar (alleen in conceptmodus) | "Concept klaar" |
+| Iets wat jij moet beslissen (de klant kreeg een ontvangstbericht) | "Klantmail wacht op jou" (hoge prioriteit) |
 | Incident: niet verzonden na 2 werkdagen, printpartner houdt bestelling vast, printvel maken mislukt, bevestiging met digitaal bestand mislukt | Incidentmelding (hoge prioriteit) |
-| Nieuwe review (concept klaar), of automatisch beantwoord | "Nieuwe review" / "Review beantwoord" |
+| Review automatisch beantwoord (of als concept klaar, bij invoer zonder Google) | "Review beantwoord" / "Nieuwe review" |
 
 Meldingen bevatten bewust alleen voornaam en pakket, geen adres of e-mailadres. Iedereen die de onderwerpnaam kent kan meelezen, dus maak hem lang en willekeurig.
 
@@ -86,7 +90,7 @@ Volgorde is zo gekozen dat er pas op het laatst iets verandert aan je bestaande 
 4. **Vercel-variabelen** (Settings, Environment Variables; waarden zelf invullen, ik heb niets ingevuld):
    - `POSTMARK_SERVER_TOKEN` en `NTFY_TOPIC` (hierboven).
    - `INBOUND_WEBHOOK_TOKEN`: een willekeurige string, bijvoorbeeld uit `openssl rand -hex 24`.
-   - `SERVICE_MODE=concept` en `REVIEW_MODE=concept`.
+   - `SERVICE_MODE` en `REVIEW_MODE` hoef je niet te zetten (standaard `auto`). Zet ze op `concept` als je de eerste dagen alles zelf wilt goedkeuren.
    - `NEXT_PUBLIC_BASE_URL=https://idphotolab.nl` en `CRON_SECRET` (waarschijnlijk al gezet).
    - `ANTHROPIC_API_KEY` (staat al voor de fotocontrole).
    - Alleen bij route 2: `MAIL_REPLY_TO=hulp@mail.idphotolab.nl`. `MAIL_FROM` mag leeg blijven (dan `IDphotolab <contact@idphotolab.nl>`).

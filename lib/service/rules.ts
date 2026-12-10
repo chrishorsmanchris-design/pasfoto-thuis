@@ -42,7 +42,7 @@ export interface TriageLike {
 export interface Decision {
   /** Antwoord direct versturen. */
   autoSend: boolean;
-  /** De eigenaar moet beslissen voordat er iets naar de klant gaat. */
+  /** De eigenaar moet beslissen. Het antwoord is dan een neutraal ontvangstbericht zonder toezeggingen. */
   escalate: boolean;
   /** Het antwoord mag weg, maar de eigenaar moet daarna iets uitvoeren (bijv. de nieuwe set versturen). */
   ownerTask: boolean;
@@ -102,7 +102,9 @@ export function describeOrder(o: OrderFacts, now = new Date()): string {
  * - altijd naar de eigenaar: terugbetaling, annuleren, adres wijzigen, privacy, klacht, afkeurgarantie, printfouten,
  *   alles met hoog risico of waar het model twijfelt;
  * - een gratis nieuwe set toezeggen mag alleen voor een niet-aangekomen bestelling na 7 werkdagen;
- * - automatisch versturen alleen in SERVICE_MODE=auto, bij laag risico en een automatische categorie.
+ * - bij zulke zaken stuurt de agent in automodus wel direct een neutraal ontvangstbericht (zodat de klant niet wacht
+ *   zonder reactie), behalve bij hoog risico (boze klant, juridische dreiging): dan gaat er niets uit;
+ * - inhoudelijk automatisch antwoorden alleen in SERVICE_MODE=auto, bij laag risico en een automatische categorie.
  */
 export function decide(t: TriageLike, orders: OrderFacts[], now = new Date()): Decision {
   const order = orders.find((o) => o.id === t.order_id);
@@ -119,7 +121,10 @@ export function decide(t: TriageLike, orders: OrderFacts[], now = new Date()): D
     }
   }
 
-  if (escalate) return { autoSend: false, escalate: true, ownerTask: true, reason };
+  if (escalate) {
+    const holding = serviceMode() === "auto" && !!t.antwoord && t.risico !== "hoog";
+    return { autoSend: holding, escalate: true, ownerTask: true, reason };
+  }
   if (!t.antwoord) return { autoSend: false, escalate: false, ownerTask, reason: "geen antwoord nodig" };
   if (serviceMode() !== "auto") return { autoSend: false, escalate: false, ownerTask, reason: "conceptmodus" };
   if (t.risico !== "laag") return { autoSend: false, escalate: false, ownerTask, reason: "risico niet laag" };

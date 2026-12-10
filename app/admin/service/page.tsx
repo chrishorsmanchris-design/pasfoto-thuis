@@ -181,8 +181,8 @@ export default function ServicePage() {
         <Link href="/admin" className="text-sm text-brand underline">Bestellingen</Link>
       </div>
       <p className="mt-1 text-sm text-slate-500">
-        Mail: {serviceMode() === "auto" ? "laag-risico-antwoorden gaan automatisch" : "alle antwoorden wachten op jouw goedkeuring"} ·
-        Reviews: {reviewMode() === "auto" ? "4-5 sterren automatisch" : "alles als concept"}
+        Mail: {serviceMode() === "auto" ? "de agent antwoordt zelf (jij beslist alleen over terugbetaling, garantie, privacy en klachten)" : "alle antwoorden wachten op jouw goedkeuring"} ·
+        Reviews: {reviewMode() === "auto" ? "Google-reviews worden zelf beantwoord" : "antwoorden wachten op jouw goedkeuring"}
       </p>
       <Config />
       <h2 className="mt-8 text-lg font-semibold">Incidenten</h2>

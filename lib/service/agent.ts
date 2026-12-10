@@ -57,6 +57,7 @@ ${SERVICE_FACTS}
 Regels voor het antwoord:
 - Nederlands, je-vorm, vriendelijk en kort (meestal 3 tot 6 zinnen). Onderteken met "Groet, team ${BRAND.name}".
 - Beloof nooit een terugbetaling, korting, annulering of adreswijziging. Zeg dan dat je het doorzet en dat de klant binnen 1 werkdag persoonlijk antwoord krijgt, en zet escaleren op true.
+- Als escaleren true is, gaat jouw antwoord meteen naar de klant. Schrijf dan een neutraal ontvangstbericht: bevestig dat je de mail hebt ontvangen, vat in een zin samen wat de klant vraagt, zeg dat de eigenaar persoonlijk reageert binnen 1 werkdag, en vraag alleen om gegevens die echt ontbreken. Geen oordeel, geen toezegging, geen excuses voor iets waarvan je niet weet of het fout ging.
 - Vraag over de levering: noem de verwachte leverdatum uit de bestelgegevens en de trackinglink als die er is. Is de bestelling nog niet te laat, zeg dan dat de klant nog even geduld moet hebben en vanaf de genoemde datum opnieuw mag mailen.
 - Niet aangekomen: alleen als de bestelgegevens "gratis vervanging bij niet aangekomen: toegestaan" zeggen, mag je een gratis nieuwe set toezeggen (zeg dat we hem zo snel mogelijk versturen). Zet gewenste_actie dan op "herdruk". Anders niets toezeggen.
 - Afkeur door de gemeente: zeg nooit zelf toe dat de garantie geldt, de eigenaar beslist. Vraag om wat ontbreekt (bestelnummer, reden van afkeur, voor welk document de foto bedoeld was), zet categorie op foto_afgekeurd, gewenste_actie op "herdruk" en escaleren op true.
@@ -153,7 +154,8 @@ const INCIDENT_FOR_CATEGORY: Record<string, IncidentType> = {
 
 /**
  * Volledige afhandeling van een nieuwe klantmail: analyse, incident, concept of verzending en precies één pushmelding:
- * - antwoord automatisch verstuurd: "Vraag beantwoord" (of "Nieuwe set versturen" als jij daarna iets moet doen);
+ * - antwoord automatisch verstuurd: "Vraag beantwoord" (of "Nieuwe set versturen" als jij daarna iets moet doen,
+ *   of "Klantmail wacht op jou" als het een neutraal ontvangstbericht was);
  * - antwoord als concept klaar: "Concept klaar";
  * - iets wat jij moet beslissen: "Klantmail wacht op jou" (hoge prioriteit).
  */
@@ -239,7 +241,15 @@ export async function handleTicket(ticketId: string) {
   const click = `${baseUrl()}/admin/service`;
   const what = `${ticket.subject}\n${triage.samenvatting}${incidentTitle ? `\nIncident: ${incidentTitle}` : ""}`;
   if (isSpam) return;
-  if (sentAuto && decision.ownerTask) {
+  if (sentAuto && decision.escalate) {
+    await notifyOwner({
+      title: "Klantmail wacht op jou",
+      message: `${what}\nReden: ${decision.reason}\nDe agent stuurde de klant een ontvangstbericht zonder toezeggingen.`,
+      priority: "high",
+      tags: ["envelope"],
+      click,
+    });
+  } else if (sentAuto && decision.ownerTask) {
     await notifyOwner({ title: "Nieuwe set versturen", message: `${what}\nDe klant heeft antwoord, jij moet de nieuwe set regelen.`, priority: "high", tags: ["package"], click });
   } else if (sentAuto) {
     await notifyOwner({ title: "Vraag beantwoord", message: `${what}\nAutomatisch beantwoord door de agent.`, tags: ["white_check_mark"], click });

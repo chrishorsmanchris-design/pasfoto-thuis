@@ -14,6 +14,8 @@ export interface Recipient {
 
 export interface PrintJob {
   orderId: string;
+  /** Expressbestelling: alleen partners die dat ondersteunen (supportsExpress). */
+  express?: boolean;
   recipient: Recipient;
   /** Eén printklaar vel per element (10 x 15 cm, 6 pasfoto's, 600 dpi). */
   sheets: {
@@ -53,6 +55,8 @@ export interface PrintProvider {
   isConfigured(): boolean;
   /** Levert deze partner naar dit land? */
   supports(country: CountryCode): boolean;
+  /** Kan deze partner een expressbestelling uitvoeren? Alleen waar waar de express-instellingen zijn ingevuld. */
+  supportsExpress?(): boolean;
   /** Plaatst de bestelling. Gooit een fout als het niet lukt; de router probeert dan de volgende partner. */
   submit(job: PrintJob): Promise<SubmitResult>;
   /**

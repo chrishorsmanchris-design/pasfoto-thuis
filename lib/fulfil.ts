@@ -3,6 +3,8 @@ import { BUCKET, supabaseAdmin } from "./supabase";
 import { getPackage } from "./packages";
 import { buildSheetJpeg, buildSheetPdf } from "./sheet";
 import { routePrintJob } from "./print/router";
+import { openIncident } from "./service/incidents";
+import { EXPRESS_ENABLED } from "./express";
 import { getCountry, type CountrySpec } from "./countries";
 import type { CountryCode, PrintJob } from "./print/types";
 
@@ -60,8 +62,16 @@ export async function fulfilPaidOrder(orderId: string) {
     sheets.push({ jpegUrl: j!.signedUrl, pdfUrl: p!.signedUrl });
   }
 
+  // Alleen opvragen als express aanstaat, zodat alles werkt vóór de migratie.
+  let express = false;
+  if (EXPRESS_ENABLED) {
+    const { data } = await db.from("orders").select("express").eq("id", order.id).single();
+    express = Boolean(data?.express);
+  }
+
   const result = await routePrintJob({
     orderId: order.id,
+    express,
     recipient: {
       name: order.name,
       email: order.email,
@@ -73,6 +83,19 @@ export async function fulfilPaidOrder(orderId: string) {
     },
     sheets,
   });
+
+  if (express && result.provider === "handmatig") {
+    await openIncident({
+      type: "printfout",
+      title: `EXPRESS-bestelling ${order.id.slice(0, 8)} moet met de hand worden verwerkt`,
+      summary: "Geen printpartner met express beschikbaar. Print en verstuur deze bestelling vandaag zelf (express is betaald).",
+      severity: "hoog",
+      source: "detectie",
+      orderId: order.id,
+      needsOwner: true,
+      dedupeKey: `express:${order.id}`,
+    }).catch(() => {});
+  }
 
   await db
     .from("orders")

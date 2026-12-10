@@ -97,6 +97,24 @@ async function main() {
   const fallback = await routePrintJob(job);
   assert.equal(fallback.provider, "handmatig");
 
+  // --- Express: alleen via partners die het ondersteunen ---
+  calls.length = 0;
+  process.env.PRINT_ROUTES = JSON.stringify({ NL: ["printapi", "profotonet", "handmatig"] });
+  process.env.PRINTAPI_CLIENT_ID = "id"; process.env.PRINTAPI_CLIENT_SECRET = "s"; process.env.PRINTAPI_PRODUCT_ID = "p";
+  process.env.PROFOTONET_API_KEY = "k"; process.env.PROFOTONET_PRODUCT_ID = "p";
+  responder = (url) => (url.includes("oauth") ? { access_token: "t", expires_in: 3600 } : url.includes("printapi") ? { id: "PA-1" } : { orderId: 5 });
+  const normal = await routePrintJob(job);
+  assert.equal(normal.provider, "printapi");
+  const noExpress = await routePrintJob({ ...job, express: true });
+  assert.equal(noExpress.provider, "handmatig"); // niemand heeft express ingesteld
+  process.env.PRINTAPI_EXPRESS_OPTIONS = JSON.stringify([{ id: "rush", value: "true" }]);
+  calls.length = 0;
+  const ex = await routePrintJob({ ...job, express: true });
+  assert.equal(ex.provider, "printapi");
+  const sent = String(calls.find((c) => c.url.endsWith("/orders"))?.init?.body ?? "");
+  assert.ok(sent.includes("rush"), "express-optie moet meegestuurd worden");
+  delete process.env.PRINTAPI_EXPRESS_OPTIONS;
+
   console.log("Alle printtests geslaagd");
 }
 main().catch((e) => { console.error(e); process.exit(1); });

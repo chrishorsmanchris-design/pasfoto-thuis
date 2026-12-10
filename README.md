@@ -58,3 +58,15 @@ Standaard NL: `printapi`, `profotonet`, `prodigi`, `handmatig`. Zet voor een pro
 ### Profotonet
 1. Vraag API-toegang via https://profotonet.com/en/profotonet-api/ (+31 10 264 0410) en vraag naar prijs, verzending zonder eigen logo en een 10x15-product op Fujifilm-fotopapier zonder automatische kleurcorrectie.
 2. Zet `PROFOTONET_API_KEY` en het productId uit `GET /v1/products` in `PROFOTONET_PRODUCT_ID`. De webhook-URL zet de app per bestelling zelf mee.
+
+
+## Expressservice (voorbereid, uitgeschakeld)
+
+Staat uit zolang `EXPRESS_ENABLED` niet `true` is: klanten zien niets, de API negeert een express-verzoek en partner-orders gaan als normaal weg.
+Aanzetten kan pas als een partner het bevestigd heeft:
+
+1. Vraag Print API (info@printapi.nl, 050 211 2026) welke optie/verzendmethode "spoed" is (op de site staat: spoedtoeslag 7% over de productkosten), wat de verzendkosten zijn, de uiterste besteltijd en de levertijd. Zet het antwoord als JSON in `PRINTAPI_EXPRESS_OPTIONS`.
+2. Vraag hetzelfde aan Profotonet (010 264 0410). In hun API bestaat geen express-veld; alleen `send`, `sendaspackage`, `pickup`, `postnlpickuppoint`. Zet een bevestigde methode in `PROFOTONET_EXPRESS_SHIPPING`.
+3. Draai migratie `20261210230000_express.sql`, zet `EXPRESS_ENABLED=true` en bouw de keuzeknop in de bestelstap (teksten staan klaar in `lib/express.ts`).
+
+Een express-bestelling gaat alleen naar partners met express ingesteld; is er geen, dan komt hij op de beheerpagina met een incident, zodat je hem zelf verwerkt.

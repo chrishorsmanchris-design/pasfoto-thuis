@@ -9,6 +9,7 @@ export const manual: PrintProvider = {
   name: "Handmatig (beheerpagina)",
   isConfigured: () => true,
   supports: () => true,
+  supportsExpress: () => true, // de eigenaar handelt express zelf af via de beheerpagina
   async getStatus() {
     // Handmatig: de status zet de eigenaar zelf op de beheerpagina.
     return { state: "in_behandeling" as const, raw: "handmatig" };

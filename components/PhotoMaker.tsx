@@ -149,7 +149,7 @@ export default function PhotoMaker() {
             <li>Kijk recht in de camera, mond dicht, neutraal.</li>
           </ul>
           <label className="mt-6 flex gap-3 text-sm text-slate-700">
-            <input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
               Ik geef toestemming om mijn foto te verwerken voor het maken van pasfoto&apos;s. Zonder bestelling
               verwijderen we hem binnen 24 uur. Zie de <Link href="/privacy" className="underline">privacyverklaring</Link>.

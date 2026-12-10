@@ -1,4 +1,4 @@
-# Pasklaar (werktitel): pasfoto thuis maken, printen en bezorgen
+# IDphotolab: pasfoto thuis maken, printen en bezorgen
 
 Klant maakt een selfie, krijgt gratis een gecontroleerde preview, betaalt met iDEAL en ontvangt een vel pasfoto's (6 x 35 x 45 mm op 10 x 15 cm) per post.
 

@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur">
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6" aria-label="Hoofdmenu">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold sm:text-xl">
+            <Link href="/" className="flex min-h-11 items-center gap-2 text-lg font-bold sm:text-xl">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white max-[359px]:hidden">P</span>
               {BRAND.name}
             </Link>
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <Link href="/maken" className="btn-primary whitespace-nowrap px-3 py-2 text-sm sm:px-6 sm:text-base">
+              <Link href="/maken" className="btn-primary min-h-11 whitespace-nowrap px-3 py-2 text-sm sm:px-6 sm:text-base">
                 Pasfoto maken
               </Link>
               <details className="group relative md:hidden">
@@ -74,28 +74,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="text-lg font-bold text-ink">{BRAND.name}</p>
               <p className="mt-2">{BRAND.tagline}</p>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-0">
               <p className="font-semibold text-ink">Service</p>
-              <Link href="/veelgestelde-vragen" className="block">Veelgestelde vragen</Link>
-              <Link href="/garantie" className="block">Afkeurgarantie</Link>
-              <Link href="/verzending" className="block">Verzending</Link>
-              <Link href="/contact" className="block">Contact</Link>
+              <Link href="/veelgestelde-vragen" className="block py-3">Veelgestelde vragen</Link>
+              <Link href="/garantie" className="block py-3">Afkeurgarantie</Link>
+              <Link href="/verzending" className="block py-3">Verzending</Link>
+              <Link href="/contact" className="block py-3">Contact</Link>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-0">
               <p className="font-semibold text-ink">Gidsen</p>
-              <Link href="/gids/pasfoto-eisen" className="block">Pasfoto-eisen</Link>
-              <Link href="/gids/pasfoto-paspoort" className="block">Paspoort</Link>
-              <Link href="/gids/pasfoto-id-kaart" className="block">ID-kaart</Link>
-              <Link href="/gids/pasfoto-baby-kind" className="block">Baby en kind</Link>
+              <Link href="/gids/pasfoto-eisen" className="block py-3">Pasfoto-eisen</Link>
+              <Link href="/gids/pasfoto-paspoort" className="block py-3">Paspoort</Link>
+              <Link href="/gids/pasfoto-id-kaart" className="block py-3">ID-kaart</Link>
+              <Link href="/gids/pasfoto-baby-kind" className="block py-3">Baby en kind</Link>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-0">
               <p className="font-semibold text-ink">Juridisch</p>
-              <Link href="/voorwaarden" className="block">Algemene voorwaarden</Link>
-              <Link href="/privacy" className="block">Privacy</Link>
-              <Link href="/cookies" className="block">Cookies</Link>
+              <Link href="/voorwaarden" className="block py-3">Algemene voorwaarden</Link>
+              <Link href="/privacy" className="block py-3">Privacy</Link>
+              <Link href="/cookies" className="block py-3">Cookies</Link>
             </div>
           </div>
-          <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-400">
+          <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-600">
             © {BRAND.name}. Geen onderdeel van de Rijksoverheid of een gemeente. Foto&apos;s: Daniel Rocha en Korede Adenola via Pexels.
           </p>
         </footer>

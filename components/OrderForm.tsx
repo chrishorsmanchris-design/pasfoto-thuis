@@ -72,7 +72,7 @@ export default function OrderForm() {
               Persoon {i + 1}
               <button
                 type="button"
-                className="underline"
+                className="min-h-11 px-2 underline"
                 onClick={() => {
                   removePhotoId(id);
                   setPhotoIds(getPhotoIds());
@@ -96,7 +96,7 @@ export default function OrderForm() {
           {PACKAGES.map((p) => (
             <label
               key={p.id}
-              className={`cursor-pointer rounded-2xl p-4 ring-1 ${packageId === p.id ? "ring-2 ring-brand" : "ring-slate-200"}`}
+              className={`cursor-pointer rounded-2xl p-4 ring-1 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${packageId === p.id ? "ring-2 ring-brand" : "ring-slate-300"}`}
             >
               <input type="radio" name="package" className="sr-only" checked={packageId === p.id} onChange={() => setPackageId(p.id)} />
               <span className="block font-semibold">{p.name}</span>
@@ -106,32 +106,53 @@ export default function OrderForm() {
           ))}
         </div>
         {tooMany && (
-          <p className="mt-2 text-sm text-red-700">
+          <p role="alert" className="mt-2 text-sm text-red-700">
             Dit pakket is voor maximaal {MAX_PERSONS[packageId]} persoon/personen. Kies een groter pakket of verwijder een persoon.
           </p>
         )}
-        <label className="mt-4 flex gap-3 text-sm">
-          <input type="checkbox" checked={digital} onChange={(e) => setDigital(e.target.checked)} />
+        <label className="mt-4 flex min-h-11 items-center gap-3 text-sm">
+          <input type="checkbox" className="h-5 w-5 accent-brand" checked={digital} onChange={(e) => setDigital(e.target.checked)} />
           Ook als digitaal bestand per e-mail (+ {euro(DIGITAL_ADDON_CENTS)})
         </label>
       </fieldset>
 
       <fieldset className="grid gap-3 sm:grid-cols-6">
         <legend className="mb-3 text-lg font-semibold">Bezorgadres</legend>
-        <input name="name" required placeholder="Naam" autoComplete="name" className="input sm:col-span-6" />
-        <input name="street" required placeholder="Straat" autoComplete="address-line1" className="input sm:col-span-4" />
-        <input name="houseNumber" required placeholder="Huisnr." className="input sm:col-span-2" />
-        <input name="postalCode" required placeholder="1234 AB" autoComplete="postal-code" className="input sm:col-span-2" />
-        <input name="city" required placeholder="Plaats" autoComplete="address-level2" className="input sm:col-span-2" />
-        <select name="country" defaultValue="NL" autoComplete="country" className="input sm:col-span-2">
-          <option value="NL">Nederland</option>
-          <option value="BE">België</option>
-          <option value="DE">Duitsland</option>
-        </select>
-        <input name="email" type="email" required placeholder="E-mailadres" autoComplete="email" className="input sm:col-span-6" />
+        <div className="sm:col-span-6">
+          <label htmlFor="f-name" className="field-label">Naam</label>
+          <input id="f-name" name="name" required autoComplete="name" className="input" />
+        </div>
+        <div className="sm:col-span-4">
+          <label htmlFor="f-street" className="field-label">Straat</label>
+          <input id="f-street" name="street" required autoComplete="address-line1" className="input" />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-houseNumber" className="field-label">Huisnummer</label>
+          <input id="f-houseNumber" name="houseNumber" required className="input" />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-postalCode" className="field-label">Postcode</label>
+          <input id="f-postalCode" name="postalCode" required placeholder="1234 AB" autoComplete="postal-code" className="input" />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-city" className="field-label">Plaats</label>
+          <input id="f-city" name="city" required autoComplete="address-level2" className="input" />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-country" className="field-label">Land</label>
+          <select id="f-country" name="country" defaultValue="NL" autoComplete="country" className="input">
+            <option value="NL">Nederland</option>
+            <option value="BE">België</option>
+            <option value="DE">Duitsland</option>
+          </select>
+        </div>
+        <div className="sm:col-span-6">
+          <label htmlFor="f-email" className="field-label">E-mailadres</label>
+          <input id="f-email" name="email" type="email" required autoComplete="email" className="input" />
+        </div>
       </fieldset>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <p className="text-xs text-slate-500">
         Je pasfoto&apos;s worden gemaakt van je eigen foto. Daarom geldt er geen bedenktijd van 14 dagen; wel krijg je

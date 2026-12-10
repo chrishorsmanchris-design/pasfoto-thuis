@@ -11,7 +11,7 @@ async function OrdersTable() {
   await connection();
   const { data: orders, error } = await supabaseAdmin()
     .from("orders")
-    .select("id, created_at, status, package_id, digital_addon, amount_cents, name, street, house_number, postal_code, city, country, email, sheet_path, print_provider, print_external_id")
+    .select("id, created_at, status, package_id, digital_addon, amount_cents, name, street, house_number, postal_code, city, country, email, sheet_path, print_provider, print_external_id, print_status, tracking_code, tracking_url")
     .in("status", ["betaald", "geprint", "verzonden"])
     .order("created_at", { ascending: true })
     .limit(200);
@@ -49,6 +49,14 @@ async function OrdersTable() {
               <td>
                 {o.print_provider ?? "–"}
                 {o.print_external_id && <span className="block text-xs text-slate-400">{o.print_external_id}</span>}
+                {o.print_status && <span className="block text-xs text-slate-500">{o.print_status}</span>}
+                {o.tracking_url ? (
+                  <a className="block text-xs text-brand underline" href={o.tracking_url} target="_blank" rel="noreferrer">
+                    track &amp; trace
+                  </a>
+                ) : (
+                  o.tracking_code && <span className="block text-xs text-slate-500">{o.tracking_code}</span>
+                )}
               </td>
               <td>
                 {o.sheet_path ? (

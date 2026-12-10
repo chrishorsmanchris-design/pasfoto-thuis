@@ -35,3 +35,26 @@ npm run dev
 - Rate limiting op `/api/photos` (kosten Claude API).
 
 Achtergrond, prijzen en eisen: zie het document "Pasfoto thuis: onderzoek, prijzen en bouwplan".
+
+## Printpartner instellen
+
+Na betaling kiest `lib/print/router.ts` per land de eerste geconfigureerde partner in de route; lukt dat niet, dan de volgende.
+Standaard NL: `printapi`, `profotonet`, `prodigi`, `handmatig`. Zet voor een proef één partner voorop of alleen die ene:
+`PRINT_ROUTES={"NL":["profotonet","handmatig"]}`.
+
+- **Status en tracking:** de partner meldt wijzigingen via `POST /api/print/webhook/<partner>?secret=PRINT_WEBHOOK_SECRET`. We vragen daarna zelf de status op
+  (de inhoud van de webhook wordt niet vertrouwd). `/api/cron/print-status` doet dat dagelijks voor alles wat nog openstaat.
+  Bij "verzonden" gaat de bestelling op `verzonden` en krijgt de klant eenmalig een mail met tracking.
+  Bij geannuleerd, vastgehouden of een bestelling die na 2 uur niet is doorgezet opent er een incident.
+- **Testen zonder partner:** `npx tsx --conditions=react-server scripts/test-print.ts`.
+
+### Print API
+1. Registreer gratis op portal.printapi.nl (testomgeving) en maak API-sleutels onder Applications.
+2. Haal het productId van de 10x15 fotoprint uit de productlijst en zet `PRINTAPI_PRODUCT_ID`.
+3. Zet onder Applications, Configure, de PaymentMode op factuur. Anders wacht elke bestelling op betaling door de klant.
+4. Zet de webhook-URL van de applicatie op `https://<domein>/api/print/webhook/printapi?secret=<PRINT_WEBHOOK_SECRET>`.
+5. Vraag een live-account aan en zet `PRINTAPI_BASE_URL` op de live-URL.
+
+### Profotonet
+1. Vraag API-toegang via https://profotonet.com/en/profotonet-api/ (+31 10 264 0410) en vraag naar prijs, verzending zonder eigen logo en een 10x15-product op Fujifilm-fotopapier zonder automatische kleurcorrectie.
+2. Zet `PROFOTONET_API_KEY` en het productId uit `GET /v1/products` in `PROFOTONET_PRODUCT_ID`. De webhook-URL zet de app per bestelling zelf mee.

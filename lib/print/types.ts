@@ -29,6 +29,22 @@ export interface SubmitResult {
   externalId: string;
 }
 
+/** Genormaliseerde status van een bestelling bij de printpartner. */
+export type PrintState =
+  | "onvolledig" // aangemaakt maar nog niet doorgezet (bijv. wacht op betaling bij de partner)
+  | "in_behandeling"
+  | "vastgehouden" // partner houdt hem aan (bestand of adres afgekeurd): aandacht nodig
+  | "verzonden"
+  | "geannuleerd";
+
+export interface PrintStatus {
+  state: PrintState;
+  /** Ruwe status van de partner, voor de beheerpagina en het logboek. */
+  raw: string;
+  trackingCode?: string;
+  trackingUrl?: string;
+}
+
 export interface PrintProvider {
   id: string;
   /** Leesbare naam voor de beheerpagina. */
@@ -39,4 +55,10 @@ export interface PrintProvider {
   supports(country: CountryCode): boolean;
   /** Plaatst de bestelling. Gooit een fout als het niet lukt; de router probeert dan de volgende partner. */
   submit(job: PrintJob): Promise<SubmitResult>;
+  /**
+   * Vraagt de actuele status op bij de partner. Webhooks en de cron gebruiken dit altijd zelf,
+   * zodat een vervalst verzoek niets kan veranderen.
+   * `externalId` is het bestelnummer van de partner, `orderId` ons eigen id.
+   */
+  getStatus(externalId: string, orderId: string): Promise<PrintStatus>;
 }

@@ -1,17 +1,23 @@
 import "server-only";
-import type { PrintJob, PrintProvider } from "./types";
+import type { PrintJob, PrintProvider, PrintState } from "./types";
 
 /**
  * Print API (Groningen), https://www.printapi.nl
- * Docs: https://portal.printapi.nl/test/docs (OAuth client credentials, POST /orders).
+ * Docs: https://portal.printapi.nl/test/docs (OAuth client_credentials, POST /orders, GET /orders/{id}).
  *
- * LET OP: hun fotoprints worden op 300-grams papier gedrukt (digitale pers). Laat eerst bevestigen
- * dat dit als "glad fotopapier van hoge kwaliteit" telt voordat deze partner live gaat.
+ * LET OP 1: hun fotoprints zijn 300-grams papier (digitale pers, optioneel hoogglans). Laat eerst een
+ * proefbestelling beoordelen voordat klanten via deze partner bestellen.
+ * LET OP 2: een bestelling wacht standaard op betaling door de klant. Zet in het dashboard onder
+ * "applications/configure" PaymentMode op factuur, anders blijft elke bestelling op "Created" staan.
  *
- * Env: PRINTAPI_CLIENT_ID, PRINTAPI_CLIENT_SECRET, PRINTAPI_PRODUCT_ID (10x15 fotoprint),
- *      PRINTAPI_BASE_URL (standaard de testomgeving).
+ * Env:
+ *   PRINTAPI_CLIENT_ID, PRINTAPI_CLIENT_SECRET   API-sleutels uit het dashboard
+ *   PRINTAPI_PRODUCT_ID                          productId van de 10x15 fotoprint (uit de productlijst)
+ *   PRINTAPI_OPTIONS                             optioneel, JSON: [{"id":"...","value":"..."}] (bijv. hoogglans)
+ *   PRINTAPI_FILE                                "pdf" (standaard) of "jpeg": welk bestand we sturen
+ *   PRINTAPI_BASE_URL                            standaard de testomgeving; live: de URL uit het live-account
  */
-const base = () => process.env.PRINTAPI_BASE_URL ?? "https://test.printapi.nl/v2";
+const base = () => (process.env.PRINTAPI_BASE_URL ?? "https://test.printapi.nl/v2").replace(/\/$/, "");
 
 let token: { value: string; expiresAt: number } | null = null;
 
@@ -32,6 +38,31 @@ async function getToken(): Promise<string> {
   return token.value;
 }
 
+function options(): { id: string; value: string }[] | undefined {
+  const raw = process.env.PRINTAPI_OPTIONS;
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error("PRINTAPI_OPTIONS is geen geldige JSON");
+  }
+}
+
+/** Zet de status van Print API (Created, Processing, Shipped, Cancelled) om naar onze eigen. */
+export function mapPrintApiState(status: string): PrintState {
+  switch (status.toLowerCase()) {
+    case "shipped":
+      return "verzonden";
+    case "cancelled":
+    case "canceled":
+      return "geannuleerd";
+    case "processing":
+      return "in_behandeling";
+    default:
+      return "onvolledig"; // Created: nog niet doorgezet
+  }
+}
+
 export const printApi: PrintProvider = {
   id: "printapi",
   name: "Print API (Groningen)",
@@ -40,6 +71,7 @@ export const printApi: PrintProvider = {
   supports: (country) => ["NL", "BE", "DE"].includes(country),
   async submit(job: PrintJob) {
     const r = job.recipient;
+    const useJpeg = process.env.PRINTAPI_FILE === "jpeg";
     const body = {
       id: job.orderId.slice(0, 36),
       email: r.email,
@@ -48,7 +80,8 @@ export const printApi: PrintProvider = {
         productId: process.env.PRINTAPI_PRODUCT_ID,
         pageCount: 1,
         quantity: 1,
-        files: { content: sheet.pdfUrl },
+        ...(options() ? { options: options() } : {}),
+        files: { content: useJpeg ? sheet.jpegUrl : sheet.pdfUrl },
       })),
       shipping: {
         address: {
@@ -68,6 +101,16 @@ export const printApi: PrintProvider = {
     });
     if (!res.ok) throw new Error(`Print API bestelling mislukt: ${res.status} ${await res.text()}`);
     const json = (await res.json()) as { id?: string };
-    return { externalId: json.id ?? job.orderId };
+    if (!json.id) throw new Error("Print API gaf geen bestelnummer terug");
+    return { externalId: json.id };
+  },
+  async getStatus(externalId) {
+    const res = await fetch(`${base()}/orders/${encodeURIComponent(externalId)}`, {
+      headers: { authorization: `Bearer ${await getToken()}` },
+    });
+    if (!res.ok) throw new Error(`Print API status mislukt: ${res.status}`);
+    const json = (await res.json()) as { status?: string; trackingUrl?: string | null };
+    const raw = json.status ?? "onbekend";
+    return { state: mapPrintApiState(raw), raw, trackingUrl: json.trackingUrl ?? undefined };
   },
 };

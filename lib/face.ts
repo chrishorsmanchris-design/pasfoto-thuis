@@ -9,15 +9,50 @@ const MODEL =
 let landmarker: Promise<FaceLandmarker> | null = null;
 let mode: "VIDEO" | "IMAGE" = "VIDEO";
 
-/** Laadt het gezichtsmodel; draait volledig in de browser, er gaat niets naar een server. */
-export function getLandmarker() {
-  landmarker ??= FilesetResolver.forVisionTasks(WASM).then((fs) =>
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
+
+async function createLandmarker(): Promise<FaceLandmarker> {
+  const fs = await FilesetResolver.forVisionTasks(WASM);
+  const make = (delegate: "GPU" | "CPU") =>
     FaceLandmarker.createFromOptions(fs, {
-      baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
+      baseOptions: { modelAssetPath: MODEL, delegate },
       runningMode: "VIDEO",
       numFaces: 2,
-    }),
-  );
+    });
+  try {
+    return await make("GPU");
+  } catch {
+    // Niet elke browser of videokaart ondersteunt GPU: probeer de CPU.
+    return await make("CPU");
+  }
+}
+
+/**
+ * Laadt het gezichtsmodel; draait volledig in de browser, er gaat niets naar een server.
+ * Faalt (of duurt langer dan 25 s) het laden, dan wordt de fout doorgegeven en kan een volgende aanroep opnieuw proberen.
+ */
+export function getLandmarker() {
+  if (!landmarker) {
+    const attempt = withTimeout(createLandmarker(), 25000, "Gezichtsmodel laden duurde te lang");
+    landmarker = attempt;
+    attempt.catch(() => {
+      if (landmarker === attempt) landmarker = null;
+    });
+  }
   return landmarker;
 }
 

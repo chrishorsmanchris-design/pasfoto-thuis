@@ -1,6 +1,6 @@
-/** Werktitel; bewust anders dan concurrenten. Eén plek om de naam te wijzigen. */
+/** Merknaam (domein: idphotolab.nl). Eén plek om de naam te wijzigen. */
 export const BRAND = {
-  name: "Pasklaar",
-  tagline: "Je pasfoto, thuis gemaakt en in de bus.",
-  email: "hallo@example.nl",
+  name: "IDphotolab",
+  tagline: "Je pasfoto of ID-foto, thuis gemaakt en in de bus.",
+  email: "contact@idphotolab.nl",
 } as const;

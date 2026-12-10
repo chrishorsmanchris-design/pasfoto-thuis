@@ -133,6 +133,12 @@ export default function OrderForm() {
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
+      <p className="text-xs text-slate-500">
+        Je pasfoto&apos;s worden gemaakt van je eigen foto. Daarom geldt er geen bedenktijd van 14 dagen; wel krijg je
+        gratis een nieuwe set als de gemeente de foto afkeurt. Zie de{" "}
+        <Link href="/voorwaarden" className="underline">voorwaarden</Link> en de <Link href="/garantie" className="underline">garantie</Link>.
+      </p>
+
       <div className="flex items-center justify-between">
         <span className="text-2xl font-bold">{euro(total)}</span>
         <button disabled={busy || tooMany} className="btn-primary disabled:opacity-40">

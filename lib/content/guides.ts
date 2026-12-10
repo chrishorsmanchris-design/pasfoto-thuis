@@ -1,0 +1,220 @@
+/**
+ * Gidsen voor SEO en uitleg. Eigen teksten, gebaseerd op de officiële bronnen die per gids staan.
+ * Controleer de bronnen periodiek: regels kunnen veranderen.
+ */
+export interface GuideSection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
+export interface Guide {
+  slug: string;
+  title: string;
+  description: string;
+  updated: string;
+  intro: string;
+  sections: GuideSection[];
+  sources: { label: string; url: string }[];
+}
+
+const RIJKSOVERHEID = {
+  label: "Rijksoverheid: eisen pasfoto paspoort en ID-kaart",
+  url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart/eisen-pasfoto-paspoort-id-kaart",
+};
+
+export const GUIDES: Guide[] = [
+  {
+    slug: "pasfoto-eisen",
+    title: "Pasfoto-eisen 2026: alles op een rij",
+    description: "De officiële eisen voor een pasfoto voor paspoort, ID-kaart en rijbewijs: formaat, achtergrond, belichting, bril en meer.",
+    updated: "2026-12-08",
+    intro:
+      "Een pasfoto voor een Nederlands paspoort, ID-kaart of rijbewijs moet aan vaste eisen voldoen. Hieronder staan ze kort en overzichtelijk. Onze automatische controle toetst je foto op precies deze punten.",
+    sections: [
+      {
+        heading: "Formaat en maatvoering",
+        bullets: [
+          "De foto is 35 mm breed en 45 mm hoog.",
+          "Je gezicht is 16 tot 20 mm breed, gemeten van oor-aanzet tot oor-aanzet.",
+          "Van kin tot kruin is 26 tot 30 mm; voor kinderen tot en met 10 jaar 19 tot 30 mm.",
+          "Je hoofd staat in het midden van de foto.",
+        ],
+      },
+      {
+        heading: "Achtergrond en belichting",
+        bullets: [
+          "Effen lichtgrijs, lichtblauw of wit, zonder verloop of patroon.",
+          "Genoeg contrast tussen je hoofd en de achtergrond.",
+          "Gelijkmatig licht: geen schaduw op je gezicht of op de achtergrond, geen reflecties.",
+        ],
+      },
+      {
+        heading: "Houding en uitdrukking",
+        bullets: [
+          "Recht in de camera kijken, hoofd niet gekanteld, schouders recht.",
+          "Neutrale uitdrukking met de mond dicht.",
+          "Beide ogen open en goed zichtbaar.",
+          "Kinderen onder de 6 jaar hoeven niet aan de eisen voor houding en uitdrukking te voldoen.",
+        ],
+      },
+      {
+        heading: "Bril, hoofdbedekking en make-up",
+        bullets: [
+          "Een bril mag, als je ogen goed zichtbaar zijn en de glazen helder zijn zonder reflectie.",
+          "Een hoofddeksel mag alleen om religieuze of medische redenen, effen en met contrast tot de achtergrond.",
+          "Make-up, een baard, piercings en tatoeages zijn toegestaan.",
+        ],
+      },
+      {
+        heading: "Afdruk en leeftijd van de foto",
+        bullets: [
+          "In kleur, scherp en natuurgetrouw; niet bewerkt.",
+          "Afgedrukt op glad fotopapier van hoge kwaliteit, minimaal 400 dpi.",
+          "Niet ouder dan 6 maanden bij je aanvraag.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-paspoort",
+    title: "Pasfoto voor je paspoort",
+    description: "Zo maak je thuis een goede pasfoto voor je Nederlandse paspoort, en zo voorkom je afkeuring aan de balie.",
+    updated: "2026-12-08",
+    intro:
+      "Bij het aanvragen van een paspoort neem je zelf een geprinte pasfoto mee naar de gemeente. Die foto mag je thuis maken, zolang hij aan de officiële eisen voldoet.",
+    sections: [
+      {
+        heading: "Wat neem je mee naar de gemeente?",
+        bullets: [
+          "Een geprinte pasfoto die niet ouder is dan 6 maanden.",
+          "Je huidige paspoort of ID-kaart, als je die hebt.",
+          "Een betaalpas: de kosten verschillen per gemeente.",
+        ],
+      },
+      {
+        heading: "Zo maak je de foto thuis",
+        bullets: [
+          "Ga voor een lichte, effen muur staan, ongeveer een halve meter ervan af.",
+          "Zorg voor zacht, gelijkmatig licht van voren, bijvoorbeeld voor een raam.",
+          "Laat iemand anders de foto maken op ooghoogte, op ongeveer 1 tot 1,5 meter afstand.",
+          "Kijk recht in de camera met een neutrale uitdrukking en je mond dicht.",
+        ],
+      },
+      {
+        heading: "Waarom foto's worden afgekeurd",
+        paragraphs: [
+          "De meest voorkomende redenen zijn schaduw op de achtergrond, een gekanteld hoofd, een glimlach of een verkeerde uitsnede. Onze controle wijst je hierop voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set.",
+        ],
+      },
+      {
+        heading: "Wonen in het buitenland",
+        paragraphs: [
+          "Vraag je je paspoort aan via een ambassade of een grensgemeente, dan gelden dezelfde fotoeisen. We bezorgen ook in België en Duitsland.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-id-kaart",
+    title: "Pasfoto voor je ID-kaart",
+    description: "Voor een Nederlandse identiteitskaart gelden dezelfde fotoeisen als voor een paspoort. Zo maak je hem thuis.",
+    updated: "2026-12-08",
+    intro:
+      "Voor een identiteitskaart gelden precies dezelfde pasfoto-eisen als voor een paspoort. Ook hier neem je een geprinte foto mee naar de gemeente.",
+    sections: [
+      {
+        heading: "Dezelfde eisen als het paspoort",
+        paragraphs: [
+          "Formaat 35 x 45 mm, een effen lichte achtergrond, gelijkmatig licht en een neutrale uitdrukking. Bekijk de volledige lijst in onze gids over de pasfoto-eisen.",
+        ],
+      },
+      {
+        heading: "Paspoort en ID-kaart tegelijk?",
+        paragraphs: [
+          "Vraag je beide aan, dan heb je twee foto's nodig. Met één vel van zes pasfoto's heb je genoeg voor beide documenten en houd je er nog over.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-rijbewijs",
+    title: "Pasfoto voor je rijbewijs: balie of online",
+    description: "Wanneer kun je een thuisgemaakte pasfoto gebruiken voor je rijbewijs, en wanneer heb je een RDW-erkende fotograaf nodig?",
+    updated: "2026-12-08",
+    intro:
+      "Voor je rijbewijs hangt het af van hoe je verlengt. Aan het gemeenteloket neem je een geprinte pasfoto mee. Online verlengen kan alleen met een digitale foto van een RDW-erkende fotograaf of fotocabine.",
+    sections: [
+      {
+        heading: "Verlengen aan het gemeenteloket",
+        paragraphs: [
+          "Je neemt een pasfoto mee die niet ouder is dan 6 maanden en voldoet aan de eisen van de Rijksoverheid. Daarvoor kun je onze pasfoto's gebruiken.",
+        ],
+      },
+      {
+        heading: "Online verlengen",
+        paragraphs: [
+          "Online verlengen gaat met een aanvraagcode die je krijgt bij een RDW-erkende fotograaf of fotocabine. Een thuisgemaakte foto werkt daarvoor niet. Het kabinet wil online verlengen landelijk mogelijk maken; de balie blijft daarnaast bestaan.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "Gemeente Den Haag: rijbewijs verlengen", url: "https://www.denhaag.nl/nl/rijbewijs/rijbewijs-verlengen/" },
+      { label: "RDW: aanvraagcode bij het maken van de pasfoto", url: "https://www.rdw.nl/gemeente/nieuws/2025/aanvraagcode-dar-verandering-bij-maken-pasfoto" },
+    ],
+  },
+  {
+    slug: "pasfoto-baby-kind",
+    title: "Pasfoto van je baby of kind maken",
+    description: "Tips voor een goede pasfoto van een baby of jong kind, en welke eisen voor kinderen soepeler zijn.",
+    updated: "2026-12-08",
+    intro:
+      "Ook een baby heeft een eigen paspoort of ID-kaart nodig. Voor kinderen onder de 6 jaar zijn de eisen voor houding en uitdrukking soepeler, maar de foto moet nog steeds scherp en goed belicht zijn.",
+    sections: [
+      {
+        heading: "Zo lukt het",
+        bullets: [
+          "Leg je baby op een effen witte of lichtgrijze deken en fotografeer recht van boven.",
+          "Zorg voor daglicht en voorkom schaduw van jezelf.",
+          "Ondersteun je je kind? Houd je hand buiten beeld, bijvoorbeeld onder de kleding.",
+          "De ogen moeten open zijn; probeer het op een moment dat je kind wakker en rustig is.",
+        ],
+      },
+      {
+        heading: "Let op bij de IND",
+        paragraphs: [
+          "Voor een IND-aanvraag van een kind jonger dan 2 jaar vraagt de IND een foto van een fotograaf. Daarvoor zijn onze pasfoto's niet geschikt.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID, { label: "IND: afspraak biometrie", url: "https://ind.nl/nl/biometrie" }],
+  },
+  {
+    slug: "pasfoto-thuis-fotograaf-of-hokje",
+    title: "Pasfoto thuis, bij de fotograaf of in een hokje?",
+    description: "Een eerlijke vergelijking van de drie manieren om aan een pasfoto te komen: prijs, tijd, gemak en zekerheid.",
+    updated: "2026-12-08",
+    intro:
+      "Een pasfoto kost bij een fotograaf of in een fotohokje meestal 10 tot 15 euro. Thuis maken is goedkoper en je kunt zo vaak proberen als je wilt, maar je moet zelf voor een goede achtergrond en goed licht zorgen.",
+    sections: [
+      {
+        heading: "Thuis",
+        bullets: ["Geen afspraak of reistijd.", "Onbeperkt opnieuw proberen.", "Je wacht 2 tot 3 werkdagen op de post."],
+      },
+      {
+        heading: "Fotograaf",
+        bullets: ["Professioneel licht en advies.", "Je hebt de foto meteen.", "Duurder en je moet erheen."],
+      },
+      {
+        heading: "Fotohokje",
+        bullets: ["Snel als er een in de buurt is.", "Geen controle of advies.", "Steeds minder hokjes in gemeentehuizen."],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+];
+
+export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);

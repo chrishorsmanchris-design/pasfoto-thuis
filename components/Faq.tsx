@@ -99,11 +99,11 @@ export default function Faq({
                   return next;
                 });
               }}
-              className="group scroll-mt-24 py-4"
+              className="group py-4"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
                 {f.q}
-                <span aria-hidden className="text-slate-400 transition group-open:rotate-45">
+                <span aria-hidden className="text-slate-500 transition group-open:rotate-45">
                   +
                 </span>
               </summary>

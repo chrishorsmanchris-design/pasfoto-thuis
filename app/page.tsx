@@ -1,6 +1,9 @@
 import Link from "next/link";
 import Faq from "@/components/Faq";
 import PricingCards from "@/components/PricingCards";
+import HeroCheck from "@/components/HeroCheck";
+import CropMoment from "@/components/CropMoment";
+import HowItWorks from "@/components/HowItWorks";
 import TrustStrip from "@/components/TrustStrip";
 import CtaBand from "@/components/CtaBand";
 import MobileCta from "@/components/MobileCta";
@@ -37,6 +40,12 @@ const CHECKS = [
   "Recht in de camera",
   "Neutrale uitdrukking",
   "Ogen open en zichtbaar",
+];
+
+const TIP_ICONS = [
+  <svg key="a" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 15h16" /></svg>,
+  <svg key="b" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>,
+  <svg key="c" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="3.5" /></svg>,
 ];
 
 const TIPS = [
@@ -93,10 +102,10 @@ export default function Home() {
   return (
     <>
       <section className="bg-gradient-to-b from-white to-slate-50">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
-          <div>
+        <div className="enter mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-accent">Pasfoto voor paspoort en ID-kaart</p>
-            <h1 className="mt-3 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+            <h1 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
               <span className="text-accent">Je pasfoto,</span>
               <br />
               thuis gemaakt en in de bus.
@@ -107,7 +116,7 @@ export default function Home() {
               {euro(BASIS.priceCents)}, printen en verzending in Nederland inbegrepen.
             </p>
 
-            <div className="mt-8 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+            <div className="mt-8 flex items-center gap-4 overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 max-[359px]:hidden">
               {STEPS.map((s, i) => (
                 <div key={s.title} className="flex flex-1 items-center gap-4">
                   <StepVisual step={i} />
@@ -120,7 +129,7 @@ export default function Home() {
               <Link href="/maken" className="btn-primary text-lg">
                 Maak je pasfoto →
               </Link>
-              <Link href="#hoe-werkt-het" className="btn-secondary text-lg">
+              <Link href="/#hoe-werkt-het" className="btn-secondary text-lg">
                 Hoe werkt het?
               </Link>
             </div>
@@ -135,53 +144,21 @@ export default function Home() {
             </ul>
           </div>
 
-          <div className="flex flex-col">
-            <div className="flex flex-1 flex-col overflow-hidden rounded-[2rem] bg-white shadow-lg ring-1 ring-slate-100">
-              <div className="flex items-center justify-between px-6 py-4 text-slate-600">
-                <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-accent" /> Camera klaar
-                </span>
-                <span>35 × 45 mm</span>
-              </div>
-              <div className="flex flex-1 items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100 p-10">
-                <div className="flex aspect-[3/4] w-3/4 max-w-sm flex-col items-center justify-center rounded-[50%] border-4 border-dashed border-white text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-2xl text-accent shadow">
-                    ◉
-                  </span>
-                  <p className="mt-4 font-semibold">Ga voor een lichte muur staan</p>
-                  <p className="mt-1 max-w-[14rem] text-sm text-slate-500">Je ziet live wat er nog moet tot de foto aan de eisen voldoet</p>
-                  <Link href="/maken" className="btn-primary mt-6">
-                    Camera openen
-                  </Link>
-                </div>
-              </div>
-            </div>
-            <p className="mt-3 text-center text-sm text-slate-500">Werkt op iPhone, Android en laptop met webcam</p>
-          </div>
+          <HeroCheck />
         </div>
       </section>
 
       <TrustStrip />
 
-      <section id="hoe-werkt-het" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold">Zo werkt het</h2>
-        <ol className="mt-8 grid gap-6 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-bold text-white">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-slate-600">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <HowItWorks />
+
+      <CropMoment />
 
       <section className="bg-white py-16">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2">
           <div>
-            <h2 className="text-3xl font-bold">Dezelfde eisen als aan de balie</h2>
+            <p className="eyebrow">Eisen</p>
+            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Dezelfde eisen als aan de balie</h2>
             <p className="mt-4 text-slate-600">
               De medewerker van de gemeente legt je foto naast de eisen van de Rijksoverheid. Wij doen dat eerst. Je
               ziet per punt of het goed is en wat je kunt verbeteren, en je kunt pas bestellen als alles klopt. Keurt
@@ -202,16 +179,18 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold">Zo lukt het in één keer</h2>
+        <p className="eyebrow">Tips</p>
+        <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Zo lukt het in één keer</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {TIPS.map((t) => (
+          {TIPS.map((t, i) => (
             <div key={t.title} className="rounded-2xl bg-white p-6 ring-1 ring-slate-100">
-              <h3 className="font-semibold">{t.title}</h3>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">{TIP_ICONS[i]}</span>
+              <h3 className="mt-4 text-lg font-semibold">{t.title}</h3>
               <p className="mt-2 text-slate-600">{t.text}</p>
             </div>
           ))}
         </div>
-        <div id="kader" className="mt-14 scroll-mt-24">
+        <div id="kader" className="mt-14">
           <h3 className="text-2xl font-bold">Probeer het kader</h3>
           <p className="mb-6 mt-2 max-w-2xl text-slate-600">
             Zie hoe groot je hoofd op een pasfoto moet staan. Schuif en zoom tot alles groen is, met het voorbeeld of met
@@ -223,17 +202,18 @@ export default function Home() {
 
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-3xl font-bold">Voor welk document?</h2>
+          <p className="eyebrow">Documenten</p>
+          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Voor welk document?</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {DOCS.map((d) => (
-              <Link key={d.title} href={d.href} className="rounded-2xl p-6 ring-1 ring-slate-200 transition hover:ring-accent">
+              <Link key={d.title} href={d.href} className="card-link rounded-2xl bg-white p-6 ring-1 ring-slate-200 hover:ring-accent">
                 <h3 className="text-lg font-semibold">{d.title}</h3>
                 <p className="mt-2 text-slate-600">{d.text}</p>
                 <span className="mt-4 inline-block text-sm font-semibold text-accent">Meer lezen →</span>
               </Link>
             ))}
           </div>
-          <div id="landen" className="mt-14 scroll-mt-24">
+          <div id="landen" className="mt-14">
             <h3 className="text-2xl font-bold">Vraag je je paspoort in een ander land aan?</h3>
             <p className="mb-6 mt-2 max-w-2xl text-slate-600">
               Niet elk land neemt een geprinte pasfoto aan. Kies het land waar je je document aanvraagt en zie meteen
@@ -245,7 +225,8 @@ export default function Home() {
       </section>
 
       <section id="prijzen" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold">Prijzen</h2>
+        <p className="eyebrow">Kosten</p>
+        <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Prijzen</h2>
         <p className="mb-10 mt-2 text-slate-600">
           Printen en verzending in Nederland zitten in de prijs. Je betaalt pas nadat je foto is goedgekeurd.
         </p>
@@ -256,23 +237,24 @@ export default function Home() {
 
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-3xl font-bold">Thuis, fotograaf of fotohokje?</h2>
+          <p className="eyebrow">Vergelijken</p>
+          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Thuis, fotograaf of fotohokje?</h2>
           <div className="mt-8 overflow-x-auto">
             <table className="w-full min-w-[36rem] text-left">
               <thead className="text-slate-500">
                 <tr>
                   <th className="py-2" />
-                  <th className="py-2 text-ink">{BRAND.name}</th>
-                  <th className="py-2">Fotograaf</th>
-                  <th className="py-2">Fotohokje</th>
+                  <th className="rounded-t-xl bg-brand-soft px-3 py-3 text-ink">{BRAND.name}</th>
+                  <th className="px-3 py-3">Fotograaf</th>
+                  <th className="px-3 py-3">Fotohokje</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {COMPARE.map(([label, ...cells]) => (
                   <tr key={label}>
-                    <td className="py-3 font-medium">{label}</td>
+                    <td className="px-3 py-3 font-medium">{label}</td>
                     {cells.map((c, i) => (
-                      <td key={i} className={`py-3 ${i === 0 ? "font-semibold text-brand" : "text-slate-500"}`}>
+                      <td key={i} className={`px-3 py-3 ${i === 0 ? "bg-brand-soft font-semibold text-brand-dark" : "text-slate-500"}`}>
                         {c}
                       </td>
                     ))}
@@ -285,10 +267,11 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold">Handige gidsen</h2>
+        <p className="eyebrow">Gidsen</p>
+        <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Handige gidsen</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {GUIDES.map((g) => (
-            <Link key={g.slug} href={`/gids/${g.slug}`} className="rounded-2xl bg-white p-5 ring-1 ring-slate-100 hover:ring-accent">
+            <Link key={g.slug} href={`/gids/${g.slug}`} className="card-link rounded-2xl bg-white p-5 ring-1 ring-slate-100 hover:ring-accent">
               <h3 className="font-semibold">{g.title}</h3>
               <p className="mt-1 text-sm text-slate-600">{g.description}</p>
             </Link>
@@ -298,7 +281,8 @@ export default function Home() {
 
       <section id="vragen" className="bg-white py-16">
         <div className="mx-auto max-w-3xl px-6">
-          <h2 className="text-3xl font-bold">Veelgestelde vragen</h2>
+          <p className="eyebrow">Vragen</p>
+          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Veelgestelde vragen</h2>
           <div className="mt-8">
             <Faq items={FAQ.slice(0, 6)} />
           </div>

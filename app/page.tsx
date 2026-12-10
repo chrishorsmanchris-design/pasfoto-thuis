@@ -17,13 +17,6 @@ import { BRAND } from "@/lib/brand";
 
 const BASIS = PACKAGES.reduce((a, b) => (a.priceCents <= b.priceCents ? a : b));
 
-const USPS = [
-  "Gecontroleerd op de eisen van de Rijksoverheid",
-  "Meestal binnen 2 tot 3 werkdagen in je brievenbus",
-  "Zo vaak opnieuw proberen als je wilt",
-  "Gratis nieuwe set als de gemeente hem afkeurt",
-];
-
 const STEPS = [
   { title: "Maak de foto", text: "Met je telefoon of laptop. Terwijl je in beeld staat, zie je wat er nog moet: dichterbij, meer licht, hoofd recht." },
   { title: "Wij checken en snijden bij", text: "Op achtergrond, licht, houding en maat. Klopt het, dan snijden we hem bij op 35 x 45 mm." },
@@ -48,7 +41,7 @@ const COMPARE = [
 
 function StepVisual({ step }: { step: number }) {
   // Eenvoudige eigen illustraties; vervang later door eigen foto's (met toestemming van het model).
-  const common = "flex h-28 w-full items-center justify-center rounded-xl";
+  const common = "flex h-20 w-full items-center justify-center rounded-xl";
   if (step === 0)
     return (
       <div className={`${common} bg-gradient-to-br from-amber-100 to-emerald-100`}>
@@ -93,13 +86,23 @@ export default function Home() {
               {euro(BASIS.priceCents)}, printen en verzending in Nederland inbegrepen.
             </p>
 
-            <div className="mt-8 flex items-center gap-4 overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 max-[359px]:hidden">
-              {STEPS.map((s, i) => (
-                <div key={s.title} className="flex flex-1 items-center gap-4">
-                  <StepVisual step={i} />
-                  {i < STEPS.length - 1 && <span className="text-2xl text-slate-400">→</span>}
-                </div>
-              ))}
+            <div className="mt-8 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+              <Tabs
+                label="In drie stappen"
+                tabs={STEPS.map((st, i) => ({
+                  id: `s${i}`,
+                  label: `${i + 1} ${["Foto maken", "Check", "In de bus"][i]}`,
+                  panel: (
+                    <div className="flex items-center gap-4">
+                      <div className="w-24 shrink-0"><StepVisual step={i} /></div>
+                      <div>
+                        <p className="font-semibold">{st.title}</p>
+                        <p className="mt-1 text-sm text-slate-600">{st.text}</p>
+                      </div>
+                    </div>
+                  ),
+                }))}
+              />
             </div>
 
             <div className="mt-8 flex flex-wrap gap-4">
@@ -112,13 +115,6 @@ export default function Home() {
             </div>
             <p className="mt-3 text-sm text-slate-500">Proberen is gratis en zonder account. Je betaalt pas na de check.</p>
 
-            <ul className="mt-8 grid gap-3 text-slate-700 sm:grid-cols-2">
-              {USPS.map((u) => (
-                <li key={u} className="flex gap-2">
-                  <span className="text-accent">✓</span> {u}
-                </li>
-              ))}
-            </ul>
           </div>
 
           <HeroCheck />

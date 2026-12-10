@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Tabs from "@/components/Tabs";
+import BeforeAfter from "@/components/BeforeAfter";
 import FrameTester from "@/components/interactive/FrameTester";
 
 const STEPS = [
@@ -223,6 +224,19 @@ export default function HowItWorks() {
               </li>
             ))}
           </ol>
+        </div>
+      ),
+    },
+    {
+      id: "voornaverschil",
+      label: "Voor en na",
+      panel: (
+        <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100 sm:p-8">
+          <h3 className="text-xl font-semibold">Van selfie naar pasfoto</h3>
+          <p className="mb-6 mt-2 max-w-2xl text-slate-600">
+            Wij meten waar kin en kruin staan en snijden bij op 35 x 45 mm. Het hoofd vult dan 70 tot 80 procent van de foto.
+          </p>
+          <BeforeAfter />
         </div>
       ),
     },

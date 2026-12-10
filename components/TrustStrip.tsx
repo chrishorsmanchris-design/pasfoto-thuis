@@ -1,23 +1,25 @@
 const ITEMS = [
-  { title: "Gratis proberen", text: "Je betaalt pas na de check" },
-  { title: "Geen account nodig", text: "Klaar in een paar minuten" },
-  { title: "Gratis verzending", text: "In Nederland, via de brievenbus" },
-  { title: "Afkeurgarantie", text: "Gratis nieuwe set bij afkeur" },
+  { title: "Gratis proberen", text: "Je betaalt pas na de check. Zo vaak opnieuw proberen als je wilt." },
+  { title: "Gecontroleerd", text: "Op de eisen van de Rijksoverheid" },
+  { title: "Gratis verzending", text: "In Nederland, meestal binnen 2 tot 3 werkdagen in je brievenbus" },
+  { title: "Afkeurgarantie", text: "Gratis nieuwe set als de gemeente hem afkeurt" },
 ];
 
 export default function TrustStrip() {
   return (
     <div className="border-y border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-6 py-6 md:grid-cols-4">
+      <ul className="mx-auto flex max-w-6xl snap-x gap-4 overflow-x-auto px-6 py-5 [scrollbar-width:none] md:grid md:grid-cols-4 md:overflow-visible [&::-webkit-scrollbar]:hidden">
         {ITEMS.map((i) => (
-          <div key={i.title}>
-            <p className="font-semibold">{i.title}</p>
-            <p className="text-sm text-slate-500">{i.text}</p>
-          </div>
+          <li key={i.title} className="w-56 shrink-0 snap-start md:w-auto">
+            <p className="flex items-center gap-2 font-semibold">
+              <span className="text-brand" aria-hidden="true">✓</span> {i.title}
+            </p>
+            <p className="mt-0.5 text-sm text-slate-600">{i.text}</p>
+          </li>
         ))}
-      </div>
-      <p className="mx-auto max-w-6xl px-6 pb-5 text-sm text-slate-500">
-        Betalen met iDEAL, creditcard of Apple Pay
+      </ul>
+      <p className="mx-auto max-w-6xl px-6 pb-4 text-sm text-slate-600">
+        Geen account nodig. Betalen met iDEAL, creditcard of Apple Pay.
       </p>
     </div>
   );

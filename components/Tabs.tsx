@@ -34,9 +34,20 @@ export default function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }
     };
   }, [fromHash]);
 
-  // Houd het actieve tabblad in beeld in de scrollbare tabbalk.
+  // Houd het actieve tabblad in beeld in de scrollbare tabbalk, zonder de pagina zelf te scrollen.
+  const first = useRef(true);
   useEffect(() => {
-    refs.current[active]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = refs.current[active];
+    const list = el?.parentElement;
+    if (!el || !list) return;
+    const left = el.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft || left + el.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: left - 24, behavior: "smooth" });
+    }
   }, [active]);
 
   const onKey = (e: React.KeyboardEvent) => {

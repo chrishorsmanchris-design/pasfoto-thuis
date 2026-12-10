@@ -11,7 +11,7 @@ export default function PricingCards() {
         {PACKAGES.map((p) => (
           <div
             key={p.id}
-            className={`relative flex flex-col rounded-2xl bg-white p-6 ring-1 ${p.id === "duo" ? "ring-2 ring-brand" : "ring-slate-200"}`}
+            className={`card-link relative flex flex-col rounded-2xl bg-white p-6 ring-1 ${p.id === "duo" ? "shadow-md ring-2 ring-brand" : "ring-slate-200"}`}
           >
             {BADGES[p.id] && (
               <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">

@@ -103,9 +103,9 @@ export default function Home() {
     <>
       <section className="bg-gradient-to-b from-white to-slate-50">
         <div className="enter mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-accent">Pasfoto voor paspoort en ID-kaart</p>
-            <h1 className="mt-3 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+            <h1 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
               <span className="text-accent">Je pasfoto,</span>
               <br />
               thuis gemaakt en in de bus.
@@ -116,7 +116,7 @@ export default function Home() {
               {euro(BASIS.priceCents)}, printen en verzending in Nederland inbegrepen.
             </p>
 
-            <div className="mt-8 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+            <div className="mt-8 flex items-center gap-4 overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 max-[359px]:hidden">
               {STEPS.map((s, i) => (
                 <div key={s.title} className="flex flex-1 items-center gap-4">
                   <StepVisual step={i} />

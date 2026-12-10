@@ -30,9 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Gratis verzending in Nederland · Gratis nieuwe set bij afkeur
         </div>
         <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3" aria-label="Hoofdmenu">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">P</span>
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6" aria-label="Hoofdmenu">
+            <Link href="/" className="flex items-center gap-2 text-lg font-bold sm:text-xl">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white max-[359px]:hidden">P</span>
               {BRAND.name}
             </Link>
             <div className="hidden gap-8 text-slate-700 md:flex">
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <Link href="/maken" className="btn-primary whitespace-nowrap px-4 py-2 text-sm sm:px-6 sm:text-base">
+              <Link href="/maken" className="btn-primary whitespace-nowrap px-3 py-2 text-sm sm:px-6 sm:text-base">
                 Pasfoto maken
               </Link>
               <details className="group relative md:hidden">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Faq from "@/components/Faq";
 import PricingCards from "@/components/PricingCards";
+import HowItWorks from "@/components/HowItWorks";
 import TrustStrip from "@/components/TrustStrip";
 import CtaBand from "@/components/CtaBand";
 import MobileCta from "@/components/MobileCta";
@@ -93,7 +94,7 @@ export default function Home() {
   return (
     <>
       <section className="bg-gradient-to-b from-white to-slate-50">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
+        <div className="enter mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
           <div>
             <p className="text-sm font-semibold text-accent">Pasfoto voor paspoort en ID-kaart</p>
             <h1 className="mt-3 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
@@ -120,7 +121,7 @@ export default function Home() {
               <Link href="/maken" className="btn-primary text-lg">
                 Maak je pasfoto →
               </Link>
-              <Link href="#hoe-werkt-het" className="btn-secondary text-lg">
+              <Link href="/#hoe-werkt-het" className="btn-secondary text-lg">
                 Hoe werkt het?
               </Link>
             </div>
@@ -163,20 +164,7 @@ export default function Home() {
 
       <TrustStrip />
 
-      <section id="hoe-werkt-het" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold">Zo werkt het</h2>
-        <ol className="mt-8 grid gap-6 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-bold text-white">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-slate-600">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <HowItWorks />
 
       <section className="bg-white py-16">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2">
@@ -211,7 +199,7 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div id="kader" className="mt-14 scroll-mt-24">
+        <div id="kader" className="mt-14">
           <h3 className="text-2xl font-bold">Probeer het kader</h3>
           <p className="mb-6 mt-2 max-w-2xl text-slate-600">
             Zie hoe groot je hoofd op een pasfoto moet staan. Schuif en zoom tot alles groen is, met het voorbeeld of met
@@ -226,14 +214,14 @@ export default function Home() {
           <h2 className="text-3xl font-bold">Voor welk document?</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {DOCS.map((d) => (
-              <Link key={d.title} href={d.href} className="rounded-2xl p-6 ring-1 ring-slate-200 transition hover:ring-accent">
+              <Link key={d.title} href={d.href} className="card-link rounded-2xl bg-white p-6 ring-1 ring-slate-200 hover:ring-accent">
                 <h3 className="text-lg font-semibold">{d.title}</h3>
                 <p className="mt-2 text-slate-600">{d.text}</p>
                 <span className="mt-4 inline-block text-sm font-semibold text-accent">Meer lezen →</span>
               </Link>
             ))}
           </div>
-          <div id="landen" className="mt-14 scroll-mt-24">
+          <div id="landen" className="mt-14">
             <h3 className="text-2xl font-bold">Vraag je je paspoort in een ander land aan?</h3>
             <p className="mb-6 mt-2 max-w-2xl text-slate-600">
               Niet elk land neemt een geprinte pasfoto aan. Kies het land waar je je document aanvraagt en zie meteen
@@ -288,7 +276,7 @@ export default function Home() {
         <h2 className="text-3xl font-bold">Handige gidsen</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {GUIDES.map((g) => (
-            <Link key={g.slug} href={`/gids/${g.slug}`} className="rounded-2xl bg-white p-5 ring-1 ring-slate-100 hover:ring-accent">
+            <Link key={g.slug} href={`/gids/${g.slug}`} className="card-link rounded-2xl bg-white p-5 ring-1 ring-slate-100 hover:ring-accent">
               <h3 className="font-semibold">{g.title}</h3>
               <p className="mt-1 text-sm text-slate-600">{g.description}</p>
             </Link>

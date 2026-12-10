@@ -52,7 +52,7 @@ export default function CropMoment() {
   const done = t > 0.98;
 
   return (
-    <section ref={ref} className={`bg-white ${still ? "py-20" : "h-[230vh]"}`} aria-labelledby="crop-titel">
+    <section ref={ref} className={`bg-white ${still ? "py-20" : "h-[190vh]"}`} aria-labelledby="crop-titel">
       <div className={`mx-auto flex max-w-6xl flex-col justify-center gap-10 px-6 lg:flex-row lg:items-center ${still ? "" : "sticky top-16 min-h-[calc(100vh-4rem)] py-8"}`}>
         <div className="lg:w-5/12">
           <p className="eyebrow">Van selfie naar pasfoto</p>

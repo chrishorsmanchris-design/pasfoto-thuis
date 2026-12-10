@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Faq from "@/components/Faq";
+import Tabs from "@/components/Tabs";
 import PricingCards from "@/components/PricingCards";
 import HeroCheck from "@/components/HeroCheck";
 import CropMoment from "@/components/CropMoment";
@@ -8,7 +9,6 @@ import TrustStrip from "@/components/TrustStrip";
 import CtaBand from "@/components/CtaBand";
 import MobileCta from "@/components/MobileCta";
 import CountryChecker from "@/components/interactive/CountryChecker";
-import FrameTester from "@/components/interactive/FrameTester";
 import PackagePicker from "@/components/interactive/PackagePicker";
 import { FAQ } from "@/lib/content/faq";
 import { GUIDES } from "@/lib/content/guides";
@@ -30,29 +30,6 @@ const STEPS = [
   { title: "Zes foto's in de bus", text: "Gedrukt op glad fotopapier, met snijtekens. Binnen 1 werkdag na betaling gaat je bestelling naar de drukker." },
 ];
 
-
-const CHECKS = [
-  "Formaat 35 x 45 mm",
-  "Hoofd op de juiste hoogte",
-  "Effen lichte achtergrond",
-  "Geen schaduw of reflectie",
-  "Scherp en in kleur",
-  "Recht in de camera",
-  "Neutrale uitdrukking",
-  "Ogen open en zichtbaar",
-];
-
-const TIP_ICONS = [
-  <svg key="a" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 15h16" /></svg>,
-  <svg key="b" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>,
-  <svg key="c" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="3.5" /></svg>,
-];
-
-const TIPS = [
-  { title: "Lichte, effen muur", text: "Ga een halve meter voor een witte of lichtgrijze muur staan, zodat er geen schaduw achter je valt." },
-  { title: "Zacht licht van voren", text: "Daglicht van een raam voor je werkt het best. Vermijd een lamp recht boven je hoofd." },
-  { title: "Camera op ooghoogte", text: "Laat iemand anders de foto maken op 1 tot 1,5 meter afstand, of zet je telefoon op een stapel boeken." },
-];
 
 const DOCS = [
   { title: "Paspoort", text: "Geprinte pasfoto mee naar de gemeente, niet ouder dan 6 maanden.", href: "/gids/pasfoto-paspoort" },
@@ -154,141 +131,133 @@ export default function Home() {
 
       <CropMoment />
 
-      <section className="bg-white py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-2">
-          <div>
-            <p className="eyebrow">Eisen</p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Dezelfde eisen als aan de balie</h2>
-            <p className="mt-4 text-slate-600">
-              De medewerker van de gemeente legt je foto naast de eisen van de Rijksoverheid. Wij doen dat eerst. Je
-              ziet per punt of het goed is en wat je kunt verbeteren, en je kunt pas bestellen als alles klopt. Keurt
-              de gemeente hem toch af, dan krijg je gratis een nieuwe set.
-            </p>
-            <Link href="/gids/pasfoto-eisen" className="mt-6 inline-block font-semibold text-accent underline">
-              Alle pasfoto-eisen bekijken
-            </Link>
-          </div>
-          <ul className="grid grid-cols-2 gap-3 text-sm">
-            {CHECKS.map((c) => (
-              <li key={c} className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                <span className="text-brand">✓</span> {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-16">
-        <p className="eyebrow">Tips</p>
-        <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Zo lukt het in één keer</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {TIPS.map((t, i) => (
-            <div key={t.title} className="rounded-2xl bg-white p-6 ring-1 ring-slate-100">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">{TIP_ICONS[i]}</span>
-              <h3 className="mt-4 text-lg font-semibold">{t.title}</h3>
-              <p className="mt-2 text-slate-600">{t.text}</p>
-            </div>
-          ))}
-        </div>
-        <div id="kader" className="mt-14">
-          <h3 className="text-2xl font-bold">Probeer het kader</h3>
-          <p className="mb-6 mt-2 max-w-2xl text-slate-600">
-            Zie hoe groot je hoofd op een pasfoto moet staan. Schuif en zoom tot alles groen is, met het voorbeeld of met
-            een foto van jezelf.
-          </p>
-          <FrameTester />
-        </div>
-      </section>
-
-      <section className="bg-white py-16">
+      <section id="documenten" className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-6">
           <p className="eyebrow">Documenten</p>
-          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Voor welk document?</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {DOCS.map((d) => (
-              <Link key={d.title} href={d.href} className="card-link rounded-2xl bg-white p-6 ring-1 ring-slate-200 hover:ring-accent">
-                <h3 className="text-lg font-semibold">{d.title}</h3>
-                <p className="mt-2 text-slate-600">{d.text}</p>
-                <span className="mt-4 inline-block text-sm font-semibold text-accent">Meer lezen →</span>
-              </Link>
-            ))}
-          </div>
-          <div id="landen" className="mt-14">
-            <h3 className="text-2xl font-bold">Vraag je je paspoort in een ander land aan?</h3>
-            <p className="mb-6 mt-2 max-w-2xl text-slate-600">
-              Niet elk land neemt een geprinte pasfoto aan. Kies het land waar je je document aanvraagt en zie meteen
-              of een thuisgemaakte foto mag en welke eisen gelden.
-            </p>
-            <CountryChecker />
-          </div>
+          <h2 className="mb-8 mt-2 text-3xl font-bold sm:text-4xl">Voor welk document?</h2>
+          <Tabs
+            label="Document of land"
+            tabs={[
+              ...DOCS.map((d) => ({
+                id: d.title.split(" ")[0].toLowerCase(),
+                label: d.title.split(" aan")[0],
+                panel: (
+                  <div className="max-w-2xl rounded-3xl bg-slate-50 p-6 sm:p-8">
+                    <h3 className="text-xl font-semibold">{d.title}</h3>
+                    <p className="mt-2 text-slate-600">{d.text}</p>
+                    <Link href={d.href} className="mt-4 inline-flex min-h-11 items-center font-semibold text-accent underline">
+                      Meer lezen →
+                    </Link>
+                  </div>
+                ),
+              })),
+              {
+                id: "land",
+                label: "Ander land",
+                hash: "landen",
+                panel: (
+                  <div className="rounded-3xl bg-slate-50 p-6 sm:p-8">
+                    <h3 className="text-xl font-semibold">Vraag je je paspoort in een ander land aan?</h3>
+                    <p className="mb-6 mt-2 max-w-2xl text-slate-600">
+                      Niet elk land neemt een geprinte pasfoto aan. Kies het land waar je je document aanvraagt en zie
+                      meteen of een thuisgemaakte foto mag en welke eisen gelden.
+                    </p>
+                    <CountryChecker />
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
 
-      <section id="prijzen" className="mx-auto max-w-6xl px-6 py-16">
+      <section id="prijzen" className="mx-auto max-w-6xl px-6 py-14 sm:py-20">
         <p className="eyebrow">Kosten</p>
         <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Prijzen</h2>
-        <p className="mb-10 mt-2 text-slate-600">
+        <p className="mb-8 mt-2 text-slate-600">
           Printen en verzending in Nederland zitten in de prijs. Je betaalt pas nadat je foto is goedgekeurd.
         </p>
-        <PackagePicker />
-        <h3 className="mb-6 mt-14 text-2xl font-bold">Alle pakketten</h3>
-        <PricingCards />
+        <Tabs
+          label="Prijzen"
+          tabs={[
+            { id: "kies", label: "Kies je pakket", panel: <PackagePicker /> },
+            { id: "alle", label: "Alle pakketten", panel: <PricingCards /> },
+            {
+              id: "vergelijk",
+              label: "Thuis of fotograaf",
+              panel: (
+                <div>
+                  <h3 className="mb-4 text-xl font-semibold">Thuis, fotograaf of fotohokje?</h3>
+                  <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-slate-100">
+                    <table className="w-full min-w-[36rem] text-left">
+                      <thead className="text-slate-600">
+                        <tr>
+                          <th className="py-2" />
+                          <th className="bg-brand-soft px-3 py-3 text-ink">{BRAND.name}</th>
+                          <th className="px-3 py-3">Fotograaf</th>
+                          <th className="px-3 py-3">Fotohokje</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {COMPARE.map(([label, ...cells]) => (
+                          <tr key={label}>
+                            <th scope="row" className="px-3 py-3 font-medium">{label}</th>
+                            {cells.map((c, i) => (
+                              <td key={i} className={`px-3 py-3 ${i === 0 ? "bg-brand-soft font-semibold text-brand-dark" : "text-slate-600"}`}>
+                                {c}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ),
+            },
+          ]}
+        />
       </section>
 
-      <section className="bg-white py-16">
+      <section id="vragen" className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-6">
-          <p className="eyebrow">Vergelijken</p>
-          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Thuis, fotograaf of fotohokje?</h2>
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-left">
-              <thead className="text-slate-500">
-                <tr>
-                  <th className="py-2" />
-                  <th className="rounded-t-xl bg-brand-soft px-3 py-3 text-ink">{BRAND.name}</th>
-                  <th className="px-3 py-3">Fotograaf</th>
-                  <th className="px-3 py-3">Fotohokje</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {COMPARE.map(([label, ...cells]) => (
-                  <tr key={label}>
-                    <td className="px-3 py-3 font-medium">{label}</td>
-                    {cells.map((c, i) => (
-                      <td key={i} className={`px-3 py-3 ${i === 0 ? "bg-brand-soft font-semibold text-brand-dark" : "text-slate-500"}`}>
-                        {c}
-                      </td>
+          <p className="eyebrow">Hulp</p>
+          <h2 className="mb-8 mt-2 text-3xl font-bold sm:text-4xl">Vragen en gidsen</h2>
+          <Tabs
+            label="Vragen en gidsen"
+            tabs={[
+              {
+                id: "faq",
+                label: "Veelgestelde vragen",
+                panel: (
+                  <div className="max-w-3xl">
+                    <Faq items={FAQ.slice(0, 6)} />
+                    <Link href="/veelgestelde-vragen" className="mt-6 inline-flex min-h-11 items-center font-semibold text-accent underline">
+                      Alle vragen
+                    </Link>
+                  </div>
+                ),
+              },
+              {
+                id: "gidsen",
+                label: "Handige gidsen",
+                panel: (
+                  <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+                    {GUIDES.map((g) => (
+                      <Link
+                        key={g.slug}
+                        href={`/gids/${g.slug}`}
+                        className="card-link w-[78%] shrink-0 snap-start rounded-2xl bg-white p-5 ring-1 ring-slate-200 hover:ring-accent md:w-auto"
+                      >
+                        <h3 className="font-semibold">{g.title}</h3>
+                        <p className="mt-1 text-sm text-slate-600">{g.description}</p>
+                      </Link>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-16">
-        <p className="eyebrow">Gidsen</p>
-        <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Handige gidsen</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {GUIDES.map((g) => (
-            <Link key={g.slug} href={`/gids/${g.slug}`} className="card-link rounded-2xl bg-white p-5 ring-1 ring-slate-100 hover:ring-accent">
-              <h3 className="font-semibold">{g.title}</h3>
-              <p className="mt-1 text-sm text-slate-600">{g.description}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section id="vragen" className="bg-white py-16">
-        <div className="mx-auto max-w-3xl px-6">
-          <p className="eyebrow">Vragen</p>
-          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Veelgestelde vragen</h2>
-          <div className="mt-8">
-            <Faq items={FAQ.slice(0, 6)} />
-          </div>
-          <Link href="/veelgestelde-vragen" className="mt-6 inline-block font-semibold text-accent underline">
-            Alle vragen
-          </Link>
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
 

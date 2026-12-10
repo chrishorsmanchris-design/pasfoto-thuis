@@ -7,11 +7,11 @@ const BADGES: Record<string, string> = { duo: "Voor 2 personen", gezin: "Laagste
 export default function PricingCards() {
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
         {PACKAGES.map((p) => (
           <div
             key={p.id}
-            className={`card-link relative flex flex-col rounded-2xl bg-white p-6 ring-1 ${p.id === "duo" ? "shadow-md ring-2 ring-brand" : "ring-slate-200"}`}
+            className={`card-link relative flex w-[82%] shrink-0 snap-center flex-col md:w-auto rounded-2xl bg-white p-6 ring-1 ${p.id === "duo" ? "shadow-md ring-2 ring-brand" : "ring-slate-200"}`}
           >
             {BADGES[p.id] && (
               <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">

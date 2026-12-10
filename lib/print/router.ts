@@ -1,11 +1,13 @@
 import "server-only";
 import { manual } from "./manual";
 import { printApi } from "./printapi";
+import { profotonet } from "./profotonet";
 import { prodigi } from "./prodigi";
 import type { CountryCode, PrintJob, PrintProvider } from "./types";
 
 export const PROVIDERS: Record<string, PrintProvider> = {
   [printApi.id]: printApi,
+  [profotonet.id]: profotonet,
   [prodigi.id]: prodigi,
   [manual.id]: manual,
 };
@@ -16,9 +18,9 @@ export const PROVIDERS: Record<string, PrintProvider> = {
  *   PRINT_ROUTES={"NL":["printapi","prodigi","handmatig"],"BE":["prodigi","handmatig"]}
  */
 const DEFAULT_ROUTES: Record<CountryCode, string[]> = {
-  NL: ["printapi", "prodigi", "handmatig"],
-  BE: ["prodigi", "printapi", "handmatig"],
-  DE: ["prodigi", "printapi", "handmatig"],
+  NL: ["printapi", "profotonet", "prodigi", "handmatig"],
+  BE: ["prodigi", "printapi", "profotonet", "handmatig"],
+  DE: ["prodigi", "printapi", "profotonet", "handmatig"],
 };
 
 function routesFor(country: CountryCode): string[] {

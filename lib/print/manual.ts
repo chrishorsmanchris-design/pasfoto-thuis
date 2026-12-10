@@ -9,6 +9,10 @@ export const manual: PrintProvider = {
   name: "Handmatig (beheerpagina)",
   isConfigured: () => true,
   supports: () => true,
+  async getStatus() {
+    // Handmatig: de status zet de eigenaar zelf op de beheerpagina.
+    return { state: "in_behandeling" as const, raw: "handmatig" };
+  },
   async submit(job) {
     return { externalId: `handmatig-${job.orderId.slice(0, 8)}` };
   },

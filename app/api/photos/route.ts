@@ -3,6 +3,7 @@ import { z } from "zod";
 import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
 import { checkPhoto, isApproved } from "@/lib/check";
+import { COUNTRIES, getCountry } from "@/lib/countries";
 
 export const maxDuration = 60;
 
@@ -23,6 +24,12 @@ export async function POST(request: Request) {
   const file = form.get("photo");
   const consent = form.get("consent");
   const geometry = Geometry.safeParse(JSON.parse(String(form.get("geometry") ?? "null")));
+  // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Nu alleen NL actief op de site.
+  const countryParam = String(form.get("country") ?? "");
+  if (countryParam && !(countryParam in COUNTRIES)) {
+    return NextResponse.json({ error: "Dit land ondersteunen we nog niet." }, { status: 400 });
+  }
+  const spec = getCountry(countryParam || undefined);
 
   if (consent !== "true") {
     return NextResponse.json({ error: "Toestemming voor het verwerken van je foto is nodig." }, { status: 400 });
@@ -38,19 +45,19 @@ export async function POST(request: Request) {
 
   let cropped: Buffer;
   try {
-    cropped = await cropToPassport(original, geometry.data);
+    cropped = await cropToPassport(original, geometry.data, spec);
   } catch (e) {
     if (e instanceof CropError) return NextResponse.json({ error: e.message }, { status: 422 });
     throw e;
   }
 
-  const [check, preview] = await Promise.all([checkPhoto(cropped), watermarkedPreview(cropped)]);
+  const [check, preview] = await Promise.all([checkPhoto(cropped, spec), watermarkedPreview(cropped, spec)]);
   const approved = isApproved(check);
 
   const db = supabaseAdmin();
   const { data: row, error } = await db
     .from("photos")
-    .insert({ consent_at: new Date().toISOString(), approved, check_result: check })
+    .insert({ consent_at: new Date().toISOString(), approved, check_result: check, document_country: spec.code })
     .select("id")
     .single();
   if (error) throw error;

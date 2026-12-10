@@ -39,6 +39,7 @@ export default function OrderForm() {
         houseNumber: f.get("houseNumber"),
         postalCode: f.get("postalCode"),
         city: f.get("city"),
+        country: f.get("country"),
       }),
     });
     const json = await res.json();
@@ -121,11 +122,22 @@ export default function OrderForm() {
         <input name="street" required placeholder="Straat" autoComplete="address-line1" className="input sm:col-span-4" />
         <input name="houseNumber" required placeholder="Huisnr." className="input sm:col-span-2" />
         <input name="postalCode" required placeholder="1234 AB" autoComplete="postal-code" className="input sm:col-span-2" />
-        <input name="city" required placeholder="Plaats" autoComplete="address-level2" className="input sm:col-span-4" />
+        <input name="city" required placeholder="Plaats" autoComplete="address-level2" className="input sm:col-span-2" />
+        <select name="country" defaultValue="NL" autoComplete="country" className="input sm:col-span-2">
+          <option value="NL">Nederland</option>
+          <option value="BE">België</option>
+          <option value="DE">Duitsland</option>
+        </select>
         <input name="email" type="email" required placeholder="E-mailadres" autoComplete="email" className="input sm:col-span-6" />
       </fieldset>
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+      <p className="text-xs text-slate-500">
+        Je pasfoto&apos;s worden gemaakt van je eigen foto. Daarom geldt er geen bedenktijd van 14 dagen; wel krijg je
+        gratis een nieuwe set als de gemeente de foto afkeurt. Zie de{" "}
+        <Link href="/voorwaarden" className="underline">voorwaarden</Link> en de <Link href="/garantie" className="underline">garantie</Link>.
+      </p>
 
       <div className="flex items-center justify-between">
         <span className="text-2xl font-bold">{euro(total)}</span>

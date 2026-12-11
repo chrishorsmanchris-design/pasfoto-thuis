@@ -14,12 +14,17 @@ export async function buildSheetPdf(
   photosPerPage: Buffer[],
   /** Eén land voor alle pagina's, of per pagina (bij een gezinspakket met verschillende landen). */
   spec: CountrySpec | CountrySpec[] = getCountry(),
+  /** Extra witte rand (mm) rondom het vel, voor partners die bleed eisen (Print API: 4 mm). Foto's blijven even groot. */
+  bleedMm = 0,
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle("Pasfoto's printvel");
 
-  const pageW = SHEET_MM.width * MM_TO_PT;
-  const pageH = SHEET_MM.height * MM_TO_PT;
+  const bleed = bleedMm * MM_TO_PT;
+  const sheetW = SHEET_MM.width * MM_TO_PT;
+  const sheetH = SHEET_MM.height * MM_TO_PT;
+  const pageW = sheetW + 2 * bleed;
+  const pageH = sheetH + 2 * bleed;
   const mark = 2 * MM_TO_PT;
   const grey = rgb(0.6, 0.6, 0.6);
 
@@ -30,8 +35,8 @@ export async function buildSheetPdf(
     const SHEET_LAYOUT = pageSpec.sheetLayout.value;
     const photoW = PHOTO_MM.width * MM_TO_PT;
     const photoH = PHOTO_MM.height * MM_TO_PT;
-    const gapX = (pageW - SHEET_LAYOUT.cols * photoW) / (SHEET_LAYOUT.cols + 1);
-    const gapY = (pageH - SHEET_LAYOUT.rows * photoH) / (SHEET_LAYOUT.rows + 1);
+    const gapX = (sheetW - SHEET_LAYOUT.cols * photoW) / (SHEET_LAYOUT.cols + 1);
+    const gapY = (sheetH - SHEET_LAYOUT.rows * photoH) / (SHEET_LAYOUT.rows + 1);
     let image = embedded.get(jpeg);
     if (!image) {
       image = await pdf.embedJpg(jpeg);
@@ -40,8 +45,8 @@ export async function buildSheetPdf(
     const page = pdf.addPage([pageW, pageH]);
     for (let r = 0; r < SHEET_LAYOUT.rows; r++) {
       for (let c = 0; c < SHEET_LAYOUT.cols; c++) {
-        const x = gapX + c * (photoW + gapX);
-        const y = gapY + r * (photoH + gapY);
+        const x = bleed + gapX + c * (photoW + gapX);
+        const y = bleed + gapY + r * (photoH + gapY);
         page.drawImage(image, { x, y, width: photoW, height: photoH });
         // snijtekens op de vier hoeken
         for (const [cx, cy] of [[x, y], [x + photoW, y], [x, y + photoH], [x + photoW, y + photoH]]) {
@@ -57,21 +62,24 @@ export async function buildSheetPdf(
 }
 
 /** Hetzelfde vel als JPEG van 150 x 100 mm op 600 dpi (3543 x 2362 px), voor partners die beelden verwachten. */
-export async function buildSheetJpeg(photo: Buffer, spec: CountrySpec = getCountry()): Promise<Buffer> {
+export async function buildSheetJpeg(photo: Buffer, spec: CountrySpec = getCountry(), bleedMm = 0): Promise<Buffer> {
   const sharp = (await import("sharp")).default;
   const PHOTO_PX = photoPx(spec);
   const SHEET_LAYOUT = spec.sheetLayout.value;
-  const W = mmToPx(SHEET_MM.width);
-  const H = mmToPx(SHEET_MM.height);
-  const gapX = Math.round((W - SHEET_LAYOUT.cols * PHOTO_PX.width) / (SHEET_LAYOUT.cols + 1));
-  const gapY = Math.round((H - SHEET_LAYOUT.rows * PHOTO_PX.height) / (SHEET_LAYOUT.rows + 1));
+  const bleed = mmToPx(bleedMm);
+  const sheetW = mmToPx(SHEET_MM.width);
+  const sheetH = mmToPx(SHEET_MM.height);
+  const W = sheetW + 2 * bleed;
+  const H = sheetH + 2 * bleed;
+  const gapX = Math.round((sheetW - SHEET_LAYOUT.cols * PHOTO_PX.width) / (SHEET_LAYOUT.cols + 1));
+  const gapY = Math.round((sheetH - SHEET_LAYOUT.rows * PHOTO_PX.height) / (SHEET_LAYOUT.rows + 1));
   const tiles: { input: Buffer; left: number; top: number }[] = [];
   for (let r = 0; r < SHEET_LAYOUT.rows; r++) {
     for (let c = 0; c < SHEET_LAYOUT.cols; c++) {
       tiles.push({
         input: photo,
-        left: gapX + c * (PHOTO_PX.width + gapX),
-        top: gapY + r * (PHOTO_PX.height + gapY),
+        left: bleed + gapX + c * (PHOTO_PX.width + gapX),
+        top: bleed + gapY + r * (PHOTO_PX.height + gapY),
       });
     }
   }

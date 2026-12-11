@@ -21,6 +21,9 @@ export interface PrintJob {
     jpegUrl: string;
     /** Zelfde vel als PDF (op ware grootte). */
     pdfUrl: string;
+    /** Zelfde vel met 4 mm witte rand rondom (bleed), voor Print API. */
+    bleedJpegUrl?: string;
+    bleedPdfUrl?: string;
   }[];
 }
 

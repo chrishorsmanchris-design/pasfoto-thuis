@@ -8,6 +8,8 @@ import type { CountryCode, PrintJob } from "./print/types";
 
 /** Partners halen de bestanden zelf op; links blijven 7 dagen geldig. */
 const LINK_TTL_SECONDS = 7 * 24 * 3600;
+/** Print API (fotoprints_15x10_lig) eist 158 x 108 mm: ons vel van 150 x 100 mm plus 4 mm per kant. */
+const PRINTAPI_BLEED_MM = 4;
 
 /**
  * Na betaling:
@@ -53,11 +55,18 @@ export async function fulfilPaidOrder(orderId: string) {
     const pdfPath = `orders/${order.id}/vel-${i + 1}.pdf`;
     await storage.upload(jpegPath, await buildSheetJpeg(pages[i], pageSpecs[i]), { contentType: "image/jpeg", upsert: true });
     await storage.upload(pdfPath, await buildSheetPdf([pages[i]], pageSpecs[i]), { contentType: "application/pdf", upsert: true });
-    const [{ data: j }, { data: p }] = await Promise.all([
+    // Variant met bleed voor Print API (150 x 100 mm + 4 mm per kant = 158 x 108 mm).
+    const bleedJpegPath = `orders/${order.id}/vel-${i + 1}-bleed.jpg`;
+    const bleedPdfPath = `orders/${order.id}/vel-${i + 1}-bleed.pdf`;
+    await storage.upload(bleedJpegPath, await buildSheetJpeg(pages[i], pageSpecs[i], PRINTAPI_BLEED_MM), { contentType: "image/jpeg", upsert: true });
+    await storage.upload(bleedPdfPath, await buildSheetPdf([pages[i]], pageSpecs[i], PRINTAPI_BLEED_MM), { contentType: "application/pdf", upsert: true });
+    const [{ data: j }, { data: p }, { data: bj }, { data: bp }] = await Promise.all([
       storage.createSignedUrl(jpegPath, LINK_TTL_SECONDS),
       storage.createSignedUrl(pdfPath, LINK_TTL_SECONDS),
+      storage.createSignedUrl(bleedJpegPath, LINK_TTL_SECONDS),
+      storage.createSignedUrl(bleedPdfPath, LINK_TTL_SECONDS),
     ]);
-    sheets.push({ jpegUrl: j!.signedUrl, pdfUrl: p!.signedUrl });
+    sheets.push({ jpegUrl: j!.signedUrl, pdfUrl: p!.signedUrl, bleedJpegUrl: bj!.signedUrl, bleedPdfUrl: bp!.signedUrl });
   }
 
   const result = await routePrintJob({

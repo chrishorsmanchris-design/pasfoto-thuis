@@ -81,7 +81,8 @@ export const printApi: PrintProvider = {
         pageCount: 1,
         quantity: 1,
         ...(options() ? { options: options() } : {}),
-        files: { content: useJpeg ? sheet.jpegUrl : sheet.pdfUrl },
+        // Print API wil het vel inclusief bleed (158 x 108 mm); anders vallen we terug op het gewone vel.
+        files: { content: useJpeg ? (sheet.bleedJpegUrl ?? sheet.jpegUrl) : (sheet.bleedPdfUrl ?? sheet.pdfUrl) },
       })),
       shipping: {
         address: {

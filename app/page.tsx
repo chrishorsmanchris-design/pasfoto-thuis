@@ -88,6 +88,7 @@ export default function Home() {
 
             <div className="mt-8 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
               <Tabs
+                inCard
                 label="In drie stappen"
                 tabs={STEPS.map((st, i) => ({
                   id: `s${i}`,

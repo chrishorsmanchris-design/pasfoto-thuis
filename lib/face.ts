@@ -25,29 +25,39 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
   });
 }
 
+/** iPhone, iPad en iPadOS (meldt zich als Mac met aanraakscherm). */
+function isIOS() {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
 async function createLandmarker(): Promise<FaceLandmarker> {
-  const fs = await FilesetResolver.forVisionTasks(WASM);
+  const fs = await withTimeout(FilesetResolver.forVisionTasks(WASM), 12000, "Gezichtsmodel ophalen duurde te lang");
   const make = (delegate: "GPU" | "CPU") =>
     FaceLandmarker.createFromOptions(fs, {
       baseOptions: { modelAssetPath: MODEL, delegate },
       runningMode: "VIDEO",
       numFaces: 2,
     });
-  try {
-    return await make("GPU");
-  } catch {
-    // Niet elke browser of videokaart ondersteunt GPU: probeer de CPU.
-    return await make("CPU");
+  // De GPU-delegate blijft op iOS Safari vaak hangen zonder fout. Daar starten we direct op de CPU.
+  // Elders krijgt de GPU een korte tijd, daarna volgt de CPU.
+  if (!isIOS()) {
+    try {
+      return await withTimeout(make("GPU"), 8000, "GPU-delegate startte niet");
+    } catch {
+      /* val terug op de CPU */
+    }
   }
+  return await withTimeout(make("CPU"), 15000, "Gezichtsmodel laden duurde te lang");
 }
 
 /**
  * Laadt het gezichtsmodel; draait volledig in de browser, er gaat niets naar een server.
- * Faalt (of duurt langer dan 25 s) het laden, dan wordt de fout doorgegeven en kan een volgende aanroep opnieuw proberen.
+ * Faalt het laden (elke stap heeft een eigen tijdslimiet), dan wordt de fout doorgegeven en kan een volgende aanroep opnieuw proberen.
  */
 export function getLandmarker() {
   if (!landmarker) {
-    const attempt = withTimeout(createLandmarker(), 25000, "Gezichtsmodel laden duurde te lang");
+    const attempt = createLandmarker();
     landmarker = attempt;
     attempt.catch(() => {
       if (landmarker === attempt) landmarker = null;

@@ -14,10 +14,31 @@ export type TabItem = {
  * Toegankelijke tabs (WAI-ARIA): pijltjestoetsen, Home en End, alle panelen blijven
  * gemonteerd zodat bijvoorbeeld de kaderproef zijn staat behoudt.
  */
-export default function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }) {
+export default function Tabs({ tabs, label, inCard = false }: { tabs: TabItem[]; label: string; /** Staat de tabbalk in een kaart met 1rem opvulling, dan loopt hij tot de kaartrand. */ inCard?: boolean }) {
   const uid = useId();
   const [active, setActive] = useState(tabs[0].id);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const listRef = useRef<HTMLDivElement>(null);
+  // Op smalle schermen scrolt de tabbalk: laat met een vervaagde rand zien aan welke kant meer tabs staan.
+  const [edge, setEdge] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () =>
+      setEdge({
+        left: list.scrollLeft > 4,
+        right: list.scrollLeft + list.clientWidth < list.scrollWidth - 4,
+      });
+    const t = setTimeout(measure, 0);
+    list.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      clearTimeout(t);
+      list.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   const fromHash = useCallback(() => {
     const h = window.location.hash.slice(1);
@@ -66,10 +87,15 @@ export default function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }
   return (
     <div>
       <div
+        ref={listRef}
         role="tablist"
         aria-label={label}
         onKeyDown={onKey}
-        className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+        style={{
+          maskImage: `linear-gradient(to right, ${edge.left ? "transparent, #000 2.5rem" : "#000, #000"}, ${edge.right ? "#000 calc(100% - 3rem), transparent" : "#000, #000"})`,
+          WebkitMaskImage: `linear-gradient(to right, ${edge.left ? "transparent, #000 2.5rem" : "#000, #000"}, ${edge.right ? "#000 calc(100% - 3rem), transparent" : "#000, #000"})`,
+        }}
+        className={`${inCard ? "-mx-4 scroll-px-4 px-4" : "-mx-6 scroll-px-6 px-6"} flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden`}
       >
         {tabs.map((t) => {
           const on = t.id === active;

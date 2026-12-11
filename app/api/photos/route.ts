@@ -25,6 +25,8 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const file = form.get("photo");
   const consent = form.get("consent");
+  // De klant koos zelf voor een witte achtergrond (bewerking in de browser). We leggen dat vast bij de foto.
+  const backgroundWhitened = form.get("background_whitened") === "true";
   const geometry = Geometry.safeParse(JSON.parse(String(form.get("geometry") ?? "null")));
   // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Nu alleen NL actief op de site.
   const countryParam = String(form.get("country") ?? "");
@@ -70,7 +72,7 @@ export async function POST(request: Request) {
   const db = supabaseAdmin();
   const { data: row, error } = await db
     .from("photos")
-    .insert({ consent_at: new Date().toISOString(), approved, check_result: { ...check, metingen: measurement, correctie: correction }, document_country: spec.code })
+    .insert({ consent_at: new Date().toISOString(), approved, check_result: { ...check, metingen: measurement, correctie: correction, achtergrond_wit_gemaakt: backgroundWhitened }, document_country: spec.code })
     .select("id")
     .single();
   if (error) throw error;

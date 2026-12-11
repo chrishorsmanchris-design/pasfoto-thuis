@@ -37,6 +37,25 @@ export default function PhotoMaker() {
   const [error, setError] = useState<string | null>(null);
   const [cameraProblem, setCameraProblem] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [model, setModel] = useState<"loading" | "ready" | "failed">("loading");
+  const [modelTry, setModelTry] = useState(0);
+  const [slow, setSlow] = useState(false);
+
+  // Laad het gezichtsmodel alvast, zodat het klaarstaat als iemand de camera opent.
+  useEffect(() => {
+    let alive = true;
+    getLandmarker().then(
+      () => alive && setModel("ready"),
+      () => alive && setModel("failed"),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [modelTry]);
+
+  const problem = cameraProblem ?? (stage === "camera" && model === "failed" ? "De gezichtscontrole kon niet worden geladen. Controleer je internetverbinding en probeer opnieuw." : null);
+  const hintText = model === "loading" ? "Gezichtscontrole laden..." : model === "failed" ? "Gezichtscontrole niet beschikbaar" : liveHint;
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -45,9 +64,14 @@ export default function PhotoMaker() {
 
   useEffect(() => stopCamera, [stopCamera]);
 
-  // Live begeleiding: analyseer ongeveer 5 frames per seconde.
+  // Live begeleiding: analyseer ongeveer 5 frames per seconde zodra camera en model klaar zijn.
   useEffect(() => {
     if (stage !== "camera") return;
+    if (model === "failed") return;
+    if (model === "loading") {
+      const t = setTimeout(() => setSlow(true), 6000);
+      return () => clearTimeout(t);
+    }
     let stop = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const startedAt = Date.now();
@@ -69,9 +93,7 @@ export default function PhotoMaker() {
           }
         } catch {
           failures++;
-          if (failures >= 3) {
-            giveUp("De gezichtscontrole kon niet worden geladen. Controleer je internetverbinding of upload een foto.");
-          }
+          if (failures >= 5) giveUp("De gezichtscontrole werkt niet in deze browser. Probeer opnieuw of gebruik een andere browser.");
         }
       } else if (Date.now() - startedAt > 10000) {
         giveUp("De camera geeft geen beeld. Sluit andere apps die de camera gebruiken, of upload een foto.");
@@ -83,33 +105,34 @@ export default function PhotoMaker() {
       stop = true;
       if (timer) clearTimeout(timer);
     };
-  }, [stage]);
+  }, [stage, model]);
 
   async function openCamera() {
+    if (opening) return;
     setError(null);
     setCameraProblem(null);
     setLiveHint("Camera starten...");
+    setSlow(false);
     if (!navigator.mediaDevices?.getUserMedia) {
       setError("Deze browser of verbinding staat camera-gebruik niet toe. Upload een foto, of open de pagina in Chrome, Safari of Firefox via https.");
       return;
     }
+    setOpening(true);
     try {
-      const stream = await Promise.race([
-        navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
           audio: false,
-        }),
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 15000)),
-      ]);
+        });
+      } catch (e) {
+        // Sommige toestellen weigeren de gewenste resolutie: probeer het zonder voorkeuren.
+        if (e instanceof DOMException && (e.name === "OverconstrainedError" || e.name === "TypeError")) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } else throw e;
+      }
       streamRef.current = stream;
       setStage("camera");
-      getLandmarker().catch(() => {});
-      requestAnimationFrame(() => {
-        const video = videoRef.current;
-        if (!video) return;
-        video.srcObject = stream;
-        video.play().catch(() => {});
-      });
     } catch (e) {
       const name = e instanceof DOMException ? e.name : "";
       setError(
@@ -121,8 +144,26 @@ export default function PhotoMaker() {
               ? "De camera wordt al door een andere app gebruikt. Sluit die app en probeer opnieuw, of upload een foto."
               : "We kunnen de camera niet starten. Controleer de toestemming in je browser of upload een foto.",
       );
+    } finally {
+      setOpening(false);
     }
   }
+
+  // Koppel de stream aan het videoelement zodra dat bestaat. iOS Safari wil muted en playsinline als attribuut.
+  useEffect(() => {
+    if (stage !== "camera") return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (!video || !stream) return;
+    video.muted = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.srcObject = stream;
+    const play = () => video.play().catch(() => {});
+    video.addEventListener("loadedmetadata", play);
+    play();
+    return () => video.removeEventListener("loadedmetadata", play);
+  }, [stage]);
 
   async function submit(blob: Blob, geometry: Geometry) {
     setStage("busy");
@@ -155,7 +196,15 @@ export default function PhotoMaker() {
     canvas.height = video.videoHeight;
     canvas.getContext("2d")!.drawImage(video, 0, 0); // niet gespiegeld: zo ziet de ambtenaar je ook
     stopCamera();
-    const analysis = await analyseImage(canvas);
+    setStage("busy");
+    let analysis;
+    try {
+      analysis = await analyseImage(canvas);
+    } catch {
+      setError("De foto kon niet worden gecontroleerd. Probeer het opnieuw.");
+      setStage("start");
+      return;
+    }
     const problem = hint(analysis);
     if (problem || !analysis.geometry) {
       setError(problem ?? "Geen gezicht gevonden.");
@@ -168,13 +217,20 @@ export default function PhotoMaker() {
 
   async function upload(file: File) {
     setError(null);
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const analysis = await analyseImage(bitmap);
-    if (!analysis.geometry) {
-      setError(hint(analysis) ?? "Geen gezicht gevonden.");
-      return;
+    setStage("busy");
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const analysis = await analyseImage(bitmap);
+      if (!analysis.geometry) {
+        setError(hint(analysis) ?? "Geen gezicht gevonden.");
+        setStage("start");
+        return;
+      }
+      await submit(file, analysis.geometry);
+    } catch {
+      setError("We konden deze foto niet controleren. Controleer je internetverbinding en probeer het opnieuw, of kies een andere foto.");
+      setStage("start");
     }
-    await submit(file, analysis.geometry);
   }
 
   function order() {
@@ -203,8 +259,8 @@ export default function PhotoMaker() {
           </label>
           {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
-            <button disabled={!consent} onClick={openCamera} className="btn-primary disabled:opacity-40">
-              Camera openen
+            <button disabled={!consent || opening} onClick={openCamera} className="btn-primary disabled:opacity-40">
+              {opening ? "Camera starten..." : "Camera openen"}
             </button>
             <button disabled={!consent} onClick={() => fileRef.current?.click()} className="btn-secondary disabled:opacity-40">
               Foto uploaden
@@ -229,32 +285,53 @@ export default function PhotoMaker() {
             <span>35 x 45 mm</span>
           </div>
           <div className="relative aspect-[3/4] bg-slate-900">
-            <video ref={videoRef} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
+            <video ref={videoRef} autoPlay playsInline muted webkit-playsinline="true" className="h-full w-full -scale-x-100 object-cover" />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="h-[62%] w-[52%] rounded-[50%] border-4 border-dashed border-white/80" />
             </div>
             <p className="absolute inset-x-4 bottom-4 rounded-xl bg-black/60 px-3 py-2 text-center text-sm text-white">
-              {liveHint ?? "Ziet er goed uit. Maak de foto."}
+              {hintText ?? "Ziet er goed uit. Maak de foto."}
             </p>
           </div>
-          <div className="flex justify-center p-5">
-            <button onClick={capture} disabled={liveHint !== null || cameraProblem !== null} className="btn-primary disabled:opacity-40">
+          {slow && model === "loading" && !problem && (
+            <p className="px-5 text-center text-sm text-slate-600">
+              Het laden van de gezichtscontrole duurt langer dan normaal. Even geduld, of ga terug en probeer het later opnieuw.
+            </p>
+          )}
+          <div className="flex justify-center gap-3 p-5">
+            <button onClick={capture} disabled={hintText !== null || problem !== null} className="btn-primary disabled:opacity-40">
               Foto maken
             </button>
+            <button onClick={leaveCamera} className="btn-secondary">
+              Annuleren
+            </button>
           </div>
-          {cameraProblem && (
+          {problem && (
             <div className="border-t border-slate-200 bg-amber-50 p-5 text-center text-sm text-amber-900">
-              <p>{cameraProblem}</p>
+              <p>{problem}</p>
               <div className="mt-3 flex flex-wrap justify-center gap-3">
-                <button
-                  onClick={() => {
-                    leaveCamera();
-                    setTimeout(() => fileRef.current?.click(), 50);
-                  }}
-                  className="btn-primary"
-                >
-                  Foto uploaden
-                </button>
+                {model === "failed" ? (
+                  <button
+                    onClick={() => {
+                      setCameraProblem(null);
+                      setModel("loading");
+                      setModelTry((n) => n + 1);
+                    }}
+                    className="btn-primary"
+                  >
+                    Opnieuw proberen
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      leaveCamera();
+                      setTimeout(() => fileRef.current?.click(), 50);
+                    }}
+                    className="btn-primary"
+                  >
+                    Foto uploaden
+                  </button>
+                )}
                 <button onClick={leaveCamera} className="btn-secondary">
                   Terug
                 </button>

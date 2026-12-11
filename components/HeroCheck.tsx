@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useReplayOnView } from "@/lib/useReplayOnView";
 import Link from "next/link";
 
 const CHECKS = [
@@ -11,12 +11,12 @@ const CHECKS = [
   { label: "Achtergrond is te donker", ok: false },
 ];
 
-/** Laat in een paar seconden zien wat de check doet. Speelt één keer en rust daarna; opnieuw afspelen kan met de knop. */
+/** Laat in een paar seconden zien wat de check doet. Begint pas als het blok (vrijwel) volledig in beeld is, speelt dan één keer en start opnieuw als je terugscrolt. */
 export default function HeroCheck() {
-  const [run, setRun] = useState(0);
+  const { ref, runs, active, replay } = useReplayOnView<HTMLDivElement>();
   return (
     <div className="flex flex-col">
-      <div className="overflow-hidden rounded-[2rem] bg-white shadow-xl ring-1 ring-slate-100">
+      <div ref={ref} data-play={active ? "run" : "idle"} className="overflow-hidden rounded-[2rem] bg-white shadow-xl ring-1 ring-slate-100">
         <div className="flex items-center justify-between px-6 py-4 text-sm text-slate-600">
           <span className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-accent" /> Controle bezig
@@ -24,7 +24,7 @@ export default function HeroCheck() {
           <span>35 × 45 mm</span>
         </div>
 
-        <div key={run} className="grid gap-0 sm:grid-cols-[1fr_1.1fr]">
+        <div key={runs} className="grid gap-0 sm:grid-cols-[1fr_1.1fr]">
           <div className="relative min-h-72 overflow-hidden bg-slate-200" aria-hidden="true">
             <Image src="/images/hero-controle.jpg" alt="" fill sizes="(min-width:640px) 260px, 100vw" className="object-cover object-top" priority />
             <div className="absolute inset-x-[18%] top-[8%] bottom-[18%] rounded-[50%] border-4 border-dashed border-white/90" />
@@ -52,7 +52,7 @@ export default function HeroCheck() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-4">
           <Link href="/maken" className="btn-primary">Camera openen</Link>
-          <button type="button" onClick={() => setRun((r) => r + 1)} className="text-sm font-semibold text-accent underline underline-offset-4">
+          <button type="button" onClick={replay} className="text-sm font-semibold text-accent underline underline-offset-4">
             Opnieuw afspelen
           </button>
         </div>

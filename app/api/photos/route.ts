@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
-import { checkPhoto, isApproved } from "@/lib/check";
+import { checkPhoto, isApproved, mergeMeasurement } from "@/lib/check";
+import { measurePhoto } from "@/lib/measure";
 import { COUNTRIES, getCountry } from "@/lib/countries";
 
 export const maxDuration = 60;
@@ -51,13 +52,15 @@ export async function POST(request: Request) {
     throw e;
   }
 
-  const [check, preview] = await Promise.all([checkPhoto(cropped, spec), watermarkedPreview(cropped, spec)]);
-  const approved = isApproved(check);
+  const measurement = await measurePhoto(cropped);
+  const [rawCheck, preview] = await Promise.all([checkPhoto(cropped, spec, measurement), watermarkedPreview(cropped, spec)]);
+  const check = mergeMeasurement(rawCheck, measurement);
+  const approved = isApproved(check, measurement);
 
   const db = supabaseAdmin();
   const { data: row, error } = await db
     .from("photos")
-    .insert({ consent_at: new Date().toISOString(), approved, check_result: check, document_country: spec.code })
+    .insert({ consent_at: new Date().toISOString(), approved, check_result: { ...check, metingen: measurement }, document_country: spec.code })
     .select("id")
     .single();
   if (error) throw error;

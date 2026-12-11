@@ -4,6 +4,7 @@ import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
 import { checkPhoto, isApproved, mergeMeasurement } from "@/lib/check";
 import { measurePhoto } from "@/lib/measure";
+import { lightCorrection, lightCorrectionEnabled, type Correction } from "@/lib/correct";
 import { COUNTRIES, getCountry } from "@/lib/countries";
 
 export const maxDuration = 60;
@@ -52,6 +53,15 @@ export async function POST(request: Request) {
     throw e;
   }
 
+  // Optioneel (standaard uit): lichte, globale belichtings-/witbalanscorrectie. De onbewerkte uitsnede blijft bewaard.
+  const uncorrected = cropped;
+  let correction: Correction = { applied: false };
+  if (lightCorrectionEnabled()) {
+    const res = await lightCorrection(cropped);
+    cropped = res.buffer;
+    correction = res.correction;
+  }
+
   const measurement = await measurePhoto(cropped);
   const [rawCheck, preview] = await Promise.all([checkPhoto(cropped, spec, measurement), watermarkedPreview(cropped, spec)]);
   const check = mergeMeasurement(rawCheck, measurement);
@@ -60,7 +70,7 @@ export async function POST(request: Request) {
   const db = supabaseAdmin();
   const { data: row, error } = await db
     .from("photos")
-    .insert({ consent_at: new Date().toISOString(), approved, check_result: { ...check, metingen: measurement }, document_country: spec.code })
+    .insert({ consent_at: new Date().toISOString(), approved, check_result: { ...check, metingen: measurement, correctie: correction }, document_country: spec.code })
     .select("id")
     .single();
   if (error) throw error;
@@ -73,6 +83,7 @@ export async function POST(request: Request) {
   };
   const storage = db.storage.from(BUCKET);
   await Promise.all([
+    ...(correction.applied ? [storage.upload(`${base}/pasfoto-onbewerkt.jpg`, uncorrected, { contentType: "image/jpeg" })] : []),
     storage.upload(paths.original_path, original, { contentType: file.type }),
     storage.upload(paths.cropped_path, cropped, { contentType: "image/jpeg" }),
     storage.upload(paths.preview_path, preview, { contentType: "image/jpeg" }),
@@ -83,6 +94,7 @@ export async function POST(request: Request) {
     id: row.id,
     approved,
     check,
+    correction: correction.applied ? { notice: correction.notice } : null,
     preview: `data:image/jpeg;base64,${preview.toString("base64")}`,
   });
 }

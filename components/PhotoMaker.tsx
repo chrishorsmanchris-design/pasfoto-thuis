@@ -10,6 +10,7 @@ type CheckPart = { oordeel: "ok" | "fout" | "twijfel"; toelichting: string };
 type Result = {
   id: string;
   approved: boolean;
+  correction?: { notice: string } | null;
   preview: string;
   check: Record<string, CheckPart> & { advies_voor_klant: string };
 };
@@ -470,6 +471,11 @@ export default function PhotoMaker() {
               <p className="mt-2 text-slate-600">{result.check.advies_voor_klant}</p>
             </div>
           </div>
+          {result.correction && (
+            <p role="note" className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+              {result.correction.notice}
+            </p>
+          )}
           <ul className="mt-6 divide-y text-sm">
             {Object.entries(LABELS).map(([key, label]) => {
               const part = result.check[key];

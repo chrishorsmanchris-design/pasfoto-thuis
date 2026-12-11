@@ -144,3 +144,36 @@ export function hint(a: Analysis): string | null {
   if (Math.abs(a.rollDeg!) > 4) return "Houd je hoofd recht.";
   return null;
 }
+
+const probe = typeof document !== "undefined" ? document.createElement("canvas") : null;
+
+/**
+ * Snelle lichtcontrole op het live beeld (64 x 80 px): gezicht te donker of licht van één kant.
+ * Dit is een hulpmiddel tijdens het mikken; de echte controle gebeurt na het maken van de foto.
+ */
+export function lightHint(video: HTMLVideoElement): string | null {
+  if (!probe || !video.videoWidth) return null;
+  probe.width = 64;
+  probe.height = 80;
+  const ctx = probe.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(video, 0, 0, 64, 80);
+  const { data } = ctx.getImageData(0, 0, 64, 80);
+  const mean = (x0: number, x1: number, y0: number, y1: number) => {
+    let sum = 0, n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * 64 + x) * 4;
+        sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        n++;
+      }
+    return sum / n;
+  };
+  const left = mean(19, 32, 24, 48);
+  const right = mean(32, 45, 24, 48);
+  const face = (left + right) / 2;
+  if (face < 60) return "Te donker. Draai je naar een raam of zet een lamp achter de camera.";
+  if (face > 235) return "Te fel. Ga uit direct zonlicht of zet de flits uit.";
+  if (Math.abs(left - right) > 45) return "Het licht komt van één kant. Draai recht naar het licht.";
+  return null;
+}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { analyseImage, analyseVideoFrame, getLandmarker, hint, type Geometry } from "@/lib/face";
+import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
 
 type CheckPart = { oordeel: "ok" | "fout" | "twijfel"; toelichting: string };
@@ -24,6 +24,18 @@ const LABELS: Record<string, string> = {
   hoofdbedekking: "Hoofdbedekking",
 };
 
+/** Concrete tips per onderdeel, getoond als dat onderdeel niet "ok" is. */
+const TIPS: Record<string, string> = {
+  achtergrond: "Ga ongeveer een meter voor een lichte, effen muur staan (geen kleur, geen patroon, geen deur of lijst). Laat het licht van voren komen, zodat je geen schaduw op de muur werpt.",
+  belichting: "Draai je gezicht naar een raam met daglicht, of zet een lamp achter de camera. Vermijd fel zonlicht en licht van één kant.",
+  scherpte: "Houd de telefoon stil (leun tegen een muur of gebruik een steun) en veeg de cameralens even schoon.",
+  houding: "Kijk recht in de camera, houd je hoofd en schouders recht en zet de telefoon op ooghoogte.",
+  uitdrukking: "Kijk neutraal met je mond dicht.",
+  ogen_en_bril: "Houd je ogen open. Bij een bril: kantel de telefoon iets om reflecties te voorkomen, of zet de bril af.",
+  hoofdbedekking: "Haal pet, hoed of capuchon af, tenzij je hem om religieuze of medische reden draagt.",
+};
+
+type Facing = "user" | "environment";
 type Stage = "start" | "camera" | "busy" | "result";
 
 export default function PhotoMaker() {
@@ -41,6 +53,10 @@ export default function PhotoMaker() {
   const [model, setModel] = useState<"loading" | "ready" | "failed">("loading");
   const [modelTry, setModelTry] = useState(0);
   const [slow, setSlow] = useState(false);
+  const [lightWarn, setLightWarn] = useState<string | null>(null);
+  const [facing, setFacing] = useState<Facing>("user");
+  const [canSwitch, setCanSwitch] = useState(false);
+  const [switching, setSwitching] = useState(false);
 
   // Laad het gezichtsmodel alvast, zodat het klaarstaat als iemand de camera opent.
   useEffect(() => {
@@ -86,7 +102,9 @@ export default function PhotoMaker() {
       if (video.paused && video.srcObject) video.play().catch(() => {});
       if (video.readyState >= 2 && video.videoWidth > 0) {
         try {
-          const next = hint(await analyseVideoFrame(video));
+          const analysis = await analyseVideoFrame(video);
+          const next = hint(analysis);
+          if (!stop) setLightWarn(lightHint(video));
           if (!stop) {
             failures = 0;
             setLiveHint(next);
@@ -107,6 +125,62 @@ export default function PhotoMaker() {
     };
   }, [stage, model]);
 
+  /**
+   * Vraagt een stream op voor voor- of achtercamera. We gebruiken "ideal" (niet "exact"), zodat een toestel met
+   * maar één camera niet faalt. Klopt het resultaat niet (sommige Android- en iOS-toestellen negeren facingMode),
+   * dan kiezen we de camera op naam uit enumerateDevices(), dat na toestemming labels bevat.
+   */
+  async function getStream(want: Facing): Promise<MediaStream> {
+    const base = { width: { ideal: 1280 }, height: { ideal: 960 } };
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: want }, ...base }, audio: false });
+    } catch (e) {
+      // Sommige toestellen weigeren de gewenste resolutie: probeer het zonder voorkeuren.
+      if (e instanceof DOMException && (e.name === "OverconstrainedError" || e.name === "TypeError")) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      } else throw e;
+    }
+    const track = stream.getVideoTracks()[0];
+    const got = track?.getSettings().facingMode;
+    if (got && got !== want) {
+      try {
+        const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+        const back = /back|rear|achter|environment/i;
+        const match = devices.find((d) => (want === "environment" ? back.test(d.label) : !back.test(d.label)) && d.deviceId !== track.getSettings().deviceId);
+        if (match) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: match.deviceId }, ...base }, audio: false });
+        }
+      } catch {
+        /* houd de camera die we al hebben */
+      }
+    }
+    // Waar ondersteund (Chrome op Android): automatische belichting en witbalans aan laten staan.
+    // Dit stelt alleen de camera in; de foto zelf wordt niet bewerkt.
+    try {
+      const caps = (stream.getVideoTracks()[0]?.getCapabilities?.() ?? {}) as Record<string, unknown>;
+      const advanced: Record<string, string>[] = [];
+      if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes("continuous")) advanced.push({ exposureMode: "continuous" });
+      if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes("continuous")) advanced.push({ whiteBalanceMode: "continuous" });
+      if (advanced.length) await stream.getVideoTracks()[0].applyConstraints({ advanced } as MediaTrackConstraints);
+    } catch {
+      /* niet ondersteund */
+    }
+    const actual = stream.getVideoTracks()[0]?.getSettings().facingMode;
+    setFacing(actual === "environment" || actual === "user" ? actual : want);
+    return stream;
+  }
+
+  async function refreshCanSwitch() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setCanSwitch(devices.filter((d) => d.kind === "videoinput").length > 1);
+    } catch {
+      setCanSwitch(false);
+    }
+  }
+
   async function openCamera() {
     if (opening) return;
     setError(null);
@@ -119,20 +193,9 @@ export default function PhotoMaker() {
     }
     setOpening(true);
     try {
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
-          audio: false,
-        });
-      } catch (e) {
-        // Sommige toestellen weigeren de gewenste resolutie: probeer het zonder voorkeuren.
-        if (e instanceof DOMException && (e.name === "OverconstrainedError" || e.name === "TypeError")) {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        } else throw e;
-      }
-      streamRef.current = stream;
+      streamRef.current = await getStream("user");
       setStage("camera");
+      void refreshCanSwitch();
     } catch (e) {
       const name = e instanceof DOMException ? e.name : "";
       setError(
@@ -146,6 +209,42 @@ export default function PhotoMaker() {
       );
     } finally {
       setOpening(false);
+    }
+  }
+
+  /** Wisselt tussen voor- en achtercamera in de live preview. */
+  async function switchCamera() {
+    if (switching) return;
+    const next: Facing = facing === "user" ? "environment" : "user";
+    setSwitching(true);
+    setLiveHint("Camera wisselen...");
+    // iOS Safari levert vaak geen tweede stream zolang de eerste nog loopt: eerst stoppen.
+    stopCamera();
+    const video = videoRef.current;
+    if (video) video.srcObject = null;
+    try {
+      const stream = await getStream(next);
+      streamRef.current = stream;
+      if (video) {
+        video.srcObject = stream;
+        video.play().catch(() => {});
+      }
+    } catch {
+      // Wisselen mislukt: ga terug naar de vorige camera.
+      try {
+        const stream = await getStream(facing);
+        streamRef.current = stream;
+        if (video) {
+          video.srcObject = stream;
+          video.play().catch(() => {});
+        }
+        setCameraProblem("Wisselen van camera lukte niet op dit toestel. We blijven op de huidige camera.");
+        setTimeout(() => setCameraProblem(null), 4000);
+      } catch {
+        setCameraProblem("De camera kon niet opnieuw starten. Ga terug en probeer het opnieuw, of upload een foto.");
+      }
+    } finally {
+      setSwitching(false);
     }
   }
 
@@ -245,8 +344,8 @@ export default function PhotoMaker() {
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-2xl font-bold text-slate-900">Maak je pasfoto</h1>
           <ul className="mt-4 space-y-1 text-slate-600">
-            <li>Ga voor een lichte, egale muur staan (wit of lichtgrijs).</li>
-            <li>Zorg voor gelijkmatig licht, bijvoorbeeld voor een raam.</li>
+            <li>Ga voor een lichte, effen muur staan, ongeveer een meter ervoor (wit of lichtgrijs; het hoeft niet perfect wit te zijn).</li>
+            <li>Zorg voor gelijkmatig licht van voren, bijvoorbeeld met je gezicht naar een raam. Geen fel zonlicht of licht van opzij.</li>
             <li>Laat iemand anders de foto maken of zet je telefoon op ooghoogte.</li>
             <li>Kijk recht in de camera, mond dicht, neutraal.</li>
           </ul>
@@ -285,12 +384,23 @@ export default function PhotoMaker() {
             <span>35 x 45 mm</span>
           </div>
           <div className="relative aspect-[3/4] bg-slate-900">
-            <video ref={videoRef} autoPlay playsInline muted webkit-playsinline="true" className="h-full w-full -scale-x-100 object-cover" />
+            <video ref={videoRef} autoPlay playsInline muted webkit-playsinline="true" className={`h-full w-full object-cover ${facing === "user" ? "-scale-x-100" : ""}`} />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="h-[62%] w-[52%] rounded-[50%] border-4 border-dashed border-white/80" />
             </div>
+            {canSwitch && (
+              <button
+                type="button"
+                onClick={switchCamera}
+                disabled={switching}
+                aria-label={facing === "user" ? "Wissel naar achtercamera" : "Wissel naar voorcamera"}
+                className="absolute right-3 top-3 flex h-11 items-center gap-2 rounded-full bg-black/60 px-4 text-sm font-medium text-white disabled:opacity-50"
+              >
+                <span aria-hidden>⟲</span> {facing === "user" ? "Achtercamera" : "Voorcamera"}
+              </button>
+            )}
             <p className="absolute inset-x-4 bottom-4 rounded-xl bg-black/60 px-3 py-2 text-center text-sm text-white">
-              {hintText ?? "Ziet er goed uit. Maak de foto."}
+              {hintText ?? lightWarn ?? "Ziet er goed uit. Maak de foto."}
             </p>
           </div>
           {slow && model === "loading" && !problem && (
@@ -355,7 +465,7 @@ export default function PhotoMaker() {
             <img src={result.preview} alt="Voorbeeld van je pasfoto" className="w-40 rounded-lg border" />
             <div>
               <h2 className={`text-xl font-bold ${result.approved ? "text-brand-dark" : "text-amber-700"}`}>
-                {result.approved ? "Je foto voldoet aan de eisen" : "Nog niet helemaal goed"}
+                {result.approved ? (Object.values(result.check).some((p) => typeof p === "object" && p.oordeel === "twijfel") ? "Je foto voldoet, met een kanttekening" : "Je foto voldoet aan de eisen") : "Nog niet helemaal goed"}
               </h2>
               <p className="mt-2 text-slate-600">{result.check.advies_voor_klant}</p>
             </div>
@@ -367,7 +477,10 @@ export default function PhotoMaker() {
                 <li key={key} className="flex gap-3 py-2">
                   <span>{part.oordeel === "ok" ? "✓" : part.oordeel === "fout" ? "✗" : "?"}</span>
                   <span className="w-32 font-medium">{label}</span>
-                  <span className="text-slate-600">{part.toelichting}</span>
+                  <span className="text-slate-600">
+                    {part.toelichting}
+                    {part.oordeel !== "ok" && <span className="mt-1 block font-medium text-slate-800">Tip: {TIPS[key]}</span>}
+                  </span>
                 </li>
               );
             })}

@@ -3,6 +3,8 @@ import { baseUrl, mollie } from "@/lib/mollie";
 import { supabaseAdmin } from "@/lib/supabase";
 import { fulfilPaidOrder } from "@/lib/fulfil";
 import { notifyOwner } from "@/lib/notify";
+import { sendMail } from "@/lib/mail";
+import { BRAND } from "@/lib/brand";
 import { openIncident } from "@/lib/service/incidents";
 import { euro, getPackage } from "@/lib/packages";
 
@@ -20,7 +22,7 @@ export async function POST(request: Request) {
   const db = supabaseAdmin();
   const { data: order } = await db
     .from("orders")
-    .select("id, status, package_id, amount_cents, name")
+    .select("id, status, package_id, amount_cents, name, email, digital_addon")
     .eq("mollie_payment_id", id)
     .single();
   if (!order) return new NextResponse(null, { status: 200 }); // onbekend: niets doen
@@ -49,7 +51,18 @@ export async function POST(request: Request) {
       tags: ["moneybag"],
       click: `${baseUrl()}/admin`,
     });
-    // TODO: bevestigingsmail sturen (Resend/Postmark) en bij digital_addon de JPEG meesturen.
+    // Bevestigingsmail; mislukt dit, dan blokkeert dat de bestelling niet.
+    try {
+      const first = order.name.trim().split(/\s+/)[0] || order.name;
+      await sendMail({
+        to: order.email,
+        subject: `Bedankt voor je bestelling (${BRAND.name})`,
+        text: `Hoi ${first},\n\nBedankt voor je bestelling. We hebben je betaling van ${euro(order.amount_cents)} ontvangen (pakket ${getPackage(order.package_id)?.name ?? order.package_id}).\n\nWe printen je pasfoto's en versturen ze binnen 1 werkdag. Zodra ze onderweg zijn krijg je nog een mail.\n\nBestelnummer: ${order.id.slice(0, 8)}\nVragen? Antwoord op deze mail.\n\nGroet,\n${BRAND.name}`,
+      });
+    } catch (err) {
+      console.error("[webhook] bevestigingsmail mislukt:", err);
+    }
+    // TODO: bij digital_addon de JPEG meesturen.
   } else if (["canceled", "expired", "failed"].includes(payment.status) && order.status === "open") {
     await db.from("orders").update({ status: payment.status === "canceled" ? "geannuleerd" : "verlopen" }).eq("id", order.id);
     // Afgebroken of verlopen betalingen zijn normaal; alleen een geweigerde betaling loggen we.

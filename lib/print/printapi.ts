@@ -33,6 +33,10 @@ async function getToken(): Promise<string> {
     }),
   });
   if (!res.ok) throw new Error(`Print API auth mislukt: ${res.status}`);
+  if (!(res.headers.get("content-type") ?? "").includes("json")) {
+    // Een webpagina in plaats van de API: PRINTAPI_BASE_URL wijst vrijwel zeker naar het verkeerde adres.
+    throw new Error(`Print API gaf geen JSON terug op ${base()}/oauth; controleer PRINTAPI_BASE_URL (testomgeving eindigt op /v2).`);
+  }
   const json = (await res.json()) as { access_token: string; expires_in: number };
   token = { value: json.access_token, expiresAt: Date.now() + json.expires_in * 1000 };
   return token.value;

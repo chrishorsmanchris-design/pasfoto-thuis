@@ -30,7 +30,7 @@ const RESULTS = [
 
 const TIMELINE = [
   { when: "Nu", what: "Foto maken en laten checken", note: "Gratis, zonder account" },
-  { when: "Na de check", what: "Kiezen en betalen", note: "iDEAL, creditcard of Apple Pay" },
+  { when: "Na de check", what: "Kiezen en betalen", note: "Betalen met iDEAL" },
   { when: "Binnen 1 werkdag", what: "Naar de drukker", note: "Je krijgt een bevestiging per e-mail" },
   { when: "2 tot 3 werkdagen", what: "In je brievenbus", note: "Gratis verzending in Nederland" },
 ];

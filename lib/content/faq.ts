@@ -27,7 +27,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "Wanneer betaal ik?",
-    a: "Pas nadat je de gecontroleerde foto hebt gezien. Proberen is gratis en zonder account. Je betaalt met iDEAL, creditcard of Apple Pay.",
+    a: "Pas nadat je de gecontroleerde foto hebt gezien. Proberen is gratis en zonder account. Je betaalt met iDEAL.",
   },
   {
     q: "Hoe snel heb ik mijn pasfoto's?",

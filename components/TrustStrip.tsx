@@ -19,7 +19,7 @@ export default function TrustStrip() {
         ))}
       </ul>
       <p className="mx-auto max-w-6xl px-6 pb-4 text-sm text-slate-600">
-        Geen account nodig. Betalen met iDEAL, creditcard of Apple Pay.
+        Geen account nodig. Betalen met iDEAL.
       </p>
     </div>
   );

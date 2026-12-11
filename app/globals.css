@@ -69,6 +69,21 @@ body {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes check-scan {
+  from { top: 0; }
+  to { top: calc(100% - 4rem); }
+}
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes guides-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.check-scan-line { animation: check-scan 1.9s ease-in-out infinite alternate; }
+.check-chip { animation: chip-in .45s ease-out both; }
+.check-guides { animation: guides-in .6s ease-out .4s both; }
 /* De controle-animatie wacht (data-play="idle") tot het blok in beeld is en speelt dan af. */
 [data-play="idle"] .hero-scan,
 [data-play="idle"] .hero-item { opacity: 0; animation: none; }
@@ -79,6 +94,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .check-scan-line { animation: none; opacity: 0; }
+  .check-chip, .check-guides { animation: none; }
   .enter, .scan-line, [data-play] .hero-scan, [data-play] .hero-item { animation: none; }
   [data-play] .hero-scan { opacity: 0; }
   [data-play] .hero-item { opacity: 1; }

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
+import { whitenBackground } from "@/lib/background";
+import CheckScan from "@/components/check/CheckScan";
+import CheckResult, { type CheckPart as ResultPart } from "@/components/check/CheckResult";
 
 type CheckPart = { oordeel: "ok" | "fout" | "twijfel"; toelichting: string };
 type Result = {
@@ -13,27 +16,6 @@ type Result = {
   correction?: { notice: string } | null;
   preview: string;
   check: Record<string, CheckPart> & { advies_voor_klant: string };
-};
-
-const LABELS: Record<string, string> = {
-  achtergrond: "Achtergrond",
-  belichting: "Belichting",
-  scherpte: "Scherpte",
-  houding: "Houding",
-  uitdrukking: "Uitdrukking",
-  ogen_en_bril: "Ogen en bril",
-  hoofdbedekking: "Hoofdbedekking",
-};
-
-/** Concrete tips per onderdeel, getoond als dat onderdeel niet "ok" is. */
-const TIPS: Record<string, string> = {
-  achtergrond: "Ga ongeveer een meter voor een lichte, effen muur staan (geen kleur, geen patroon, geen deur of lijst). Laat het licht van voren komen, zodat je geen schaduw op de muur werpt.",
-  belichting: "Draai je gezicht naar een raam met daglicht, of zet een lamp achter de camera. Vermijd fel zonlicht en licht van één kant.",
-  scherpte: "Houd de telefoon stil (leun tegen een muur of gebruik een steun) en veeg de cameralens even schoon.",
-  houding: "Kijk recht in de camera, houd je hoofd en schouders recht en zet de telefoon op ooghoogte.",
-  uitdrukking: "Kijk neutraal met je mond dicht.",
-  ogen_en_bril: "Houd je ogen open. Bij een bril: kantel de telefoon iets om reflecties te voorkomen, of zet de bril af.",
-  hoofdbedekking: "Haal pet, hoed of capuchon af, tenzij je hem om religieuze of medische reden draagt.",
 };
 
 type Facing = "user" | "environment";
@@ -58,6 +40,19 @@ export default function PhotoMaker() {
   const [facing, setFacing] = useState<Facing>("user");
   const [canSwitch, setCanSwitch] = useState(false);
   const [switching, setSwitching] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [whiten, setWhiten] = useState(false);
+  const [edited, setEdited] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+
+  // Toon de eigen foto tijdens de controle; ruim de tijdelijke URL weer op.
+  const showLocal = useCallback((blob: Blob) => {
+    setPhotoUrl((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return URL.createObjectURL(blob);
+    });
+  }, []);
+  useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl); }, [photoUrl]);
 
   // Laad het gezichtsmodel alvast, zodat het klaarstaat als iemand de camera opent.
   useEffect(() => {
@@ -265,12 +260,13 @@ export default function PhotoMaker() {
     return () => video.removeEventListener("loadedmetadata", play);
   }, [stage]);
 
-  async function submit(blob: Blob, geometry: Geometry) {
+  async function submit(blob: Blob, geometry: Geometry, backgroundWhitened = false) {
     setStage("busy");
     const form = new FormData();
     form.set("photo", blob, "selfie.jpg");
     form.set("geometry", JSON.stringify(geometry));
     form.set("consent", String(consent));
+    if (backgroundWhitened) form.set("background_whitened", "true");
     const res = await fetch("/api/photos", { method: "POST", body: form });
     const json = await res.json();
     if (!res.ok) {
@@ -278,8 +274,22 @@ export default function PhotoMaker() {
       setStage("start");
       return;
     }
+    setEdited(backgroundWhitened);
     setResult(json);
     setStage("result");
+  }
+
+  /** Maakt de achtergrond wit als de klant daarvoor koos. Lukt dat niet, dan gaat de foto ongewijzigd door. */
+  async function maybeWhiten(source: HTMLCanvasElement | ImageBitmap, original: Blob, geometry: Geometry): Promise<{ blob: Blob; whitened: boolean }> {
+    if (!whiten) return { blob: original, whitened: false };
+    try {
+      const blob = await whitenBackground(source, geometry);
+      showLocal(blob);
+      return { blob, whitened: true };
+    } catch {
+      setNotice("De achtergrond wit maken lukte niet bij deze foto. We controleren je foto ongewijzigd.");
+      return { blob: original, whitened: false };
+    }
   }
 
   function leaveCamera() {
@@ -296,7 +306,10 @@ export default function PhotoMaker() {
     canvas.height = video.videoHeight;
     canvas.getContext("2d")!.drawImage(video, 0, 0); // niet gespiegeld: zo ziet de ambtenaar je ook
     stopCamera();
+    setNotice(null);
     setStage("busy");
+    const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), "image/jpeg", 0.95));
+    showLocal(blob);
     let analysis;
     try {
       analysis = await analyseImage(canvas);
@@ -311,13 +324,15 @@ export default function PhotoMaker() {
       setStage("start");
       return;
     }
-    const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), "image/jpeg", 0.95));
-    await submit(blob, analysis.geometry);
+    const next = await maybeWhiten(canvas, blob, analysis.geometry);
+    await submit(next.blob, analysis.geometry, next.whitened);
   }
 
   async function upload(file: File) {
     setError(null);
+    setNotice(null);
     setStage("busy");
+    showLocal(file);
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       const analysis = await analyseImage(bitmap);
@@ -326,7 +341,8 @@ export default function PhotoMaker() {
         setStage("start");
         return;
       }
-      await submit(file, analysis.geometry);
+      const next = await maybeWhiten(bitmap, file, analysis.geometry);
+      await submit(next.blob, analysis.geometry, next.whitened);
     } catch {
       setError("We konden deze foto niet controleren. Controleer je internetverbinding en probeer het opnieuw, of kies een andere foto.");
       setStage("start");
@@ -340,7 +356,7 @@ export default function PhotoMaker() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className={`mx-auto ${stage === "busy" || stage === "result" ? "max-w-3xl" : "max-w-xl"}`}>
       {stage === "start" && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-2xl font-bold text-slate-900">Maak je pasfoto</h1>
@@ -355,6 +371,16 @@ export default function PhotoMaker() {
             <span>
               Ik geef toestemming om mijn foto te verwerken voor het maken van pasfoto&apos;s. Zonder bestelling
               verwijderen we hem binnen 24 uur. Zie de <Link href="/privacy" className="underline">privacyverklaring</Link>.
+            </span>
+          </label>
+          <label className="mt-4 flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={whiten} onChange={(e) => setWhiten(e.target.checked)} />
+            <span>
+              <span className="font-medium text-slate-900">Achtergrond wit maken (optioneel)</span>
+              <span className="mt-0.5 block text-slate-600">
+                Dit is een bewerking van je foto. De officiële regels vragen een niet-bewerkte foto en een balie kan een bewerkte foto weigeren.
+                Zonder dit vinkje blijft je foto ongewijzigd, we sneden hem alleen bij.
+              </span>
             </span>
           </label>
           {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -452,62 +478,22 @@ export default function PhotoMaker() {
         </div>
       )}
 
-      {stage === "busy" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-          <p className="text-lg font-semibold">We controleren je foto op de officiële eisen...</p>
-          <p className="mt-2 text-slate-500">Dit duurt meestal een paar seconden.</p>
-        </div>
-      )}
+      {stage === "busy" && <CheckScan photoUrl={photoUrl} whiten={whiten} />}
 
       {stage === "result" && result && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-col gap-6 sm:flex-row">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={result.preview} alt="Voorbeeld van je pasfoto" className="w-40 rounded-lg border" />
-            <div>
-              <h2 className={`text-xl font-bold ${result.approved ? "text-brand-dark" : "text-amber-700"}`}>
-                {result.approved ? (Object.values(result.check).some((p) => typeof p === "object" && p.oordeel === "twijfel") ? "Je foto voldoet, met een kanttekening" : "Je foto voldoet aan de eisen") : "Nog niet helemaal goed"}
-              </h2>
-              <p className="mt-2 text-slate-600">{result.check.advies_voor_klant}</p>
-            </div>
-          </div>
-          {result.correction && (
-            <p role="note" className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
-              {result.correction.notice}
-            </p>
-          )}
-          <ul className="mt-6 divide-y text-sm">
-            {Object.entries(LABELS).map(([key, label]) => {
-              const part = result.check[key];
-              return (
-                <li key={key} className="flex gap-3 py-2">
-                  <span>{part.oordeel === "ok" ? "✓" : part.oordeel === "fout" ? "✗" : "?"}</span>
-                  <span className="w-32 font-medium">{label}</span>
-                  <span className="text-slate-600">
-                    {part.toelichting}
-                    {part.oordeel !== "ok" && <span className="mt-1 block font-medium text-slate-800">Tip: {TIPS[key]}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {result.approved && (
-              <button onClick={order} className="btn-primary">
-                Bestellen
-              </button>
-            )}
-            <button
-              onClick={() => {
-                setResult(null);
-                setStage("start");
-              }}
-              className="btn-secondary"
-            >
-              Opnieuw proberen
-            </button>
-          </div>
-        </div>
+        <CheckResult
+          preview={result.preview}
+          approved={result.approved}
+          check={result.check as Record<string, ResultPart | string>}
+          advies={result.check.advies_voor_klant}
+          correctionNotice={result.correction?.notice ?? notice}
+          edited={edited}
+          onOrder={order}
+          onRetry={() => {
+            setResult(null);
+            setStage("start");
+          }}
+        />
       )}
     </div>
   );

@@ -26,6 +26,7 @@ export default function OrderForm() {
     setBusy(true);
     setError(null);
     const f = new FormData(e.currentTarget);
+    try {
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -42,13 +43,17 @@ export default function OrderForm() {
         country: f.get("country"),
       }),
     });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error ?? "Er ging iets mis.");
+    const json = await res.json().catch(() => ({}) as { error?: string; checkoutUrl?: string });
+    if (!res.ok || !json.checkoutUrl) {
+      setError(json.error ?? "Er ging iets mis bij het starten van de betaling. Probeer het opnieuw.");
       setBusy(false);
       return;
     }
     window.location.href = json.checkoutUrl;
+    } catch {
+      setError("Geen verbinding met de server. Controleer je internet en probeer het opnieuw.");
+      setBusy(false);
+    }
   }
 
   if (photoIds.length === 0) {

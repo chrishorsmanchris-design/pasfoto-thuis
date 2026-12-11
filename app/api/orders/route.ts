@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 import { DIGITAL_ADDON_CENTS, getPackage } from "@/lib/packages";
 import { baseUrl, mollie } from "@/lib/mollie";
+import { openIncident } from "@/lib/service/incidents";
 
 
 const OrderInput = z.object({
@@ -28,6 +29,33 @@ const MAX_PERSONS = { basis: 1, duo: 2, gezin: 4 } as const;
 
 /** Maakt een bestelling aan en geeft de Mollie-betaallink terug. */
 export async function POST(request: Request) {
+  try {
+    return await createOrder(request);
+  } catch (err) {
+    // Zonder dit krijgt de klant een lege 500 en blijft de knop hangen; nu komt er een nette melding en de echte oorzaak in de logs en /admin.
+    console.error("[orders] bestelling aanmaken mislukt:", err);
+    try {
+      await openIncident({
+        type: "systeem",
+        title: "Bestelling aanmaken mislukt (betaling niet gestart)",
+        summary: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+        severity: "hoog",
+        source: "detectie",
+        proposedAction: "handmatig",
+        needsOwner: true,
+        dedupeKey: `bestelling-aanmaken:${err instanceof Error ? err.message.slice(0, 80) : "onbekend"}`,
+      });
+    } catch (incidentErr) {
+      console.error("[orders] incident openen mislukt:", incidentErr);
+    }
+    return NextResponse.json(
+      { error: "We kunnen de betaling nu niet starten. Probeer het over een paar minuten opnieuw, of mail ons als het blijft mislukken." },
+      { status: 500 },
+    );
+  }
+}
+
+async function createOrder(request: Request) {
   const parsed = OrderInput.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Controleer je gegevens.", issues: parsed.error.issues }, { status: 400 });

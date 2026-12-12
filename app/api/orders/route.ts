@@ -106,6 +106,8 @@ async function createOrder(request: Request) {
   const payment = await mollie().payments.create({
     amount: { currency: "EUR", value: (amount / 100).toFixed(2) },
     description: `Pasfoto's ${pkg.name} (${order.id.slice(0, 8)})`,
+    // Alleen iDEAL aanbieden, ook als er in Mollie later andere methoden geactiveerd worden.
+    method: "ideal",
     redirectUrl: `${baseUrl()}/bedankt?order=${order.id}`,
     webhookUrl: `${baseUrl()}/api/mollie/webhook`,
     metadata: { orderId: order.id },

@@ -12,9 +12,9 @@ import { syncOrderPrintStatus } from "@/lib/print/status";
  * anders blijft de partner opnieuw proberen.
  */
 function secretOk(given: string | null) {
-  const expected = process.env.PRINT_WEBHOOK_SECRET;
+  const expected = process.env.PRINT_WEBHOOK_SECRET?.trim();
   if (!expected || !given) return false;
-  const a = Buffer.from(given);
+  const a = Buffer.from(given.trim());
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }

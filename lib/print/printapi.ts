@@ -42,6 +42,16 @@ async function getToken(): Promise<string> {
   return token.value;
 }
 
+/** Roept de API aan; bij 401 (ingetrokken of verlopen token) eenmalig een nieuw token ophalen en opnieuw proberen. */
+async function authedFetch(url: string, init: RequestInit): Promise<Response> {
+  const call = async () =>
+    fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), authorization: `Bearer ${await getToken()}` } });
+  const res = await call();
+  if (res.status !== 401) return res;
+  token = null;
+  return call();
+}
+
 function options(): { id: string; value: string }[] | undefined {
   const raw = process.env.PRINTAPI_OPTIONS;
   if (!raw) return undefined;
@@ -99,9 +109,9 @@ export const printApi: PrintProvider = {
       },
       metadata: JSON.stringify({ orderId: job.orderId }),
     };
-    const res = await fetch(`${base()}/orders`, {
+    const res = await authedFetch(`${base()}/orders`, {
       method: "POST",
-      headers: { authorization: `Bearer ${await getToken()}`, "content-type": "application/json" },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`Print API bestelling mislukt: ${res.status} ${await res.text()}`);
@@ -110,9 +120,7 @@ export const printApi: PrintProvider = {
     return { externalId: json.id };
   },
   async getStatus(externalId) {
-    const res = await fetch(`${base()}/orders/${encodeURIComponent(externalId)}`, {
-      headers: { authorization: `Bearer ${await getToken()}` },
-    });
+    const res = await authedFetch(`${base()}/orders/${encodeURIComponent(externalId)}`, {});
     if (!res.ok) throw new Error(`Print API status mislukt: ${res.status}`);
     const json = (await res.json()) as { status?: string; trackingUrl?: string | null };
     const raw = json.status ?? "onbekend";

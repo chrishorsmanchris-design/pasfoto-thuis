@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { syncOrderPrintStatus } from "@/lib/print/status";
@@ -11,12 +11,20 @@ import { syncOrderPrintStatus } from "@/lib/print/status";
  * De URL bevat ?secret=PRINT_WEBHOOK_SECRET. Altijd 200 teruggeven bij een onbekende bestelling,
  * anders blijft de partner opnieuw proberen.
  */
+const fp = (v: string) => createHash("sha256").update(v).digest("hex").slice(0, 6);
+
 function secretOk(given: string | null) {
-  const expected = process.env.PRINT_WEBHOOK_SECRET;
-  if (!expected || !given) return false;
-  const a = Buffer.from(given);
+  const expected = process.env.PRINT_WEBHOOK_SECRET?.trim();
+  if (!expected || !given) {
+    // Alleen lengte en korte vingerafdruk (geen geheim) om verkeerde instellingen te kunnen vinden.
+    console.warn("Print-webhook 401: geheim ontbreekt", { envGezet: !!expected, urlGezet: !!given });
+    return false;
+  }
+  const a = Buffer.from(given.trim());
   const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  const ok = a.length === b.length && timingSafeEqual(a, b);
+  if (!ok) console.warn("Print-webhook 401: geheim komt niet overeen", { urlLen: a.length, envLen: b.length, urlFp: fp(given.trim()), envFp: fp(expected) });
+  return ok;
 }
 
 export async function POST(request: Request, ctx: { params: Promise<{ provider: string }> }) {

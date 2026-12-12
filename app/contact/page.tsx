@@ -1,7 +1,10 @@
 import Prose from "@/components/Prose";
 import { BRAND } from "@/lib/brand";
 
-export const metadata = { title: "Contact" };
+export const metadata = {
+  title: "Contact",
+  description: "Vragen over je bestelling, je pasfoto of de garantie? Mail ons, we reageren op werkdagen binnen 1 werkdag.",
+};
 
 export default function ContactPage() {
   return (

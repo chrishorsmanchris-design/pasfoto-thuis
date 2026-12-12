@@ -14,6 +14,13 @@ import { FAQ } from "@/lib/content/faq";
 import { GUIDES } from "@/lib/content/guides";
 import { PACKAGES, euro } from "@/lib/packages";
 import { BRAND } from "@/lib/brand";
+import JsonLd from "@/components/JsonLd";
+import { productSchema } from "@/lib/seo";
+
+export const metadata = {
+  title: { absolute: `Pasfoto thuis maken en laten bezorgen | ${BRAND.name}` },
+  description: `Maak je pasfoto voor paspoort of ID-kaart thuis met je telefoon. Gratis check op de eisen, ${PACKAGES[0].photos} pasfoto's voor ${euro(PACKAGES[0].priceCents)} in je brievenbus. Betaal met iDEAL.`,
+};
 
 const BASIS = PACKAGES.reduce((a, b) => (a.priceCents <= b.priceCents ? a : b));
 
@@ -71,10 +78,11 @@ function StepVisual({ step }: { step: number }) {
 export default function Home() {
   return (
     <>
+      <JsonLd data={productSchema()} />
       <section className="bg-gradient-to-b from-white to-slate-50">
         <div className="enter mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-accent">Pasfoto voor paspoort en ID-kaart</p>
+            <p className="text-sm font-semibold text-accent">Pasfoto thuis maken voor paspoort en ID-kaart</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
               <span className="text-accent">Je pasfoto,</span>
               <br />

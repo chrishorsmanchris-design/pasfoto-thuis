@@ -1,6 +1,9 @@
 import Prose from "@/components/Prose";
 
-export const metadata = { title: "Verzending en levertijd" };
+export const metadata = {
+  title: "Verzending en levertijd",
+  description: "Gratis verzending in Nederland, meestal binnen 2 tot 3 werkdagen in je brievenbus. Ook naar België en Duitsland.",
+};
 
 export default function VerzendingPage() {
   return (

@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CtaBand from "@/components/CtaBand";
 import FrameTester from "@/components/interactive/FrameTester";
+import JsonLd from "@/components/JsonLd";
 import { GUIDES, getGuide } from "@/lib/content/guides";
+import { BRAND } from "@/lib/brand";
+import { abs } from "@/lib/site";
+import { ORGANIZATION_ID } from "@/lib/seo";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -11,15 +15,46 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const guide = getGuide((await params).slug);
-  return guide ? { title: guide.title, description: guide.description, alternates: { canonical: `/gids/${guide.slug}` } } : {};
+  return guide
+    ? {
+        title: guide.title,
+        description: guide.description,
+        alternates: { canonical: `/gids/${guide.slug}` },
+      }
+    : {};
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const guide = getGuide((await params).slug);
   if (!guide) notFound();
   const updated = new Date(guide.updated).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+  const related = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: guide.title,
+            description: guide.description,
+            inLanguage: "nl-NL",
+            dateModified: guide.updated,
+            mainEntityOfPage: abs(`/gids/${guide.slug}`),
+            author: { "@id": ORGANIZATION_ID },
+            publisher: { "@id": ORGANIZATION_ID },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: BRAND.name, item: abs("/") },
+              { "@type": "ListItem", position: 2, name: "Gidsen", item: abs("/gids") },
+              { "@type": "ListItem", position: 3, name: guide.title, item: abs(`/gids/${guide.slug}`) },
+            ],
+          },
+        ]}
+      />
       <article className="mx-auto max-w-3xl px-6 py-16">
         <nav className="text-sm text-slate-500">
           <Link href="/gids" className="underline">
@@ -58,6 +93,29 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <FrameTester />
           </section>
         )}
+        <section className="mt-12">
+          <h2 className="text-xl font-semibold">Lees ook</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+            {related.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/gids/${g.slug}`} className="card-link block h-full rounded-2xl bg-white p-4 text-sm font-semibold ring-1 ring-slate-100 hover:ring-accent">
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-slate-700">
+            Klaar om te beginnen?{" "}
+            <Link href="/maken" className="font-semibold text-accent underline">
+              Maak je pasfoto thuis
+            </Link>{" "}
+            en bekijk eerst de{" "}
+            <Link href="/#prijzen" className="font-semibold text-accent underline">
+              prijzen
+            </Link>
+            .
+          </p>
+        </section>
         <section className="mt-12 rounded-2xl bg-white p-5 text-sm ring-1 ring-slate-100">
           <h2 className="font-semibold">Bronnen</h2>
           <ul className="mt-2 space-y-1">

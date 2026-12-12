@@ -1,7 +1,10 @@
 import Prose from "@/components/Prose";
 import { BRAND } from "@/lib/brand";
 
-export const metadata = { title: "Afkeurgarantie" };
+export const metadata = {
+  title: "Afkeurgarantie pasfoto",
+  description: "Keurt de gemeente je pasfoto af? Mail ons binnen 30 dagen na levering en je krijgt gratis een nieuwe set. Zo werkt het.",
+};
 
 export default function GarantiePage() {
   return (

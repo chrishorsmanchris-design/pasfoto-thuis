@@ -1,6 +1,10 @@
 import PhotoMaker from "@/components/PhotoMaker";
 
-export const metadata = { title: "Pasfoto maken" };
+export const metadata = {
+  title: "Pasfoto maken met je telefoon",
+  description:
+    "Maak je pasfoto met je telefoon of laptop. Je krijgt meteen een gratis check op de eisen voor paspoort en ID-kaart en je betaalt pas als hij klopt.",
+};
 
 export default function MakenPage() {
   return (

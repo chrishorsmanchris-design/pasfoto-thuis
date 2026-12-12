@@ -1,6 +1,6 @@
 import OrderFormClient from "@/components/OrderFormClient";
 
-export const metadata = { title: "Bestellen" };
+export const metadata = { title: "Bestellen", robots: { index: false } };
 
 export default function BestellenPage() {
   return (

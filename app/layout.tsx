@@ -2,16 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import { BRAND } from "@/lib/brand";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/site";
+import { siteSchema } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
+const DESCRIPTION =
+  "Maak je pasfoto voor paspoort of ID-kaart thuis met je telefoon. We checken hem gratis op de eisen van de Rijksoverheid. 6 pasfoto's voor €9,95, in je brievenbus.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: { default: `Pasfoto thuis maken | ${BRAND.name}`, template: `%s | ${BRAND.name}` },
+  description: DESCRIPTION,
+  // "./" geeft elke pagina een eigen canonical (basis-URL plus eigen pad).
+  alternates: { canonical: "./" },
   openGraph: { locale: "nl_NL", siteName: BRAND.name, type: "website" },
-  description:
-    "Maak je pasfoto voor paspoort of ID-kaart thuis met je telefoon. We checken hem gratis op de eisen van de Rijksoverheid. 6 pasfoto's voor €9,95, in je brievenbus.",
+  twitter: { card: "summary_large_image" },
 };
 
 const NAV: [string, string][] = [
@@ -26,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="nl" className={inter.variable}>
       <body className="flex min-h-screen flex-col">
+        <JsonLd data={siteSchema} />
         <div className="bg-ink py-2 text-center text-sm text-white">
           Gratis verzending in Nederland · Gratis nieuwe set bij afkeur
         </div>
@@ -87,6 +96,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/gids/pasfoto-paspoort" className="block py-3">Paspoort</Link>
               <Link href="/gids/pasfoto-id-kaart" className="block py-3">ID-kaart</Link>
               <Link href="/gids/pasfoto-baby-kind" className="block py-3">Baby en kind</Link>
+              <Link href="/gids/pasfoto-rijbewijs" className="block py-3">Rijbewijs</Link>
+              <Link href="/gids/pasfoto-thuis-fotograaf-of-hokje" className="block py-3">Thuis, fotograaf of hokje</Link>
             </div>
             <div className="space-y-0">
               <p className="font-semibold text-ink">Juridisch</p>

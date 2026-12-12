@@ -10,6 +10,14 @@ export const FAQ: FaqItem[] = [
     a: "Ja. Er is geen regel die een zelfgemaakte pasfoto verbiedt, zolang hij voldoet aan de eisen van de Rijksoverheid. De medewerker van de gemeente beoordeelt de foto bij je aanvraag.",
   },
   {
+    q: "Kan ik mijn pasfoto thuis laten maken?",
+    a: "Je maakt de foto zelf met je telefoon of laptop, of laat iemand in huis dat doen. Wij controleren hem op de eisen, snijden hem bij op 35 x 45 mm, printen hem en bezorgen hem. Er komt geen fotograaf aan huis.",
+  },
+  {
+    q: "Wat is een biometrische pasfoto?",
+    a: "Zo noemen mensen een pasfoto die aan de officiële eisen voldoet voor paspoort, ID-kaart en rijbewijs: 35 x 45 mm, recht van voren, neutrale uitdrukking en een effen lichte achtergrond. Onze controle toetst je foto op deze eisen van de Rijksoverheid.",
+  },
+  {
     q: "Hoe weet ik of mijn foto goed is?",
     a: "Nadat je de foto hebt gemaakt, controleren we hem automatisch op maat, achtergrond, belichting, scherpte, houding en uitdrukking. Je ziet per onderdeel wat goed is en wat beter kan. Pas als alles klopt, kun je bestellen.",
   },

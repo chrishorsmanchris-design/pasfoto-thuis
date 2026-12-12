@@ -30,7 +30,7 @@ export const GUIDES: Guide[] = [
     description: "De officiële eisen voor een pasfoto voor paspoort, ID-kaart en rijbewijs: formaat, achtergrond, belichting, bril en meer.",
     updated: "2026-12-08",
     intro:
-      "Een pasfoto voor een Nederlands paspoort, ID-kaart of rijbewijs moet aan vaste eisen voldoen. Hieronder staan ze kort en overzichtelijk. Onze automatische controle toetst je foto op precies deze punten.",
+      "Een pasfoto voor een Nederlands paspoort, ID-kaart of rijbewijs, vaak een biometrische pasfoto genoemd, moet aan vaste eisen voldoen. Hieronder staan ze kort en overzichtelijk. Onze automatische controle toetst je foto op precies deze punten.",
     sections: [
       {
         heading: "Formaat en maatvoering",

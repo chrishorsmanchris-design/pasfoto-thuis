@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import ClearCart from "@/components/ClearCart";
 import { Suspense } from "react";
 
-export const metadata = { title: "Bedankt" };
+export const metadata = { title: "Bedankt", robots: { index: false } };
 
 export default function BedanktPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
   return (

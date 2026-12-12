@@ -1,4 +1,4 @@
-import { BRAND } from "@/lib/brand";
+import { BRAND, COMPANY } from "@/lib/brand";
 import { PACKAGES } from "@/lib/packages";
 import { abs, SITE_URL } from "@/lib/site";
 
@@ -13,6 +13,9 @@ export const siteSchema = [
     name: BRAND.name,
     url: SITE_URL,
     description: BRAND.tagline,
+    legalName: COMPANY.legalName,
+    vatID: COMPANY.vatId,
+    iso6523Code: `0190:${COMPANY.kvk}`,
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",

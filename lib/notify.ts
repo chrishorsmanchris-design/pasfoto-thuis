@@ -8,6 +8,31 @@ import "server-only";
  *
  * Faalt nooit hard: een melding mag een bestelling of webhook niet breken.
  */
+/**
+ * Bericht in een Telegram-groep via een bot (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID).
+ * Zonder die twee variabelen gebeurt er niets. Faalt nooit hard.
+ */
+export async function notifyTelegram(text: string): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chat = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chat) return false;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: text.slice(0, 3900), disable_web_page_preview: true }),
+    });
+    if (!res.ok) console.error("Telegram-melding mislukt", res.status);
+    return res.ok;
+  } catch (err) {
+    console.error("Telegram-melding mislukt", err);
+    return false;
+  }
+}
+
+/** Activiteitsregel (bijv. inkomende of uitgaande klantmail) alleen naar de Telegram-groep. Geen namen of adressen meesturen. */
+export const notifyActivity = (text: string) => notifyTelegram(text);
+
 export async function notifyOwner(opts: {
   title: string;
   message: string;
@@ -15,6 +40,8 @@ export async function notifyOwner(opts: {
   tags?: string[];
   click?: string; // URL die opent bij tikken op de melding
 }): Promise<boolean> {
+  // Alle eigenaarsmeldingen ook in de Telegram-groep (als die is ingesteld).
+  await notifyTelegram(`${opts.priority === "high" || opts.priority === "urgent" ? "\u26A0\uFE0F " : ""}${opts.title}\n${opts.message}${opts.click ? `\n${opts.click}` : ""}`);
   const topic = process.env.NTFY_TOPIC;
   if (!topic) return false;
   const server = (process.env.NTFY_URL ?? "https://ntfy.sh").replace(/\/$/, "");

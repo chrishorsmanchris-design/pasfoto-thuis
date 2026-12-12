@@ -23,8 +23,6 @@ export default function ContactPage() {
       <p>
         {BRAND.name} is een dienst van {COMPANY.legalName}.
         <br />
-        {COMPANY.street}, {COMPANY.postalCode} {COMPANY.city}
-        <br />
         KvK-nummer: {COMPANY.kvk}
         <br />
         Btw-id: {COMPANY.vatId}

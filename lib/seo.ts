@@ -16,13 +16,6 @@ export const siteSchema = [
     legalName: COMPANY.legalName,
     vatID: COMPANY.vatId,
     iso6523Code: `0190:${COMPANY.kvk}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: COMPANY.street,
-      postalCode: COMPANY.postalCode,
-      addressLocality: COMPANY.city,
-      addressCountry: COMPANY.country,
-    },
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",

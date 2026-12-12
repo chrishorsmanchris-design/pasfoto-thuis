@@ -23,7 +23,7 @@ Inhoudelijk: alle teksten blijven bij wat de site doet (controleren, bijsnijden 
 
 ## Nog te doen (buiten deze PR)
 1. **Search Console en Bing Webmaster Tools**: domein verifiëren, sitemap indienen, na 2 tot 4 weken kijken welke zoekopdrachten al vertoningen geven.
-2. ~~Bedrijfsgegevens~~ staan op /contact, in de voorwaarden en in het Organization-schema (KvK, btw-id, adres).
+2. ~~Bedrijfsgegevens~~ staan op /contact, in de voorwaarden en in het Organization-schema (KvK en btw-id; adres bewust niet getoond).
 3. **Echte voorbeeldfoto's en reviews** (met toestemming); dan Review/AggregateRating-schema.
 4. **Core Web Vitals meten** met PageSpeed Insights op de live URL (veldgegevens verschijnen pas na genoeg verkeer). Aandachtspunten: de homepage laadt veel client-componenten (Tabs, HeroCheck, MediaPipe pas op /maken), houd `priority` alleen op de hero-afbeelding en controleer LCP en INP op mobiel.
 5. **Afbeeldingen**: de bestaande foto's gaan via `next/image` (AVIF/WebP, juiste maten). Controleer dat nieuwe foto's een beschrijvende `alt` krijgen; decoratieve afbeeldingen houden `alt=""`.

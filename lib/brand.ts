@@ -5,13 +5,9 @@ export const BRAND = {
   email: "contact@idphotolab.nl",
 } as const;
 
-/** Bedrijfsgegevens (KvK-uittreksel en Belastingdienst-brief). Eenmanszaak, ingeschreven op 13 oktober 2026. */
+/** Bedrijfsgegevens (KvK-uittreksel en Belastingdienst-brief). Het vestigingsadres staat hier bewust niet in (privéadres, niet publiceren). Eenmanszaak, ingeschreven op 13 oktober 2026. */
 export const COMPANY = {
   legalName: "Horsman Engineering",
   kvk: "42192111",
   vatId: "NL005568003B89",
-  street: "Kinderdijkstraat 37-2",
-  postalCode: "1079 GC",
-  city: "Amsterdam",
-  country: "NL",
 } as const;

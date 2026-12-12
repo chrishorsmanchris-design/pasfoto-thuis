@@ -11,8 +11,7 @@ export default function VoorwaardenPage() {
       <h2>1. Wie we zijn</h2>
       <p>
         {BRAND.name} maakt pasfoto&apos;s van foto&apos;s die klanten zelf aanleveren, en laat deze printen en
-        bezorgen. {BRAND.name} is een dienst van {COMPANY.legalName}, {COMPANY.street}, {COMPANY.postalCode}{" "}
-        {COMPANY.city}, KvK-nummer {COMPANY.kvk}, btw-id {COMPANY.vatId}.
+        bezorgen. {BRAND.name} is een dienst van {COMPANY.legalName}, KvK-nummer {COMPANY.kvk}, btw-id {COMPANY.vatId}.
       </p>
       <h2>2. De dienst</h2>
       <p>

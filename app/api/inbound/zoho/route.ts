@@ -65,9 +65,11 @@ export async function POST(request: Request) {
   try {
     json = JSON.parse(raw);
   } catch {
+    console.log("zoho inbound: geen json, lengte", raw.length);
     return NextResponse.json({ ignored: "geen json" });
   }
   const mails = (Array.isArray(json) ? json : [json]) as ZohoMail[];
+  console.log("zoho inbound:", mails.length, "mail(s), velden:", Object.keys(mails[0] ?? {}).join(","));
   const results = [];
   for (const m of mails) {
     const fromRaw = str(m.fromAddress) || str(m.sender);
@@ -75,6 +77,7 @@ export async function POST(request: Request) {
     const name = fromRaw.includes("<") ? fromRaw.replace(/<.*$/, "").replace(/"/g, "").trim() || null : null;
     // Eigen mail, bounces en no-reply nooit beantwoorden (voorkomt mailloops).
     if (!email.includes("@") || email === BRAND.email.toLowerCase() || /^(mailer-daemon|postmaster|no-?reply)@/.test(email)) {
+      console.log("zoho inbound: genegeerd, afzender:", fromRaw.slice(0, 80));
       results.push({ ignored: "eigen of automatische mail" });
       continue;
     }
@@ -92,5 +95,6 @@ export async function POST(request: Request) {
       }),
     );
   }
+  console.log("zoho inbound resultaat:", JSON.stringify(results));
   return NextResponse.json({ ok: true, results });
 }

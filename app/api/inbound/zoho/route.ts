@@ -83,14 +83,16 @@ export async function POST(request: Request) {
     }
     const html = str(m.html);
     const text = stripQuote(html ? htmlToText(html) : str(m.summary)) || str(m.summary) || "(lege mail)";
-    const messageId = str(m.messageId);
+    // Zoho's numerieke messageId is niet uniek per mail gebleken; de Message-ID-header (messageIdString) wel.
+    const messageId = str(m.messageIdString) || str(m.messageId);
+    const uniq = `${messageId || email}:${str(m.receivedTime) || str(m.sentDateInGMT)}`;
     results.push(
       await ingestMail({
         email,
         name,
         subject: (str(m.subject) || "(geen onderwerp)").slice(0, 300),
         body: text.slice(0, 20_000),
-        providerMessageId: `zoho:${messageId || `${email}:${str(m.receivedTime)}`}`,
+        providerMessageId: `zoho:${uniq}`,
         messageIdHeader: messageId ? (messageId.startsWith("<") ? messageId : `<${messageId}>`) : null,
       }),
     );

@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { handleTicket } from "@/lib/service/agent";
+import { notifyActivity } from "@/lib/notify";
 
 export type InboundMail = {
   email: string;
@@ -52,6 +53,8 @@ export async function ingestMail(mail: InboundMail): Promise<{ ok: true; ticket?
   });
   if (msgErr?.code === "23505") return { ok: true, duplicate: true };
   if (msgErr) throw msgErr;
+
+  await notifyActivity(`\u2709\uFE0F Klantvraag (ticket ${ticketId.slice(0, 8)}): ${subject}\n${body.slice(0, 500)}`);
 
   // Analyse na het antwoord aan Postmark; mislukt het, dan pakt de service-cron het ticket (status 'nieuw') later op.
   const id = ticketId;

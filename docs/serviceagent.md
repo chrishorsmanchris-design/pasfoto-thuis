@@ -85,3 +85,13 @@ Tot die toegang er is, kun je reviews (ook van Trustpilot of Kiyoh) handmatig in
 - Antwoorden in de klantmail zelf op de bestelling uitvoeren (adres wijzigen, terugbetalen via Mollie): kan later als knop in beheer, niet door de agent.
 - Track & trace: PostNL-brievenbuspost heeft dat niet; "kwijt" komt alleen via een klantmail binnen.
 - De cron draait dagelijks (Vercel Hobby staat niet vaker toe). Op Vercel Pro kan `/api/cron/service` elk uur.
+
+
+## Inkomende mail via Zoho Mail (zonder Postmark)
+
+1. Vercel: zet `INBOUND_WEBHOOK_TOKEN` (lange willekeurige string) en doe een Redeploy.
+2. Zoho Mail (contact@idphotolab.nl): Instellingen > Integraties > Developer Space > Outgoing Webhooks > Add new configuration.
+   Entiteit: Mail, voorwaarde: mail aan contact@idphotolab.nl (of alle inkomende mail). URL:
+   `https://idphotolab.nl/api/inbound/zoho?token=<INBOUND_WEBHOOK_TOKEN>`. Bij opslaan stuurt Zoho een eerste verzoek en verwacht een 200.
+3. Optioneel: zet de `x-hook-secret` uit dat eerste verzoek als `ZOHO_WEBHOOK_SECRET`; dan controleert de route ook de `X-Hook-Signature`.
+Postmark Inbound (`/api/inbound/email`) blijft bestaan maar is niet meer nodig.

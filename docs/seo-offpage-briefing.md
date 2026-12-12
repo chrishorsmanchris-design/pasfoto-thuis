@@ -66,7 +66,7 @@ Lokale en branchevermeldingen (gratis of goedkoop, indien het bedrijf echt past)
 - Gemeenten en hulpsites: vraag niet massaal om een link. Een nuttige gids mag je melden als het echt past; verwacht niets en spam niet.
 
 ## Volgorde
-1. Eerst de bedrijfsgegevens op /contact afmaken (zie `docs/seo-onpage.md`).
+1. De bedrijfsgegevens staan op /contact (klaar).
 2. Search Console verifiëren.
 3. Vijf tot tien kwalitatieve blogs verspreid over twee tot drie maanden, niet allemaal tegelijk.
 4. Na een maand: kijk in Search Console welke pagina's vertoningen krijgen en pas thema's aan.

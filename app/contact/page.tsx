@@ -1,5 +1,5 @@
 import Prose from "@/components/Prose";
-import { BRAND } from "@/lib/brand";
+import { BRAND, COMPANY } from "@/lib/brand";
 
 export const metadata = {
   title: "Contact",
@@ -19,7 +19,18 @@ export default function ContactPage() {
         <li>Je bestelnummer (staat in je bevestigingsmail).</li>
         <li>Bij afkeur door de gemeente: wat de medewerker als reden gaf.</li>
       </ul>
-      {/* TODO: bedrijfsgegevens (KvK, btw-nummer, adres) toevoegen; verplicht voor een webwinkel. */}
+      <h2>Bedrijfsgegevens</h2>
+      <p>
+        {BRAND.name} is een dienst van {COMPANY.legalName}.
+        <br />
+        {COMPANY.street}, {COMPANY.postalCode} {COMPANY.city}
+        <br />
+        KvK-nummer: {COMPANY.kvk}
+        <br />
+        Btw-id: {COMPANY.vatId}
+        <br />
+        E-mail: <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+      </p>
     </Prose>
   );
 }

@@ -1,5 +1,5 @@
 import Prose from "@/components/Prose";
-import { BRAND } from "@/lib/brand";
+import { BRAND, COMPANY } from "@/lib/brand";
 
 export const metadata = { title: "Algemene voorwaarden" };
 
@@ -11,7 +11,8 @@ export default function VoorwaardenPage() {
       <h2>1. Wie we zijn</h2>
       <p>
         {BRAND.name} maakt pasfoto&apos;s van foto&apos;s die klanten zelf aanleveren, en laat deze printen en
-        bezorgen. {/* TODO: bedrijfsnaam, KvK-nummer, btw-nummer, vestigingsadres */}
+        bezorgen. {BRAND.name} is een dienst van {COMPANY.legalName}, {COMPANY.street}, {COMPANY.postalCode}{" "}
+        {COMPANY.city}, KvK-nummer {COMPANY.kvk}, btw-id {COMPANY.vatId}.
       </p>
       <h2>2. De dienst</h2>
       <p>

@@ -18,6 +18,12 @@ export async function sendMail(opts: {
 
 type MailOpts = Parameters<typeof sendMail>[0];
 
+/**
+ * Adres waar klantantwoorden heen moeten (MAIL_REPLY_TO), bijvoorbeeld het inbound-adres van de serviceagent.
+ * Niet gezet: antwoorden gaan naar het afzenderadres.
+ */
+const replyTo = () => process.env.MAIL_REPLY_TO?.trim() || undefined;
+
 /** "Naam <adres>" of kaal adres uit MAIL_FROM. */
 function parseFrom(): { address: string; name?: string } {
   const raw = process.env.MAIL_FROM ?? `${BRAND.name} <${BRAND.email}>`;
@@ -45,6 +51,7 @@ async function sendViaZeptoMail(opts: MailOpts): Promise<{ sent: boolean; messag
       to: [{ email_address: { address: opts.to } }],
       subject: opts.subject,
       textbody: opts.text,
+      ...(replyTo() ? { reply_to: [{ address: replyTo() }] } : {}),
       ...(opts.inReplyTo ? { mime_headers: { "In-Reply-To": opts.inReplyTo, References: opts.inReplyTo } } : {}),
     }),
   });
@@ -78,6 +85,7 @@ async function sendViaPostmark(opts: MailOpts): Promise<{ sent: boolean; message
       To: opts.to,
       Subject: opts.subject,
       TextBody: opts.text,
+      ...(replyTo() ? { ReplyTo: replyTo() } : {}),
       Headers: headers,
       MessageStream: "outbound",
     }),

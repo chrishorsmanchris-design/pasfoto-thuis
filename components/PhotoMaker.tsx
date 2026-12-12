@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
 import { whitenBackground } from "@/lib/background";
+import { whitenOptionEnabled } from "@/lib/features";
 import CheckScan from "@/components/check/CheckScan";
 import CheckResult, { type CheckPart as ResultPart } from "@/components/check/CheckResult";
 
@@ -281,7 +282,7 @@ export default function PhotoMaker() {
 
   /** Maakt de achtergrond wit als de klant daarvoor koos. Lukt dat niet, dan gaat de foto ongewijzigd door. */
   async function maybeWhiten(source: HTMLCanvasElement | ImageBitmap, original: Blob, geometry: Geometry): Promise<{ blob: Blob; whitened: boolean }> {
-    if (!whiten) return { blob: original, whitened: false };
+    if (!whitenOptionEnabled() || !whiten) return { blob: original, whitened: false };
     try {
       const blob = await whitenBackground(source, geometry);
       showLocal(blob);
@@ -373,16 +374,18 @@ export default function PhotoMaker() {
               verwijderen we hem binnen 24 uur. Zie de <Link href="/privacy" className="underline">privacyverklaring</Link>.
             </span>
           </label>
-          <label className="mt-4 flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={whiten} onChange={(e) => setWhiten(e.target.checked)} />
-            <span>
-              <span className="font-medium text-slate-900">Achtergrond wit maken (optioneel)</span>
-              <span className="mt-0.5 block text-slate-600">
-                Dit is een bewerking van je foto. De officiële regels vragen een niet-bewerkte foto en een balie kan een bewerkte foto weigeren.
-                Zonder dit vinkje blijft je foto ongewijzigd, we sneden hem alleen bij.
+          {whitenOptionEnabled() && (
+            <label className="mt-4 flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={whiten} onChange={(e) => setWhiten(e.target.checked)} />
+              <span>
+                <span className="font-medium text-slate-900">Achtergrond wit maken (optioneel)</span>
+                <span className="mt-0.5 block text-slate-600">
+                  Dit is een bewerking van je foto. De officiële regels vragen een niet-bewerkte foto en een balie kan een bewerkte foto weigeren.
+                  Zonder dit vinkje blijft je foto ongewijzigd, we sneden hem alleen bij.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          )}
           {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
             <button disabled={!consent || opening} onClick={openCamera} className="btn-primary disabled:opacity-40">

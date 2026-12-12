@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 import { DIGITAL_ADDON_CENTS, getPackage } from "@/lib/packages";
+import { PaymentMethod } from "@mollie/api-client";
 import { baseUrl, mollie } from "@/lib/mollie";
 import { openIncident } from "@/lib/service/incidents";
 
@@ -106,6 +107,8 @@ async function createOrder(request: Request) {
   const payment = await mollie().payments.create({
     amount: { currency: "EUR", value: (amount / 100).toFixed(2) },
     description: `Pasfoto's ${pkg.name} (${order.id.slice(0, 8)})`,
+    // Alleen iDEAL aanbieden, ook als er in Mollie later andere methoden geactiveerd worden.
+    method: PaymentMethod.ideal,
     redirectUrl: `${baseUrl()}/bedankt?order=${order.id}`,
     webhookUrl: `${baseUrl()}/api/mollie/webhook`,
     metadata: { orderId: order.id },

@@ -4,6 +4,7 @@ import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
 import { checkPhoto, isApproved, mergeMeasurement } from "@/lib/check";
 import { measurePhoto } from "@/lib/measure";
+import { whitenOptionEnabled } from "@/lib/features";
 import { lightCorrection, lightCorrectionEnabled, type Correction } from "@/lib/correct";
 import { COUNTRIES, getCountry } from "@/lib/countries";
 
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   const file = form.get("photo");
   const consent = form.get("consent");
   // De klant koos zelf voor een witte achtergrond (bewerking in de browser). We leggen dat vast bij de foto.
-  const backgroundWhitened = form.get("background_whitened") === "true";
+  const backgroundWhitened = whitenOptionEnabled() && form.get("background_whitened") === "true";
   const geometry = Geometry.safeParse(JSON.parse(String(form.get("geometry") ?? "null")));
   // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Nu alleen NL actief op de site.
   const countryParam = String(form.get("country") ?? "");

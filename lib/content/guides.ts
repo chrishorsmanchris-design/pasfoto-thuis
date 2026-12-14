@@ -358,6 +358,125 @@ export const GUIDES: Guide[] = [
     ],
     sources: [RIJKSOVERHEID],
   },
+  {
+    slug: "pasfoto-gemeente-checklist",
+    title: "Pasfoto meenemen naar de gemeente: checklist",
+    description: "Wat neem je mee als je een paspoort of ID-kaart aanvraagt? Een korte checklist, inclusief de pasfoto.",
+    updated: "2026-12-14",
+    intro:
+      "Een paspoort of ID-kaart aanvraag je bij de gemeente. Met een goede voorbereiding ben je in een paar minuten klaar. Dit neem je mee.",
+    sections: [
+      {
+        heading: "De checklist",
+        bullets: [
+          "Een geprinte pasfoto die niet ouder is dan 6 maanden en aan de eisen voldoet.",
+          "Je huidige paspoort of ID-kaart, als je die hebt.",
+          "Een betaalpas: de kosten verschillen per gemeente.",
+        ],
+      },
+      {
+        heading: "De pasfoto",
+        paragraphs: [
+          "Je mag de foto thuis laten maken, zolang hij aan de officiële eisen voldoet. Bekijk de volledige lijst in onze gids over de pasfoto-eisen. Vraag je een paspoort en een ID-kaart tegelijk aan, dan heb je twee foto's nodig. Een vel met zes pasfoto's is dan ruim genoeg.",
+        ],
+      },
+      {
+        heading: "Controleer vooraf",
+        paragraphs: [
+          "Een afgekeurde foto kost je een extra bezoek aan het gemeenteloket. Onze controle toetst je foto op de eisen voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-maken-met-telefoon",
+    title: "Pasfoto maken met je telefoon: zo doe je het",
+    description: "Een goede pasfoto thuis maken met je smartphone: afstand, hoogte, licht en achtergrond.",
+    updated: "2026-12-14",
+    intro:
+      "Een moderne telefooncamera is goed genoeg voor een pasfoto, als je hem goed gebruikt. Het gaat vooral om de opstelling.",
+    sections: [
+      {
+        heading: "Zo zet je het op",
+        bullets: [
+          "Laat iemand anders de foto maken, op ooghoogte, op ongeveer 1 tot 1,5 meter afstand.",
+          "Houd de telefoon recht en staand, zonder te kantelen.",
+          "Sta voor een lichte, effen muur, ongeveer een halve meter ervan af.",
+          "Kijk recht in de camera met een neutrale uitdrukking en je mond dicht.",
+        ],
+      },
+      {
+        heading: "Liever geen selfie",
+        paragraphs: [
+          "Bij een selfie hou je de camera dicht bij je gezicht en meestal te hoog of te laag. Dat geeft een vertekend beeld en een scheef hoofd, en dat zijn veelvoorkomende redenen voor afkeuring.",
+        ],
+      },
+      {
+        heading: "Daarna",
+        paragraphs: [
+          "Upload de foto bij ons. We controleren hem op de eisen en snijden hem bij op 35 x 45 mm. De foto zelf bewerken we niet.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-licht-schaduw",
+    title: "Licht en schaduw bij een pasfoto thuis",
+    description: "Zo zorg je thuis voor gelijkmatig licht zonder schaduw op je gezicht of de achtergrond.",
+    updated: "2026-12-14",
+    intro:
+      "Schaduw op de achtergrond en ongelijk licht op je gezicht horen bij de meest voorkomende redenen dat een pasfoto wordt afgekeurd. Met een paar simpele aanpassingen voorkom je dat.",
+    sections: [
+      {
+        heading: "Zorg voor gelijkmatig licht",
+        bullets: [
+          "Zorg voor zacht, gelijkmatig licht van voren, bijvoorbeeld voor een raam.",
+          "Voorkom schaduw op je gezicht, bijvoorbeeld van een pet, haar of een lamp die van opzij schijnt.",
+          "Voorkom felle reflecties op je huid.",
+        ],
+      },
+      {
+        heading: "Voorkom schaduw op de achtergrond",
+        bullets: [
+          "Ga voor een lichte, effen muur staan, ongeveer een halve meter ervan af.",
+          "Sta je te dicht bij de muur, dan krijg je sneller een schaduw erachter.",
+        ],
+      },
+      {
+        heading: "Controleer het resultaat",
+        paragraphs: [
+          "Kijk of je gezicht overal even helder is en of er geen schaduwrand achter je hoofd zit. Onze controle wijst je op problemen voordat je bestelt.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-hoe-oud",
+    title: "Hoe oud mag een pasfoto zijn?",
+    description: "Een pasfoto voor je paspoort of ID-kaart mag niet ouder zijn dan 6 maanden. Dit moet je weten.",
+    updated: "2026-12-14",
+    intro:
+      "Voor een paspoort of ID-kaart mag je pasfoto niet ouder zijn dan 6 maanden op het moment van je aanvraag. Zo houd je daar rekening mee.",
+    sections: [
+      {
+        heading: "De regel",
+        paragraphs: [
+          "De foto moet recent zijn en op je lijken. Een foto die ouder is dan 6 maanden wordt niet geaccepteerd.",
+        ],
+      },
+      {
+        heading: "Praktisch",
+        bullets: [
+          "Laat de foto niet te lang liggen voordat je een afspraak maakt.",
+          "Verandert je uiterlijk sterk, bijvoorbeeld door een ander kapsel of baard, laat dan een nieuwe foto maken.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
 ];
 
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);

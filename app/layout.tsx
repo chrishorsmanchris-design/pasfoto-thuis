@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "./" },
   openGraph: { locale: "nl_NL", siteName: BRAND.name, type: "website" },
   twitter: { card: "summary_large_image" },
+  other: { "msvalidate.01": "3693246556BC1D5095839F1EF3CACEA4" },
 };
 
 const NAV: [string, string][] = [

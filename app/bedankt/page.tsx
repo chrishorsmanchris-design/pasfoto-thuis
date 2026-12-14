@@ -2,6 +2,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
 import ClearCart from "@/components/ClearCart";
 import { Suspense } from "react";
+import { reviewUrl } from "@/lib/brand";
 
 export const metadata = { title: "Bedankt", robots: { index: false } };
 
@@ -20,6 +21,7 @@ async function Status({ searchParams }: { searchParams: Promise<{ order?: string
     const { data } = await supabaseAdmin().from("orders").select("status").eq("id", orderId).single();
     status = data?.status ?? null;
   }
+  const review = reviewUrl();
   const paid = status && ["betaald", "geprint", "verzonden"].includes(status);
 
   return (
@@ -31,6 +33,15 @@ async function Status({ searchParams }: { searchParams: Promise<{ order?: string
           <p className="mt-4 text-slate-600">
             We printen je pasfoto&apos;s en versturen ze binnen 1 werkdag. Je krijgt een e-mail zodra ze onderweg zijn.
           </p>
+          {review && (
+            <p className="mt-6 text-sm text-slate-500">
+              Als je pasfoto&apos;s goed zijn aangekomen, help je ons met een{" "}
+              <a href={review} target="_blank" rel="noopener noreferrer" className="underline">
+                korte review
+              </a>
+              .
+            </p>
+          )}
         </>
       ) : status === "open" ? (
         <>

@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "../supabase";
 import { sendMail } from "../mail";
-import { BRAND } from "../brand";
+import { BRAND, reviewUrl } from "../brand";
 import { openIncident } from "../service/incidents";
 import { PROVIDERS } from "./router";
 import type { PrintStatus } from "./types";
@@ -30,10 +30,14 @@ async function sendShippedMail(order: OrderRow, status: PrintStatus) {
     : status.trackingCode
       ? `\nTrackingcode: ${status.trackingCode}\n`
       : "";
+  const review = reviewUrl();
+  const reviewText = review
+    ? `\nTevreden met je pasfoto's? Een korte review helpt anderen enorm: ${review}\n`
+    : "";
   return sendMail({
     to: order.email,
     subject: `Je pasfoto's zijn onderweg (${BRAND.name})`,
-    text: `Hoi ${firstName(order.name)},\n\nJe pasfoto's zijn gedrukt en op de post gedaan. Ze liggen meestal binnen 1 tot 2 werkdagen in je brievenbus.\n${tracking}\nSnijd de foto's langs de snijtekens uit. Neem een lineaal mee naar het gemeentehuis: elke foto moet 35 x 45 mm zijn. Klopt er iets niet, antwoord dan op deze mail.\n\nGroet,\n${BRAND.name}`,
+    text: `Hoi ${firstName(order.name)},\n\nJe pasfoto's zijn gedrukt en op de post gedaan. Ze liggen meestal binnen 1 tot 2 werkdagen in je brievenbus.\n${tracking}\nSnijd de foto's langs de snijtekens uit. Neem een lineaal mee naar het gemeentehuis: elke foto moet 35 x 45 mm zijn. Klopt er iets niet, antwoord dan op deze mail.\n${reviewText}\nGroet,\n${BRAND.name}`,
   });
 }
 

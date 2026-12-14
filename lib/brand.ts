@@ -11,3 +11,9 @@ export const COMPANY = {
   kvk: "42192111",
   vatId: "NL005568003B89",
 } as const;
+
+/** Link om een review achter te laten (bijv. Trustpilot). Leeg = er wordt geen reviewverzoek getoond. Zet REVIEW_URL in de omgeving zodra het profiel live is. */
+export const reviewUrl = (): string | null => {
+  const url = process.env.REVIEW_URL?.trim();
+  return url && /^https:\/\//.test(url) ? url : null;
+};

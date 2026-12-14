@@ -215,6 +215,149 @@ export const GUIDES: Guide[] = [
     ],
     sources: [RIJKSOVERHEID],
   },
+  {
+    slug: "pasfoto-afgekeurd",
+    title: "Pasfoto afgekeurd door de gemeente? Dit kun je doen",
+    description: "Waarom een pasfoto wordt afgekeurd voor paspoort of ID-kaart, hoe je het voorkomt en wat je daarna doet.",
+    updated: "2026-12-14",
+    intro:
+      "De medewerker van de gemeente beoordeelt je pasfoto bij de aanvraag. Voldoet hij niet aan de eisen van de Rijksoverheid, dan heb je een nieuwe foto nodig. De meeste afkeuringen zijn te voorkomen.",
+    sections: [
+      {
+        heading: "De meest voorkomende redenen",
+        bullets: [
+          "Schaduw op de achtergrond of op je gezicht.",
+          "Een gekanteld hoofd of scheve schouders; je moet recht in de camera kijken.",
+          "Een glimlach, of een open mond; de uitdrukking moet neutraal zijn met de mond dicht.",
+          "Een verkeerde uitsnede: het gezicht is 16 tot 20 mm breed en staat in het midden van de 35 x 45 mm foto.",
+          "Een onscherpe of te donkere foto, of een foto die is bewerkt.",
+          "Reflectie in de brillenglazen of ogen die niet goed zichtbaar zijn.",
+          "Een foto die ouder is dan 6 maanden.",
+        ],
+      },
+      {
+        heading: "Wat doe je na een afkeuring?",
+        paragraphs: [
+          "Vraag de medewerker waarom de foto is afgekeurd en maak een nieuwe foto waarin je dat punt verbetert.",
+          "Heb je je foto bij ons besteld en keurt de gemeente hem toch af? Mail ons binnen 30 dagen na levering met je bestelnummer en de reden van afkeur. Je krijgt dan gratis een nieuwe set. Zie de pagina Afkeurgarantie voor de voorwaarden.",
+        ],
+      },
+      {
+        heading: "Zo voorkom je afkeuring",
+        bullets: [
+          "Controleer je foto op alle eisen voordat je hem laat afdrukken; onze gratis controle doet dat in een paar seconden.",
+          "Maak meerdere foto's en kies de scherpste.",
+          "Print op glad fotopapier van hoge kwaliteit, minimaal 400 dpi.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-achtergrond",
+    title: "Welke achtergrond voor je pasfoto? Kleur en regels",
+    description: "Welke kleur achtergrond mag voor een pasfoto voor paspoort en ID-kaart, en hoe voorkom je schaduw en verloop?",
+    updated: "2026-12-14",
+    intro:
+      "De achtergrond is een van de punten waarop thuisgemaakte pasfoto's het vaakst worden afgekeurd. Dit zijn de regels en zo regel je het thuis.",
+    sections: [
+      {
+        heading: "Welke kleur mag de achtergrond hebben?",
+        bullets: [
+          "Effen lichtgrijs, lichtblauw of wit.",
+          "Zonder verloop, patroon of structuur.",
+          "Met genoeg contrast tussen je hoofd en de achtergrond. Draag dus geen kleding of haar dat in de achtergrond overgaat.",
+        ],
+      },
+      {
+        heading: "Zo vermijd je schaduw op de achtergrond",
+        bullets: [
+          "Ga ongeveer een halve meter van de muur af staan, zodat je schaduw er niet op valt.",
+          "Zorg voor zacht, gelijkmatig licht van voren, bijvoorbeeld voor een raam.",
+          "Gebruik geen flits recht van voren als die een harde schaduw achter je maakt.",
+          "Kijk op de foto of er geen vlekken, plooien of lampreflecties op de muur zitten.",
+        ],
+      },
+      {
+        heading: "Geen lichte muur?",
+        paragraphs: [
+          "Hang een effen wit laken of een groot stuk effen wit karton achter je. Strijk het glad en zorg dat er geen plooien of schaduwen in zitten. Onze controle meldt als de achtergrond niet effen genoeg is, voordat je betaalt.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-bril-hoofddeksel",
+    title: "Pasfoto met bril of hoofddeksel: wat mag?",
+    description: "Mag je een bril of hoofddeksel dragen op je pasfoto voor paspoort of ID-kaart? De regels en tips om reflectie te voorkomen.",
+    updated: "2026-12-14",
+    intro:
+      "Draag je een bril of hoofddeksel? Dan gelden er een paar extra regels voor je pasfoto. Hieronder staat wat mag en hoe je problemen voorkomt.",
+    sections: [
+      {
+        heading: "Een bril op je pasfoto",
+        bullets: [
+          "Een bril mag, als je ogen goed zichtbaar zijn.",
+          "De glazen moeten helder zijn en mogen geen reflectie hebben.",
+          "Het montuur mag je ogen niet bedekken.",
+        ],
+      },
+      {
+        heading: "Zo voorkom je reflectie in je bril",
+        bullets: [
+          "Kantel je bril iets naar beneden, of laat de lamp en het raam iets hoger of lager staan zodat het licht niet terugkaatst.",
+          "Maak meerdere foto's vanuit een iets andere hoek van het licht en kies de foto zonder reflectie.",
+          "Lukt het niet? Neem de bril kort af voor de foto, als dat voor jou prettig is. Dat mag.",
+        ],
+      },
+      {
+        heading: "Hoofddeksel op je pasfoto",
+        paragraphs: [
+          "Een hoofddeksel mag alleen om religieuze of medische redenen. Het moet effen zijn, met contrast tot de achtergrond, en je gezicht moet volledig zichtbaar zijn.",
+        ],
+      },
+      {
+        heading: "Make-up, baard en piercings",
+        paragraphs: ["Make-up, een baard, piercings en tatoeages zijn toegestaan."],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-formaat",
+    title: "Pasfoto formaat: 35 x 45 mm en de maten van je gezicht",
+    description: "Het officiële formaat van een pasfoto voor paspoort en ID-kaart: 35 x 45 mm, de maten van je gezicht en de afdruk.",
+    updated: "2026-12-14",
+    intro:
+      "Een pasfoto voor een Nederlands paspoort of ID-kaart is 35 mm breed en 45 mm hoog. Ook de maat van je gezicht op de foto is voorgeschreven. Zo meet je het na.",
+    sections: [
+      {
+        heading: "Het formaat in een oogopslag",
+        bullets: [
+          "De foto is 35 mm breed en 45 mm hoog.",
+          "Je gezicht is 16 tot 20 mm breed, gemeten van oor-aanzet tot oor-aanzet.",
+          "Van kin tot kruin is 26 tot 30 mm; voor kinderen tot en met 10 jaar 19 tot 30 mm.",
+          "Je hoofd staat in het midden van de foto.",
+        ],
+      },
+      {
+        heading: "De afdruk",
+        bullets: [
+          "Afgedrukt op glad fotopapier van hoge kwaliteit, minimaal 400 dpi.",
+          "In kleur, scherp en niet bewerkt.",
+          "Niet ouder dan 6 maanden bij je aanvraag.",
+        ],
+      },
+      {
+        heading: "Zo krijg je het formaat goed",
+        paragraphs: [
+          "Zelf bijsnijden op de millimeter is lastig. Een kleine afwijking in de uitsnede is een veelvoorkomende reden voor afkeuring. Bij ons snijden we je foto bij op 35 x 45 mm en printen we hem op een vel van 10 x 15 cm met zes pasfoto's en snijtekens.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
 ];
 
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);

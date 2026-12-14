@@ -1,6 +1,9 @@
 import Prose from "@/components/Prose";
 
-export const metadata = { title: "Cookies" };
+export const metadata = {
+  title: "Cookies",
+  description: "Deze site gebruikt geen tracking- of advertentiecookies. We bewaren alleen in je browser welke foto's je wilt bestellen.",
+};
 
 export default function CookiesPage() {
   return (

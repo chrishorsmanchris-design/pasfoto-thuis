@@ -477,6 +477,114 @@ export const GUIDES: Guide[] = [
     ],
     sources: [RIJKSOVERHEID],
   },
+  {
+    slug: "pasfoto-lachen-gezichtsuitdrukking",
+    title: "Lachen op een pasfoto? Dit is toegestaan",
+    description: "Mag je lachen op een pasfoto voor paspoort of ID-kaart? De regels voor gezichtsuitdrukking, mond en make-up.",
+    updated: "2026-12-14",
+    intro:
+      "Op een pasfoto voor een paspoort of ID-kaart kijk je neutraal. Een brede glimlach is geen goed idee. Dit zijn de regels.",
+    sections: [
+      {
+        heading: "De regels voor je gezicht",
+        bullets: [
+          "Kijk neutraal recht in de camera.",
+          "Je mond is gesloten.",
+          "Je ogen zijn volledig zichtbaar.",
+        ],
+      },
+      {
+        heading: "Make-up en lippenstift",
+        paragraphs: [
+          "Lippenstift en andere make-up mogen. Let wel op dat je huid niet glimt door reflectie van het licht.",
+        ],
+      },
+      {
+        heading: "Kinderen onder de 6",
+        paragraphs: [
+          "Voor kinderen jonger dan 6 jaar gelden de regels voor houding en uitdrukking niet. Een baby met open ogen is dus prima. Lees meer in onze gids over de pasfoto van een baby of kind.",
+        ],
+      },
+      {
+        heading: "Zo lukt het",
+        paragraphs: [
+          "Laat iemand anders de foto maken, en neem een paar foto's achter elkaar. Onze controle toetst je foto voordat je bestelt.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-haar-sieraden",
+    title: "Pasfoto: haar, pony, oorbellen en piercings",
+    description: "Wat mag er wel en niet op een pasfoto: haar, pony, pruik, oorbellen, piercings en tatoeages.",
+    updated: "2026-12-14",
+    intro:
+      "Je hoeft je uiterlijk niet aan te passen voor een pasfoto, zolang je gezicht en ogen goed zichtbaar zijn. Dit mag.",
+    sections: [
+      {
+        heading: "Haar en pony",
+        bullets: [
+          "Je gezicht en beide ogen zijn volledig zichtbaar.",
+          "Een andere haarstijl of een pruik mag.",
+          "Een lange pony mag, zolang hij je ogen of gezicht niet bedekt.",
+          "Je oren hoeven niet zichtbaar te zijn, als je gezicht maar goed te zien is.",
+        ],
+      },
+      {
+        heading: "Sieraden, piercings en tatoeages",
+        bullets: [
+          "Oorbellen, piercings in je gezicht en tatoeages in je gezicht zijn toegestaan.",
+          "Zorg wel dat sieraden geen reflecties veroorzaken op de foto.",
+        ],
+      },
+      {
+        heading: "Wat niet mag",
+        paragraphs: [
+          "Je hoofd is onbedekt. Een hoofddeksel is alleen toegestaan om religieuze of levensbeschouwelijke redenen, of bij medisch haarverlies als je dat zelf wilt. Meer hierover staat in onze gids over bril en hoofddeksel.",
+        ],
+      },
+    ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "paspoort-geldigheid-nieuwe-pasfoto",
+    title: "Hoe lang is een paspoort geldig? En wanneer heb je een nieuwe pasfoto nodig?",
+    description: "De geldigheid van een paspoort of ID-kaart voor volwassenen en kinderen, en waarom je bij een nieuwe aanvraag een nieuwe pasfoto nodig hebt.",
+    updated: "2026-12-14",
+    intro:
+      "Een paspoort of Nederlandse identiteitskaart is niet eeuwig geldig. Je kunt hem ook niet verlengen: je vraagt een nieuwe aan. Daarvoor heb je een nieuwe pasfoto nodig.",
+    sections: [
+      {
+        heading: "Hoe lang is een document geldig?",
+        bullets: [
+          "Voor volwassenen vanaf 18 jaar geldt 10 jaar.",
+          "Voor kinderen onder de 18 jaar geldt 5 jaar.",
+          "De einddatum staat op het document onder 'geldig tot'.",
+        ],
+      },
+      {
+        heading: "Nieuwe aanvraag, nieuwe pasfoto",
+        paragraphs: [
+          "Een verlopen of bijna verlopen document verleng je niet, je vraagt een nieuw document aan bij de gemeente. Neem daarvoor een recente pasfoto mee: niet ouder dan 6 maanden en volgens de officiële eisen.",
+          "Kinderen krijgen vaker een nieuw document, omdat het maar 5 jaar geldig is. Lees ook onze gids over de pasfoto van een baby of kind.",
+        ],
+      },
+      {
+        heading: "Tijdig regelen",
+        paragraphs: [
+          "Plan de aanvraag ruim voordat je op reis gaat. Laat je pasfoto niet te vroeg maken: hij mag bij de aanvraag niet ouder zijn dan 6 maanden.",
+        ],
+      },
+    ],
+    sources: [
+      RIJKSOVERHEID,
+      {
+        label: "Rijksoverheid: duur geldigheid paspoort of identiteitskaart",
+        url: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/paspoort-en-identiteitskaart/duur-geldigheid-paspoort-of-nederlandse-identiteitskaart",
+      },
+    ],
+  },
 ];
 
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);

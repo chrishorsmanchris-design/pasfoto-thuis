@@ -4,9 +4,9 @@ import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
 import { checkPhoto, isApproved, mergeMeasurement } from "@/lib/check";
 import { measurePhoto } from "@/lib/measure";
-import { whitenOptionEnabled } from "@/lib/features";
+import { internationalEnabled, whitenOptionEnabled } from "@/lib/features";
 import { lightCorrection, lightCorrectionEnabled, type Correction } from "@/lib/correct";
-import { COUNTRIES, getCountry } from "@/lib/countries";
+import { getCountry, selectableCountries, type CountrySpec } from "@/lib/countries";
 
 export const maxDuration = 60;
 
@@ -29,9 +29,9 @@ export async function POST(request: Request) {
   // De klant koos zelf voor een witte achtergrond (bewerking in de browser). We leggen dat vast bij de foto.
   const backgroundWhitened = whitenOptionEnabled() && form.get("background_whitened") === "true";
   const geometry = Geometry.safeParse(JSON.parse(String(form.get("geometry") ?? "null")));
-  // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Nu alleen NL actief op de site.
+  // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Zonder NEXT_PUBLIC_INTERNATIONAL alleen NL.
   const countryParam = String(form.get("country") ?? "");
-  if (countryParam && !(countryParam in COUNTRIES)) {
+  if (countryParam && !selectableCountries(internationalEnabled()).includes(countryParam as CountrySpec["code"])) {
     return NextResponse.json({ error: "Dit land ondersteunen we nog niet." }, { status: 400 });
   }
   const spec = getCountry(countryParam || undefined);
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
 
   const measurement = await measurePhoto(cropped);
   const [rawCheck, preview] = await Promise.all([checkPhoto(cropped, spec, measurement), watermarkedPreview(cropped, spec)]);
-  const check = mergeMeasurement(rawCheck, measurement);
+  const check = mergeMeasurement(rawCheck, measurement, spec);
   const approved = isApproved(check, measurement);
 
   const db = supabaseAdmin();

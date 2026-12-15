@@ -30,6 +30,8 @@ export type Background = "lichtgrijs" | "lichtblauw" | "wit" | "licht-effen";
 export interface CountrySpec {
   code: "NL" | "IT" | "ES" | "AT" | "DK" | "PL" | "HR";
   name: string;
+  /** Taal van de klant voor dit document: de uitleg van de fotocontrole wordt in deze taal gegeven. */
+  language?: "nl" | "pl" | "it";
   /** Mogen klanten zelf een geprinte foto inleveren? */
   printedAccepted: Rule<boolean>;
   /** Documenten waarvoor deze foto geschikt is. */
@@ -71,6 +73,7 @@ export const COUNTRIES: Record<CountrySpec["code"], CountrySpec> = {
   NL: {
     code: "NL",
     name: "Nederland",
+    language: "nl",
     printedAccepted: { value: true, status: "officieel", note: "Geprinte foto mee naar de gemeente; live enrolment in voorbereiding." },
     documents: { value: ["paspoort", "identiteitskaart", "rijbewijs (aan het gemeenteloket)"], status: "officieel" },
     notFor: {
@@ -98,6 +101,7 @@ export const COUNTRIES: Record<CountrySpec["code"], CountrySpec> = {
   IT: {
     code: "IT",
     name: "Italië",
+    language: "it",
     printedAccepted: { value: true, status: "officieel", note: "Papier of digitaal (bijv. USB) bij de CIE-aanvraag." },
     documents: { value: ["carta d'identità elettronica (CIE)", "passaporto"], status: "officieel" },
     notFor: { value: [], status: "onbevestigd" },
@@ -210,6 +214,7 @@ export const COUNTRIES: Record<CountrySpec["code"], CountrySpec> = {
   PL: {
     code: "PL",
     name: "Polen",
+    language: "pl",
     printedAccepted: { value: true, status: "officieel", note: "Geprint bij aanvraag in het loket; online aanvraag digitaal." },
     documents: { value: ["dowód osobisty", "paszport"], status: "officieel" },
     notFor: { value: [], status: "onbevestigd" },
@@ -306,6 +311,17 @@ export const EUROPE_SCAN: { code: string; name: string; verdict: ScanVerdict; re
 
 /** Het land waarvoor de site nu foto's maakt. */
 export const ACTIVE_COUNTRY: CountrySpec["code"] = "NL";
+
+/**
+ * Landen waarvoor klanten een pasfoto kunnen laten maken zodra `internationalEnabled()` aan staat.
+ * Zonder die schakelaar blijft het bij ACTIVE_COUNTRY. Een land hier toevoegen kan pas na controle van de bronnen
+ * in COUNTRIES en een eigen landingspagina.
+ */
+export const DOCUMENT_COUNTRIES: CountrySpec["code"][] = ["NL", "PL", "IT"];
+
+/** Landen die nu gekozen mogen worden. */
+export const selectableCountries = (international: boolean): CountrySpec["code"][] =>
+  international ? DOCUMENT_COUNTRIES : [ACTIVE_COUNTRY];
 
 export const getCountry = (code: string = ACTIVE_COUNTRY): CountrySpec =>
   COUNTRIES[code as CountrySpec["code"]] ?? COUNTRIES[ACTIVE_COUNTRY];

@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
 import { DIGITAL_ADDON_CENTS, getPackage } from "@/lib/packages";
-import { PaymentMethod } from "@mollie/api-client";
 import { baseUrl, mollie } from "@/lib/mollie";
 import { openIncident } from "@/lib/service/incidents";
+import { ALL_SHIP_COUNTRIES, POSTCODE, shipCountries, type ShipCountry } from "@/lib/shipping";
+import { vatFromGross, vatRateFor } from "@/lib/vat";
+import { MOLLIE_LOCALE, methodsFor } from "@/lib/payment-methods";
 
 
 const OrderInput = z.object({
@@ -17,14 +19,8 @@ const OrderInput = z.object({
   houseNumber: z.string().min(1).max(10),
   postalCode: z.string().min(4).max(10),
   city: z.string().min(2).max(60),
-  country: z.enum(["NL", "BE", "DE"]),
+  country: z.enum(ALL_SHIP_COUNTRIES),
 });
-
-const POSTCODE: Record<"NL" | "BE" | "DE", RegExp> = {
-  NL: /^[1-9][0-9]{3} ?[A-Za-z]{2}$/,
-  BE: /^[1-9][0-9]{3}$/,
-  DE: /^[0-9]{5}$/,
-};
 
 const MAX_PERSONS = { basis: 1, duo: 2, gezin: 4 } as const;
 
@@ -62,7 +58,11 @@ async function createOrder(request: Request) {
     return NextResponse.json({ error: "Controleer je gegevens.", issues: parsed.error.issues }, { status: 400 });
   }
   const input = parsed.data;
-  if (!POSTCODE[input.country].test(input.postalCode.trim())) {
+  if (!(shipCountries() as readonly string[]).includes(input.country)) {
+    return NextResponse.json({ error: "We bezorgen nog niet in dit land." }, { status: 400 });
+  }
+  const country: ShipCountry = input.country;
+  if (!POSTCODE[country].test(input.postalCode.trim())) {
     return NextResponse.json({ error: "Ongeldige postcode voor dit land." }, { status: 400 });
   }
   const pkg = getPackage(input.packageId)!;
@@ -82,6 +82,7 @@ async function createOrder(request: Request) {
   }
 
   const amount = pkg.priceCents + (input.digital ? DIGITAL_ADDON_CENTS : 0);
+  const vatRate = vatRateFor(country);
   const { data: order, error } = await db
     .from("orders")
     .insert({
@@ -94,7 +95,9 @@ async function createOrder(request: Request) {
       house_number: input.houseNumber,
       postal_code: input.postalCode.toUpperCase().replace(/\s/g, ""),
       city: input.city,
-      country: input.country,
+      country,
+      vat_rate: vatRate,
+      vat_cents: vatFromGross(amount, vatRate),
     })
     .select("id")
     .single();
@@ -104,11 +107,13 @@ async function createOrder(request: Request) {
     input.photoIds.map((photo_id, position) => ({ order_id: order.id, photo_id, position })),
   );
 
+  const methods = methodsFor(country, await enabledMethods());
   const payment = await mollie().payments.create({
     amount: { currency: "EUR", value: (amount / 100).toFixed(2) },
     description: `Pasfoto's ${pkg.name} (${order.id.slice(0, 8)})`,
-    // Alleen iDEAL aanbieden, ook als er in Mollie later andere methoden geactiveerd worden.
-    method: PaymentMethod.ideal,
+    // Per bezorgland de lokale methoden (zie lib/payment-methods.ts); zonder schakelaar alleen iDEAL, ook als er in Mollie andere methoden geactiveerd worden.
+    ...(methods ? { method: methods as never } : {}),
+    locale: MOLLIE_LOCALE[country] as never,
     redirectUrl: `${baseUrl()}/bedankt?order=${order.id}`,
     webhookUrl: `${baseUrl()}/api/mollie/webhook`,
     metadata: { orderId: order.id },
@@ -116,4 +121,15 @@ async function createOrder(request: Request) {
   await db.from("orders").update({ mollie_payment_id: payment.id }).eq("id", order.id);
 
   return NextResponse.json({ checkoutUrl: payment.getCheckoutUrl() });
+}
+
+/** Bij Mollie geactiveerde methoden; null als dat niet op te halen is (dan sturen we onze voorkeurslijst). */
+async function enabledMethods(): Promise<string[] | null> {
+  try {
+    const list = await mollie().methods.list();
+    return list.map((m) => String(m.id));
+  } catch (err) {
+    console.error("[orders] Mollie-methoden ophalen mislukt:", err);
+    return null;
+  }
 }

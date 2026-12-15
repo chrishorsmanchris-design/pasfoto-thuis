@@ -1,6 +1,7 @@
 /** Eén gemeenschappelijke interface voor alle printpartners. */
 
-export type CountryCode = "NL" | "BE" | "DE";
+/** Bezorgland. IT, PL, AT en DK worden alleen met NEXT_PUBLIC_INTERNATIONAL aangeboden en gaan nu nog naar "handmatig". */
+export type CountryCode = "NL" | "BE" | "DE" | "IT" | "PL" | "AT" | "DK";
 
 export interface Recipient {
   name: string;

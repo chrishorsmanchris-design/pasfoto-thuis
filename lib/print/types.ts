@@ -52,6 +52,8 @@ export interface PrintProvider {
   id: string;
   /** Leesbare naam voor de beheerpagina. */
   name: string;
+  /** Na zoveel uur zonder verzendbevestiging krijgt de eigenaar een melding (voor partners zonder API-status). */
+  staleAfterHours?: number;
   /** Zijn de sleutels/instellingen aanwezig? Niet-geconfigureerde partners worden overgeslagen. */
   isConfigured(): boolean;
   /** Levert deze partner naar dit land? */

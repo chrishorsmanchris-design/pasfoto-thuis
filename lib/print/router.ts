@@ -3,6 +3,7 @@ import { manual } from "./manual";
 import { printApi } from "./printapi";
 import { profotonet } from "./profotonet";
 import { prodigi } from "./prodigi";
+import { sftpProviders } from "./sftp";
 import type { CountryCode, PrintJob, PrintProvider } from "./types";
 
 export const PROVIDERS: Record<string, PrintProvider> = {
@@ -10,6 +11,8 @@ export const PROVIDERS: Record<string, PrintProvider> = {
   [profotonet.id]: profotonet,
   [prodigi.id]: prodigi,
   [manual.id]: manual,
+  // Alleen met SFTP_PRINT=on; zet de id ("sftp-<id>") via PRINT_ROUTES in de route van een land.
+  ...sftpProviders(),
 };
 
 /**

@@ -6,7 +6,7 @@ import { openIncident } from "../service/incidents";
 import { PROVIDERS } from "./router";
 import type { PrintStatus } from "./types";
 
-interface OrderRow {
+export interface OrderRow {
   id: string;
   email: string;
   name: string;
@@ -18,7 +18,7 @@ interface OrderRow {
   shipping_mail_sent_at: string | null;
 }
 
-const COLUMNS =
+export const COLUMNS =
   "id, email, name, status, print_provider, print_external_id, print_status, print_submitted_at, shipping_mail_sent_at";
 
 /** Voornaam voor de aanhef; valt terug op de hele naam. */
@@ -112,6 +112,24 @@ export async function syncOrderPrintStatus(orderId: string) {
         proposedAction: "handmatig",
         needsOwner: true,
         dedupeKey: `print:${order.id}:onvolledig`,
+      });
+    }
+  }
+
+  // Partners zonder API-status (SFTP): geen verzendbevestiging binnen de afgesproken tijd? Dan meldt de eigenaar zich bij de drukker.
+  if (provider.staleAfterHours && status.state === "in_behandeling" && order.print_submitted_at) {
+    const hours = (Date.now() - new Date(order.print_submitted_at).getTime()) / 3600_000;
+    if (hours > provider.staleAfterHours) {
+      await openIncident({
+        type: "printfout",
+        title: `${provider.name}: bestelling ${order.id.slice(0, 8)} is na ${Math.round(hours / 24)} dagen nog niet verzonden`,
+        summary: "De drukker heeft geen verzendbevestiging gestuurd. Vraag bij de drukker na of de bestelling is ontvangen en gedrukt, en zet de status op de beheerpagina.",
+        severity: "hoog",
+        source: "detectie",
+        orderId: order.id,
+        proposedAction: "handmatig",
+        needsOwner: true,
+        dedupeKey: `print:${order.id}:achterstallig`,
       });
     }
   }

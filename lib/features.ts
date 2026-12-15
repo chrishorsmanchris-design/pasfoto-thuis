@@ -6,3 +6,9 @@ const on = (v: string | undefined) => /^(on|true|1|aan)$/i.test(v ?? "");
 
 /** Optie "Achtergrond wit maken" in de fotomaker. Uit: foto wordt alleen bijgesneden, nooit bewerkt. */
 export const whitenOptionEnabled = () => on(process.env.NEXT_PUBLIC_WHITEN_OPTION);
+
+/**
+ * Internationaal: klanten kiezen het land van hun document (NL, PL, IT) en de landingspagina's /pl en /it zijn bereikbaar.
+ * Uit: alleen Nederland. Zet pas aan nadat de ambassades hebben bevestigd dat een thuis geprinte foto geldt.
+ */
+export const internationalEnabled = () => on(process.env.NEXT_PUBLIC_INTERNATIONAL);

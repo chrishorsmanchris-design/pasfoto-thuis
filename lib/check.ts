@@ -41,13 +41,15 @@ Maatvoering (${width} x ${height} mm, kin-kruin) is al automatisch gecontroleerd
 - Ogen en bril: beide ogen open en volledig zichtbaar. Bril: ${spec.glasses.value}.
 - Hoofdbedekking: ${spec.headCovering.value}. Pet of hoed nooit.
 Kinderen: ${spec.children.value}.
-Geef per onderdeel "ok", "fout" of "twijfel" met een korte toelichting in het Nederlands.
-advies_voor_klant: een of twee vriendelijke zinnen (je-vorm) over wat de klant moet verbeteren, of dat de foto goed is.
+Geef per onderdeel "ok", "fout" of "twijfel" met een korte toelichting in ${LANGUAGE_NAME[spec.language ?? "nl"]}.
+advies_voor_klant (ook in ${LANGUAGE_NAME[spec.language ?? "nl"]}): een of twee vriendelijke zinnen (je-vorm) over wat de klant moet verbeteren, of dat de foto goed is.
 Beoordeel redelijk, niet perfectionistisch: "ok" als het document de foto in de praktijk zou accepteren, "fout" bij een duidelijke afwijking, en "twijfel" alleen als je het echt niet kunt beoordelen of het randgeval is. Houding, ogen, uitdrukking en hoofdbedekking beoordeel je wel strikt.
 Geef in de toelichting bij elk onderdeel dat niet "ok" is een concrete tip (waar staan, welke muur, waar komt het licht vandaan).${measurement ? `
 
 Automatisch gemeten waarden op deze foto (0-255, 255 is wit): ${JSON.stringify(measurement)}. Gebruik ze als houvast, niet als enige maatstaf.` : ""}`;
 }
+
+const LANGUAGE_NAME = { nl: "het Nederlands", pl: "het Pools", it: "het Italiaans" } as const;
 
 const client = new Anthropic();
 
@@ -94,13 +96,14 @@ export function isApproved(result: CheckResult, measurement?: Measurement): bool
 }
 
 /** Past de beoordeling aan op harde metingen en voegt tips toe, zodat de UI altijd iets concreets kan tonen. */
-export function mergeMeasurement(result: CheckResult, measurement: Measurement): CheckResult {
+export function mergeMeasurement(result: CheckResult, measurement: Measurement, spec: CountrySpec = getCountry()): CheckResult {
   const out: CheckResult = structuredClone(result);
   for (const p of evaluate(measurement)) {
     const part = out[p.onderdeel];
     if (p.ernst === "hard") part.oordeel = "fout";
     else if (part.oordeel === "ok") part.oordeel = "twijfel";
-    if (!part.toelichting.includes(p.melding)) part.toelichting = `${part.toelichting} ${p.melding}`.trim();
+    // De vaste tips zijn Nederlands; voor een andere taal geeft het model de tips zelf (de metingen staan in de prompt).
+    if ((spec.language ?? "nl") === "nl" && !part.toelichting.includes(p.melding)) part.toelichting = `${part.toelichting} ${p.melding}`.trim();
   }
   return out;
 }

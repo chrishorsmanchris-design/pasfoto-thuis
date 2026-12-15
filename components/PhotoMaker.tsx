@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
 import { whitenBackground } from "@/lib/background";
-import { whitenOptionEnabled } from "@/lib/features";
+import { internationalEnabled, whitenOptionEnabled } from "@/lib/features";
+import { ACTIVE_COUNTRY, COUNTRIES, selectableCountries, type CountrySpec } from "@/lib/countries";
 import CheckScan from "@/components/check/CheckScan";
 import CheckResult, { type CheckPart as ResultPart } from "@/components/check/CheckResult";
 
@@ -22,8 +23,13 @@ type Result = {
 type Facing = "user" | "environment";
 type Stage = "start" | "camera" | "busy" | "result";
 
-export default function PhotoMaker() {
+export default function PhotoMaker({ initialCountry }: { initialCountry?: string }) {
   const router = useRouter();
+  const countries = selectableCountries(internationalEnabled());
+  const [country, setCountry] = useState<CountrySpec["code"]>(
+    countries.includes(initialCountry as CountrySpec["code"]) ? (initialCountry as CountrySpec["code"]) : ACTIVE_COUNTRY,
+  );
+  const photoSize = COUNTRIES[country].photoMm.value;
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -267,6 +273,7 @@ export default function PhotoMaker() {
     form.set("photo", blob, "selfie.jpg");
     form.set("geometry", JSON.stringify(geometry));
     form.set("consent", String(consent));
+    form.set("country", country);
     if (backgroundWhitened) form.set("background_whitened", "true");
     const res = await fetch("/api/photos", { method: "POST", body: form });
     const json = await res.json();
@@ -367,6 +374,24 @@ export default function PhotoMaker() {
             <li>Laat iemand anders de foto maken of zet je telefoon op ooghoogte.</li>
             <li>Kijk recht in de camera, mond dicht, neutraal.</li>
           </ul>
+          {countries.length > 1 && (
+            <div className="mt-6">
+              <label htmlFor="document-country" className="field-label">Voor welk document?</label>
+              <select id="document-country" value={country} onChange={(e) => setCountry(e.target.value as CountrySpec["code"])} className="input">
+                {countries.map((c) => (
+                  <option key={c} value={c}>
+                    {c === "NL" ? "Nederlands paspoort of ID-kaart" : `${COUNTRIES[c].name}: ${COUNTRIES[c].documents.value.join(", ")}`}
+                  </option>
+                ))}
+              </select>
+              {country !== "NL" && (
+                <p className="mt-2 text-sm text-slate-600">
+                  De fotocontrole gebruikt de regels van {COUNTRIES[country].name} en geeft de uitleg in het {country === "PL" ? "Pools" : "Italiaans"}.
+                  Of je ambassade een thuis geprinte foto accepteert, kun je het best vooraf navragen.
+                </p>
+              )}
+            </div>
+          )}
           <label className="mt-6 flex gap-3 text-sm text-slate-700">
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
@@ -411,7 +436,7 @@ export default function PhotoMaker() {
             <span className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-brand" /> Camera live
             </span>
-            <span>35 x 45 mm</span>
+            <span>{photoSize.width} x {photoSize.height} mm</span>
           </div>
           <div className="relative aspect-[3/4] bg-slate-900">
             <video ref={videoRef} autoPlay playsInline muted webkit-playsinline="true" className={`h-full w-full object-cover ${facing === "user" ? "-scale-x-100" : ""}`} />

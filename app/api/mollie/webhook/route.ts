@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!order) return new NextResponse(null, { status: 200 }); // onbekend: niets doen
 
   if (payment.status === "paid" && order.status === "open") {
-    await db.from("orders").update({ status: "betaald", paid_at: payment.paidAt ?? new Date().toISOString() }).eq("id", order.id);
+    await db.from("orders").update({ status: "betaald", paid_at: payment.paidAt ?? new Date().toISOString(), payment_method: payment.method ?? null }).eq("id", order.id);
     try {
       await fulfilPaidOrder(order.id);
     } catch (err) {

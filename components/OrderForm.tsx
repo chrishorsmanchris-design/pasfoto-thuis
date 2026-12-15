@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { DIGITAL_ADDON_CENTS, PACKAGES, euro, type PackageId } from "@/lib/packages";
+import { POSTCODE_PLACEHOLDER, SHIP_COUNTRY_NAMES, shipCountries, type ShipCountry } from "@/lib/shipping";
+import { internationalEnabled } from "@/lib/features";
 import { getPhotoIds, removePhotoId } from "@/lib/cart";
 
 const MAX_PERSONS: Record<PackageId, number> = { basis: 1, duo: 2, gezin: 4 };
@@ -16,6 +18,7 @@ export default function OrderForm() {
   const [digital, setDigital] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [country, setCountry] = useState<ShipCountry>("NL");
 
   const pkg = PACKAGES.find((p) => p.id === packageId)!;
   const total = pkg.priceCents + (digital ? DIGITAL_ADDON_CENTS : 0);
@@ -137,7 +140,7 @@ export default function OrderForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="f-postalCode" className="field-label">Postcode</label>
-          <input id="f-postalCode" name="postalCode" required placeholder="1234 AB" autoComplete="postal-code" className="input" />
+          <input id="f-postalCode" name="postalCode" required placeholder={POSTCODE_PLACEHOLDER[country]} autoComplete="postal-code" className="input" />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="f-city" className="field-label">Plaats</label>
@@ -145,10 +148,8 @@ export default function OrderForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="f-country" className="field-label">Land</label>
-          <select id="f-country" name="country" defaultValue="NL" autoComplete="country" className="input">
-            <option value="NL">Nederland</option>
-            <option value="BE">België</option>
-            <option value="DE">Duitsland</option>
+          <select id="f-country" name="country" value={country} onChange={(e) => setCountry(e.target.value as ShipCountry)} autoComplete="country" className="input">
+            {shipCountries().map((c) => <option key={c} value={c}>{SHIP_COUNTRY_NAMES[c]}</option>)}
           </select>
         </div>
         <div className="sm:col-span-6">
@@ -168,7 +169,7 @@ export default function OrderForm() {
       <div className="flex items-center justify-between">
         <span className="text-2xl font-bold">{euro(total)}</span>
         <button disabled={busy || tooMany} className="btn-primary disabled:opacity-40">
-          {busy ? "Even geduld..." : "Betalen met iDEAL"}
+          {busy ? "Even geduld..." : internationalEnabled() && country !== "NL" ? "Naar de betaalpagina" : "Betalen met iDEAL"}
         </button>
       </div>
     </form>

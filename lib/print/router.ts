@@ -21,6 +21,11 @@ const DEFAULT_ROUTES: Record<CountryCode, string[]> = {
   NL: ["printapi", "profotonet", "prodigi", "handmatig"],
   BE: ["prodigi", "printapi", "profotonet", "handmatig"],
   DE: ["prodigi", "printapi", "profotonet", "handmatig"],
+  // Buiten NL/BE/DE: tot er een drukker is (bijv. via de SFTP-route) handmatig. Zet er `sftp-<id>` voor via PRINT_ROUTES.
+  IT: ["handmatig"],
+  PL: ["handmatig"],
+  AT: ["handmatig"],
+  DK: ["handmatig"],
 };
 
 function routesFor(country: CountryCode): string[] {

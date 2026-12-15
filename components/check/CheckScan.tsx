@@ -1,25 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ui } from "@/lib/i18n/ui";
+import type { Locale } from "@/lib/i18n/config";
 
 /**
  * Wat we tijdens het wachten laten zien. De stappen lopen op een vaste klok door, maar de laatste stap blijft
  * "bezig" tot het echte resultaat er is: we doen nooit alsof het klaar is voordat dat zo is.
  * Een stap "achtergrond wit maken" staat er alleen bij als de klant dat zelf aanvinkte; anders bewerken we niets.
  */
-const BASE_STEPS = [
-  "Gezicht en houding bepalen",
-  "Bijsnijden tot 35 × 45 mm",
-  "Uitdrukking, ogen en bril bekijken",
-  "Achtergrond en belichting meten",
-  "Scherpte en details beoordelen",
-];
-// Alleen als de klant dat zelf koos: dan doen we het ook echt, en zeggen we het.
-const WHITEN_STEP = "Achtergrond wit maken (jouw keuze)";
+// De teksten staan in lib/i18n/ui. "Achtergrond wit maken" staat er alleen als de klant dat zelf koos: dan doen we het ook echt, en zeggen we het.
 const STEP_MS = 1100;
 
-export default function CheckScan({ photoUrl, whiten = false }: { photoUrl: string | null; whiten?: boolean }) {
-  const STEPS = whiten ? [BASE_STEPS[0], BASE_STEPS[1], WHITEN_STEP, ...BASE_STEPS.slice(2)] : BASE_STEPS;
+export default function CheckScan({ photoUrl, whiten = false, lang = "nl" }: { photoUrl: string | null; whiten?: boolean; lang?: Locale }) {
+  const m = ui(lang).scan;
+  const STEPS = whiten ? [m.steps[0], m.steps[1], m.whitenStep, ...m.steps.slice(2)] : m.steps;
   const total = STEPS.length;
   const [step, setStep] = useState(0);
 
@@ -53,8 +48,8 @@ export default function CheckScan({ photoUrl, whiten = false }: { photoUrl: stri
         </div>
 
         <div>
-          <h2 className="text-xl font-bold text-ink">We controleren je foto</h2>
-          <p className="mt-1 text-sm text-slate-600">Dit duurt meestal een paar seconden. {whiten ? "Je foto wordt bijgesneden en de achtergrond wordt wit gemaakt." : "Je foto wordt alleen bijgesneden, niet bewerkt."}</p>
+          <h2 className="text-xl font-bold text-ink">{m.title}</h2>
+          <p className="mt-1 text-sm text-slate-600">{m.subtitle(whiten)}</p>
           <ol className="mt-5 space-y-3">
             {STEPS.map((label, i) => {
               const state = i < step ? "done" : i === step ? "busy" : "todo";
@@ -68,7 +63,7 @@ export default function CheckScan({ photoUrl, whiten = false }: { photoUrl: stri
                   </span>
                   <span>
                     {label}
-                    <span className="sr-only">{state === "done" ? " (klaar)" : state === "busy" ? " (bezig)" : ""}</span>
+                    <span className="sr-only">{state === "done" ? m.done : state === "busy" ? m.busy : ""}</span>
                   </span>
                 </li>
               );

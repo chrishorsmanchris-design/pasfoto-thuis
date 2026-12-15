@@ -20,5 +20,6 @@ export const DIGITAL_ADDON_CENTS = 295;
 
 export const getPackage = (id: string) => PACKAGES.find((p) => p.id === id);
 
-export const euro = (cents: number) =>
-  new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(cents / 100);
+/** Bedrag in euro, opgemaakt voor de taal van de pagina (standaard Nederlands). */
+export const euro = (cents: number, locale = "nl-NL") =>
+  new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);

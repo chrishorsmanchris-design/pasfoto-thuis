@@ -10,6 +10,8 @@
  * Onderzocht op 8 december 2026. Controleer de bronnen voor livegang in een nieuw land.
  */
 
+import type { Locale } from "@/lib/i18n/config";
+
 export type Status = "officieel" | "afgeleid" | "eigen-keuze" | "onbevestigd";
 
 export interface Rule<T> {
@@ -31,7 +33,7 @@ export interface CountrySpec {
   code: "NL" | "IT" | "ES" | "AT" | "DK" | "PL" | "HR";
   name: string;
   /** Taal van de klant voor dit document: de uitleg van de fotocontrole wordt in deze taal gegeven. */
-  language?: "nl" | "pl" | "it";
+  language?: Locale;
   /** Mogen klanten zelf een geprinte foto inleveren? */
   printedAccepted: Rule<boolean>;
   /** Documenten waarvoor deze foto geschikt is. */
@@ -159,6 +161,7 @@ export const COUNTRIES: Record<CountrySpec["code"], CountrySpec> = {
   AT: {
     code: "AT",
     name: "Oostenrijk",
+    language: "de",
     printedAccepted: { value: true, status: "officieel", note: "Papier blijft naast de digitale E-Bild-route (ORF, 25-02-2024)." },
     documents: { value: ["Reisepass", "Personalausweis"], status: "officieel" },
     notFor: { value: [], status: "onbevestigd" },
@@ -189,6 +192,7 @@ export const COUNTRIES: Record<CountrySpec["code"], CountrySpec> = {
   DK: {
     code: "DK",
     name: "Denemarken",
+    language: "da",
     printedAccepted: { value: true, status: "officieel", note: "Eigen foto geprint op fotopapier, of foto aan het loket (130 kr)." },
     documents: { value: ["pas"], status: "officieel" },
     notFor: { value: [], status: "onbevestigd" },
@@ -235,7 +239,7 @@ export const COUNTRIES: Record<CountrySpec["code"], CountrySpec> = {
     headCovering: { value: "Religieus, met verklaring van een in Polen geregistreerde geloofsgemeenschap; ovaal en oorlijn zichtbaar", status: "officieel" },
     children: { value: "Tot 5 jaar: ogen dicht of mond open toegestaan", status: "officieel" },
     sheetLayout: { value: { cols: 3, rows: 2 }, status: "eigen-keuze" },
-    sources: [{ label: "gov.pl: zdjęcie do dowodu lub paszportu (bijgewerkt 04-10-2024)", url: "https://www.gov.pl/gov/zdjecie-do-dowodu-lub-paszportu", date: "2026-12-08" }],
+    sources: [{ label: "gov.pl: zdjęcie do dowodu lub paszportu (04-10-2024)", url: "https://www.gov.pl/gov/zdjecie-do-dowodu-lub-paszportu", date: "2026-12-08" }],
   },
   HR: {
     code: "HR",
@@ -317,7 +321,7 @@ export const ACTIVE_COUNTRY: CountrySpec["code"] = "NL";
  * Zonder die schakelaar blijft het bij ACTIVE_COUNTRY. Een land hier toevoegen kan pas na controle van de bronnen
  * in COUNTRIES en een eigen landingspagina.
  */
-export const DOCUMENT_COUNTRIES: CountrySpec["code"][] = ["NL", "PL", "IT"];
+export const DOCUMENT_COUNTRIES: CountrySpec["code"][] = ["NL", "PL", "IT", "AT", "DK"];
 
 /** Landen die nu gekozen mogen worden. */
 export const selectableCountries = (international: boolean): CountrySpec["code"][] =>

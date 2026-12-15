@@ -13,7 +13,14 @@ export interface FaceGeometry {
   centerX: number;
 }
 
-export class CropError extends Error {}
+export type CropErrorCode = "unreadable" | "noFace" | "tooClose" | "lowRes";
+
+/** Foto niet te gebruiken. `code` laat de API de melding in de taal van de klant kiezen (lib/i18n/api.ts). */
+export class CropError extends Error {
+  constructor(message: string, readonly code: CropErrorCode = "noFace") {
+    super(message);
+  }
+}
 
 /**
  * Snijdt het origineel bij volgens de eisen van het land (standaard NL: 35 x 45 mm, hoofd 28 mm kin-kruin,
@@ -28,10 +35,10 @@ export async function cropToPassport(original: Buffer, face: FaceGeometry, spec:
   const meta = await img.metadata();
   const width = meta.autoOrient?.width ?? meta.width;
   const height = meta.autoOrient?.height ?? meta.height;
-  if (!width || !height) throw new CropError("Onleesbare foto");
+  if (!width || !height) throw new CropError("Onleesbare foto", "unreadable");
 
   const faceLenPx = face.chinY - face.crownY;
-  if (faceLenPx <= 0) throw new CropError("Geen gezicht gevonden");
+  if (faceLenPx <= 0) throw new CropError("Geen gezicht gevonden", "noFace");
 
   const pxPerMm = faceLenPx / spec.headHeightMm.value.target;
   const cropW = Math.round(photoMm.width * pxPerMm);
@@ -40,10 +47,10 @@ export async function cropToPassport(original: Buffer, face: FaceGeometry, spec:
   const top = Math.round(face.crownY - spec.topMarginMm.value * pxPerMm);
 
   if (left < 0 || top < 0 || left + cropW > width || top + cropH > height) {
-    throw new CropError("Je staat te dichtbij of niet in het midden. Ga iets verder van de camera af.");
+    throw new CropError("Je staat te dichtbij of niet in het midden. Ga iets verder van de camera af.", "tooClose");
   }
   if (cropW < minSourceWidthPx) {
-    throw new CropError("De foto heeft te weinig pixels. Ga dichter bij de camera staan of gebruik de achtercamera.");
+    throw new CropError("De foto heeft te weinig pixels. Ga dichter bij de camera staan of gebruik de achtercamera.", "lowRes");
   }
 
   return img

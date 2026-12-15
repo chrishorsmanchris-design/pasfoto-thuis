@@ -3,6 +3,8 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { FAQ, type FaqItem } from "@/lib/content/faq";
+import { href, type Locale } from "@/lib/i18n/config";
+import { ui } from "@/lib/i18n/ui";
 
 const slug = (s: string) =>
   s
@@ -19,11 +21,14 @@ export default function Faq({
   items = FAQ,
   withSchema = false,
   searchable = false,
+  lang = "nl",
 }: {
   items?: FaqItem[];
   withSchema?: boolean;
   searchable?: boolean;
+  lang?: Locale;
 }) {
+  const m = ui(lang).faq;
   const id = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -56,14 +61,14 @@ export default function Faq({
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label htmlFor={id} className="text-sm font-semibold">
-              Zoek in de vragen
+              {m.search}
             </label>
             <input
               id={id}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Bijvoorbeeld: bril, baby, levertijd"
+              placeholder={m.placeholder}
               className="input mt-1 bg-white"
             />
           </div>
@@ -72,13 +77,13 @@ export default function Faq({
             className="btn-secondary justify-center py-2"
             onClick={() => setOpen(allOpen ? new Set() : new Set(shown.map((f) => slug(f.q))))}
           >
-            {allOpen ? "Alles dichtklappen" : "Alles openklappen"}
+            {allOpen ? m.collapseAll : m.expandAll}
           </button>
         </div>
       )}
       {searchable && (
         <p className="sr-only" aria-live="polite">
-          {query ? `${shown.length} ${shown.length === 1 ? "vraag" : "vragen"} gevonden` : ""}
+          {query ? m.found(shown.length) : ""}
         </p>
       )}
       <div className="divide-y divide-slate-200">
@@ -114,11 +119,11 @@ export default function Faq({
       </div>
       {shown.length === 0 && (
         <p className="rounded-xl bg-white p-4 text-slate-600 ring-1 ring-slate-100">
-          Geen vraag gevonden over &ldquo;{query}&rdquo;.{" "}
-          <Link href="/contact" className="font-semibold text-accent underline">
-            Stel je vraag aan ons
+          {m.none(query)}
+          <Link href={href(lang, "contact")} className="font-semibold text-accent underline">
+            {m.ask}
           </Link>
-          , we antwoorden meestal binnen een werkdag.
+          {m.askSuffix}
         </p>
       )}
     </div>

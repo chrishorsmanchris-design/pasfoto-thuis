@@ -7,6 +7,8 @@ import { openIncident } from "@/lib/service/incidents";
 import { ALL_SHIP_COUNTRIES, POSTCODE, shipCountries, type ShipCountry } from "@/lib/shipping";
 import { vatFromGross, vatRateFor } from "@/lib/vat";
 import { MOLLIE_LOCALE, methodsFor } from "@/lib/payment-methods";
+import { apiText, parseLocale } from "@/lib/i18n/api";
+import type { Locale } from "@/lib/i18n/config";
 
 
 const OrderInput = z.object({
@@ -26,8 +28,10 @@ const MAX_PERSONS = { basis: 1, duo: 2, gezin: 4 } as const;
 
 /** Maakt een bestelling aan en geeft de Mollie-betaallink terug. */
 export async function POST(request: Request) {
+  const body: unknown = await request.json().catch(() => null);
+  const locale = parseLocale((body as { lang?: unknown } | null)?.lang);
   try {
-    return await createOrder(request);
+    return await createOrder(body, locale);
   } catch (err) {
     // Zonder dit krijgt de klant een lege 500 en blijft de knop hangen; nu komt er een nette melding en de echte oorzaak in de logs en /admin.
     console.error("[orders] bestelling aanmaken mislukt:", err);
@@ -46,28 +50,29 @@ export async function POST(request: Request) {
       console.error("[orders] incident openen mislukt:", incidentErr);
     }
     return NextResponse.json(
-      { error: "We kunnen de betaling nu niet starten. Probeer het over een paar minuten opnieuw, of mail ons als het blijft mislukken." },
+      { error: apiText(locale).orderStart },
       { status: 500 },
     );
   }
 }
 
-async function createOrder(request: Request) {
-  const parsed = OrderInput.safeParse(await request.json());
+async function createOrder(body: unknown, locale: Locale) {
+  const t = apiText(locale);
+  const parsed = OrderInput.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Controleer je gegevens.", issues: parsed.error.issues }, { status: 400 });
+    return NextResponse.json({ error: t.orderCheck, issues: parsed.error.issues }, { status: 400 });
   }
   const input = parsed.data;
   if (!(shipCountries() as readonly string[]).includes(input.country)) {
-    return NextResponse.json({ error: "We bezorgen nog niet in dit land." }, { status: 400 });
+    return NextResponse.json({ error: t.orderNoShip }, { status: 400 });
   }
   const country: ShipCountry = input.country;
   if (!POSTCODE[country].test(input.postalCode.trim())) {
-    return NextResponse.json({ error: "Ongeldige postcode voor dit land." }, { status: 400 });
+    return NextResponse.json({ error: t.orderPostcode }, { status: 400 });
   }
   const pkg = getPackage(input.packageId)!;
   if (input.photoIds.length > MAX_PERSONS[pkg.id]) {
-    return NextResponse.json({ error: `Pakket ${pkg.name} is voor maximaal ${MAX_PERSONS[pkg.id]} persoon/personen.` }, { status: 400 });
+    return NextResponse.json({ error: t.orderPackage(pkg.name, MAX_PERSONS[pkg.id]) }, { status: 400 });
   }
 
   const db = supabaseAdmin();
@@ -78,7 +83,7 @@ async function createOrder(request: Request) {
     .is("deleted_at", null);
   if (photoErr) throw photoErr;
   if (!photos || photos.length !== input.photoIds.length || photos.some((p) => !p.approved)) {
-    return NextResponse.json({ error: "Een of meer foto's zijn niet (meer) goedgekeurd. Maak ze opnieuw." }, { status: 400 });
+    return NextResponse.json({ error: t.orderPhotos }, { status: 400 });
   }
 
   const amount = pkg.priceCents + (input.digital ? DIGITAL_ADDON_CENTS : 0);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
+import { apiText, parseLocale } from "@/lib/i18n/api";
 import { checkPhoto, isApproved, mergeMeasurement } from "@/lib/check";
 import { measurePhoto } from "@/lib/measure";
 import { internationalEnabled, whitenOptionEnabled } from "@/lib/features";
@@ -24,6 +25,7 @@ const Geometry = z.object({
  */
 export async function POST(request: Request) {
   const form = await request.formData();
+  const t = apiText(parseLocale(form.get("lang")));
   const file = form.get("photo");
   const consent = form.get("consent");
   // De klant koos zelf voor een witte achtergrond (bewerking in de browser). We leggen dat vast bij de foto.
@@ -32,18 +34,18 @@ export async function POST(request: Request) {
   // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Zonder NEXT_PUBLIC_INTERNATIONAL alleen NL.
   const countryParam = String(form.get("country") ?? "");
   if (countryParam && !selectableCountries(internationalEnabled()).includes(countryParam as CountrySpec["code"])) {
-    return NextResponse.json({ error: "Dit land ondersteunen we nog niet." }, { status: 400 });
+    return NextResponse.json({ error: t.unsupportedCountry }, { status: 400 });
   }
   const spec = getCountry(countryParam || undefined);
 
   if (consent !== "true") {
-    return NextResponse.json({ error: "Toestemming voor het verwerken van je foto is nodig." }, { status: 400 });
+    return NextResponse.json({ error: t.consent }, { status: 400 });
   }
   if (!(file instanceof File) || !file.type.startsWith("image/") || file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "Upload een foto (jpg of png, max. 12 MB)." }, { status: 400 });
+    return NextResponse.json({ error: t.upload }, { status: 400 });
   }
   if (!geometry.success) {
-    return NextResponse.json({ error: "Geen gezicht gevonden. Probeer het opnieuw." }, { status: 400 });
+    return NextResponse.json({ error: t.noFace }, { status: 400 });
   }
 
   const original = Buffer.from(await file.arrayBuffer());
@@ -52,7 +54,10 @@ export async function POST(request: Request) {
   try {
     cropped = await cropToPassport(original, geometry.data, spec);
   } catch (e) {
-    if (e instanceof CropError) return NextResponse.json({ error: e.message }, { status: 422 });
+    if (e instanceof CropError) {
+      const msg = { unreadable: t.cropUnreadable, noFace: t.noFace, tooClose: t.cropTooClose, lowRes: t.cropLowRes }[e.code];
+      return NextResponse.json({ error: msg }, { status: 422 });
+    }
     throw e;
   }
 

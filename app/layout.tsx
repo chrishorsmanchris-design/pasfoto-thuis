@@ -111,6 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/voorwaarden" className="block py-3">Algemene voorwaarden</Link>
               <Link href="/privacy" className="block py-3">Privacy</Link>
               <Link href="/cookies" className="block py-3">Cookies</Link>
+              <a href="https://www.trustpilot.com/review/idphotolab.nl" className="block py-3" target="_blank" rel="noopener">Reviews op Trustpilot</a>
             </div>
           </div>
           <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-slate-600">

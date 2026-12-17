@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SiteShell from "@/components/SiteShell";
 import { BRAND } from "@/lib/brand";
-import { internationalEnabled } from "@/lib/features";
+import { langEnabled } from "@/lib/features";
 import { HREFLANG, OG_LOCALE } from "@/lib/i18n/config";
 import { intlStaticParams, langFrom, maybeLang } from "@/lib/i18n/page";
 import { site } from "@/lib/i18n/site";
@@ -18,7 +18,7 @@ export const generateStaticParams = intlStaticParams;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = await maybeLang(params);
-  if (!lang || !internationalEnabled()) return {};
+  if (!lang || !langEnabled(lang)) return {};
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: site(lang).meta.homeTitle, template: `%s | ${BRAND.name}` },

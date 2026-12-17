@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
 import { whitenBackground } from "@/lib/background";
-import { internationalEnabled, whitenOptionEnabled } from "@/lib/features";
+import { whitenOptionEnabled } from "@/lib/features";
 import { ACTIVE_COUNTRY, COUNTRIES, selectableCountries, type CountrySpec } from "@/lib/countries";
 import { COUNTRY_LANG, LANGUAGE_NAME_NL, LANG_COUNTRY, href, type Locale } from "@/lib/i18n/config";
 import { ui } from "@/lib/i18n/ui";
@@ -29,7 +29,7 @@ export default function PhotoMaker({ initialCountry, lang = "nl" }: { initialCou
   const router = useRouter();
   const m = ui(lang).maker;
   // Op een anderstalige pagina ligt het documentland vast (pl = Polen, de = Oostenrijk, ...); alleen op de Nederlandse site kies je zelf.
-  const countries = lang === "nl" ? selectableCountries(internationalEnabled()) : [LANG_COUNTRY[lang]];
+  const countries = lang === "nl" ? selectableCountries() : [LANG_COUNTRY[lang]];
   const [country, setCountry] = useState<CountrySpec["code"]>(
     lang !== "nl" ? LANG_COUNTRY[lang] : countries.includes(initialCountry as CountrySpec["code"]) ? (initialCountry as CountrySpec["code"]) : ACTIVE_COUNTRY,
   );

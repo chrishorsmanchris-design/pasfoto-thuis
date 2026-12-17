@@ -2,8 +2,8 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import JsonLd from "@/components/JsonLd";
 import { siteSchemaFor } from "@/lib/seo";
-import { internationalEnabled } from "@/lib/features";
-import { GUIDE_SLUGS, LANGS, NATIVE_NAME, guideHref, href, type Locale } from "@/lib/i18n/config";
+import { enabledLangs, internationalEnabled } from "@/lib/features";
+import { GUIDE_SLUGS, NATIVE_NAME, guideHref, href, type Locale } from "@/lib/i18n/config";
 import { ui } from "@/lib/i18n/ui";
 import { site } from "@/lib/i18n/site";
 import { getCountry } from "@/lib/countries";
@@ -119,7 +119,7 @@ export default function SiteShell({ lang, children }: { lang: Locale; children: 
         {internationalEnabled() && (
           <nav aria-label={c.footer.language} className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center gap-x-1 px-6">
             <span className="mr-2 font-semibold text-ink">{c.footer.language}:</span>
-            {(["nl", ...LANGS] as Locale[]).map((l) => (
+            {(["nl", ...enabledLangs()] as Locale[]).map((l) => (
               <Link
                 key={l}
                 href={href(l, "home")}

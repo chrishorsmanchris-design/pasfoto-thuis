@@ -3,7 +3,7 @@ import type { UiMessages } from "../types";
 /** Dansk. Niet door een moedertaalspreker nagelezen. */
 export const da: UiMessages = {
   chrome: {
-    banner: "Gratis forsendelse i Holland · Gratis nyt sæt ved afvisning",
+    banner: "Forsendelse inkluderet · Gratis nyt sæt ved afvisning",
     tagline: "Dit pasfoto, taget derhjemme og leveret med posten.",
     nav: [
       { to: "hoe", label: "Sådan virker det" },

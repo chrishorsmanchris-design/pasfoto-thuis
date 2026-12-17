@@ -19,7 +19,7 @@ export const da: SiteContent = {
     garantieTitle: "Garanti ved afvisning af fotoet",
     garantieDescription: "Har myndigheden afvist dit foto? Skriv til os inden for 30 dage efter levering, og få et nyt sæt gratis.",
     verzendingTitle: "Forsendelse og leveringstid",
-    verzendingDescription: "Gratis forsendelse i Holland, som regel inden for 2 til 3 hverdage. Vi leverer også til Belgien, Tyskland, Italien, Polen, Østrig og Danmark.",
+    verzendingDescription: "Forsendelsen er inkluderet i prisen. Vi sender inden for 1 hverdag efter betalingen, og du får en e-mail, når pakken er på vej.",
     contactTitle: "Kontakt",
     contactDescription: "Spørgsmål om bestilling, foto eller garanti? Skriv til os, vi svarer på hverdage inden for 1 hverdag.",
     voorwaardenTitle: "Vilkår",
@@ -42,7 +42,7 @@ export const da: SiteContent = {
     trust: [
       { title: "Gratis at prøve", text: "Du betaler først efter kontrollen. Prøv igen så ofte, du vil." },
       { title: "Kontrolleret", text: "Efter kravene på borger.dk" },
-      { title: "Gratis forsendelse", text: "I Holland, som regel i din postkasse inden for 2 til 3 hverdage" },
+      { title: "Forsendelse inkluderet", text: "Printet og sendt til din adresse i Danmark, med e-mail når pakken er på vej" },
       { title: "Garanti ved afvisning", text: "Gratis nyt sæt, hvis myndigheden afviser fotoet" },
     ],
     trustNote: "Ingen konto nødvendig. Betalingsmåderne afhænger af leveringslandet.",
@@ -78,8 +78,8 @@ export const da: SiteContent = {
     notesTitle: "Godt at vide",
     notes: [
       "Vi kan ikke garantere, at den danske ambassade eller din kommune accepterer et foto, du selv har taget og printet. Spørg, før du bestiller. Borger.dk nævner, at du også kan få taget et foto i borgerservice mod betaling.",
-      "Vi leverer til adresser i Holland, Belgien, Tyskland, Italien, Polen, Østrig og Danmark. Uden for Holland tager leveringen længere tid.",
-      "Betalingsmåderne afhænger af leveringslandet (for eksempel iDEAL i Holland, hvis de er aktiveret). Du ser dem på betalingssiden.",
+      "Vi leverer til adresser i Danmark. Dine fotos printes i Danmark og sendes derfra til din adresse.",
+      "Du betaler på en sikker betalingsside hos Mollie. Hvilke betalingsmåder der er til rådighed, ser du dér.",
       "Bestillingssiden, fotokontrollen og guiderne er på dansk. De fulde vilkår og privatlivspolitikken findes på hollandsk; på dansk finder du et resumé.",
     ],
     faqEyebrow: "Hjælp",
@@ -121,7 +121,7 @@ export const da: SiteContent = {
     },
     {
       q: "Hvor hurtigt får jeg mine pasfotos?",
-      a: "Vi sender din bestilling til trykkeriet inden for 1 hverdag. I Holland er den som regel i postkassen efter 2 til 3 hverdage. Til andre lande tager det længere tid.",
+      a: "Vi sender din bestilling til trykkeriet inden for 1 hverdag. Printet sendes fra Danmark; du får en e-mail, når pakken er afsendt.",
     },
     {
       q: "Hvilket papir printer I på?",
@@ -226,9 +226,9 @@ export const da: SiteContent = {
   pages: {
     shipping: {
       title: "Forsendelse og leveringstid",
-      intro: "Forsendelsen er gratis. Vi sender din bestilling til trykkeriet inden for 1 hverdag efter betalingen.",
-      items: ["Holland: som regel i postkassen inden for 2 til 3 hverdage.", "Belgien og Tyskland: som regel inden for 3 til 6 hverdage.", "Italien, Polen, Østrig og Danmark: længere; skriv til os, hvis det haster."],
-      text: "Dine pasfotos sendes i en stiv kuvert, der passer i postkassen. Efter afsendelsen får du en e-mail (indtil videre på hollandsk).",
+      intro: "Forsendelsen er inkluderet i prisen. Vi sender din bestilling til trykkeriet inden for 1 hverdag efter betalingen.",
+      items: ["Danmark: dit foto printes i Danmark og sendes derfra til din adresse.", "Du får en e-mail med sporing, når pakken er afsendt."],
+      text: "Dine pasfotos printes på fotopapir (ét ark 10 x 15 cm med skæremærker). Skær fotoerne ud langs mærkerne.",
       late: "Er din bestilling ikke kommet efter 7 hverdage? Skriv til os, så sender vi et nyt sæt.",
     },
     guarantee: {

@@ -1,4 +1,4 @@
-import { internationalEnabled } from "@/lib/features";
+import { enabledExtraShipCountries } from "@/lib/features";
 
 /** Bezorglanden. Zonder NEXT_PUBLIC_INTERNATIONAL alleen NL, BE en DE (zoals voor de uitbreiding). */
 export type ShipCountry = "NL" | "BE" | "DE" | "IT" | "PL" | "AT" | "DK";
@@ -31,5 +31,7 @@ export const POSTCODE_PLACEHOLDER: Record<ShipCountry, string> = {
 };
 
 /** Landen waarnaar nu geleverd mag worden. */
-export const shipCountries = (): readonly ShipCountry[] =>
-  internationalEnabled() ? ALL_SHIP_COUNTRIES : BASE_SHIP_COUNTRIES;
+export const shipCountries = (): readonly ShipCountry[] => {
+  const extra = enabledExtraShipCountries();
+  return ALL_SHIP_COUNTRIES.filter((c) => (BASE_SHIP_COUNTRIES as readonly string[]).includes(c) || extra.includes(c));
+};

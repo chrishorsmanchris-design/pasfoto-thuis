@@ -11,6 +11,7 @@
  */
 
 import type { Locale } from "@/lib/i18n/config";
+import { enabledDocumentCountries } from "@/lib/features";
 
 export type Status = "officieel" | "afgeleid" | "eigen-keuze" | "onbevestigd";
 
@@ -317,15 +318,15 @@ export const EUROPE_SCAN: { code: string; name: string; verdict: ScanVerdict; re
 export const ACTIVE_COUNTRY: CountrySpec["code"] = "NL";
 
 /**
- * Landen waarvoor klanten een pasfoto kunnen laten maken zodra `internationalEnabled()` aan staat.
+ * Landen waarvoor klanten een pasfoto kunnen laten maken zodra de internationaal-schakelaar aan staat (per taal, zie lib/features.ts).
  * Zonder die schakelaar blijft het bij ACTIVE_COUNTRY. Een land hier toevoegen kan pas na controle van de bronnen
  * in COUNTRIES en een eigen landingspagina.
  */
 export const DOCUMENT_COUNTRIES: CountrySpec["code"][] = ["NL", "PL", "IT", "AT", "DK"];
 
 /** Landen die nu gekozen mogen worden. */
-export const selectableCountries = (international: boolean): CountrySpec["code"][] =>
-  international ? DOCUMENT_COUNTRIES : [ACTIVE_COUNTRY];
+export const selectableCountries = (): CountrySpec["code"][] =>
+  DOCUMENT_COUNTRIES.filter((c) => enabledDocumentCountries().includes(c));
 
 export const getCountry = (code: string = ACTIVE_COUNTRY): CountrySpec =>
   COUNTRIES[code as CountrySpec["code"]] ?? COUNTRIES[ACTIVE_COUNTRY];

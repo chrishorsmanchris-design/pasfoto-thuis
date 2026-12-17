@@ -1,5 +1,5 @@
 import "server-only";
-import { internationalEnabled } from "@/lib/features";
+import { localPaymentMethods } from "@/lib/features";
 
 /**
  * Mollie-betaalmethoden per bezorgland, in volgorde van voorkeur.
@@ -22,12 +22,12 @@ export const MOLLIE_LOCALE: Record<string, string> = {
 
 /**
  * Methoden om aan te bieden voor dit land. `enabled` is de lijst van bij Mollie geactiveerde methoden.
- * - Schakelaar uit of land NL: alleen iDEAL, precies zoals voor de uitbreiding.
+ * - Land niet actief (of NL): alleen iDEAL, precies zoals voor de uitbreiding.
  * - Geen enkele voorkeursmethode actief: undefined, zodat Mollie zelf alle actieve methoden toont
  *   (liever een betaalpagina met een andere methode dan een mislukte bestelling).
  */
 export function methodsFor(country: string, enabled: string[] | null): string[] | undefined {
-  if (!internationalEnabled()) return ["ideal"];
+  if (!localPaymentMethods(country)) return ["ideal"];
   const wanted = METHODS[country] ?? METHODS.NL;
   if (!enabled) return wanted;
   const usable = wanted.filter((m) => enabled.includes(m));

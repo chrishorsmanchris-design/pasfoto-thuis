@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { internationalEnabled } from "@/lib/features";
+import { langEnabled } from "@/lib/features";
 import { getCountry, type CountrySpec } from "@/lib/countries";
 import { GUIDE_SLUGS, LANGS, LANG_COUNTRY, LOCALE_TAG, isLang, type Lang, type PageKey } from "./config";
 import { alternatesFor } from "./seo";
@@ -12,10 +12,10 @@ export const GUIDES_UPDATED = "2026-12-15";
 
 export const intlStaticParams = () => LANGS.map((lang) => ({ lang }));
 
-/** Taal uit de URL. Onbekende taal of de schakelaar uit: 404, precies zoals /pl en /it voor de uitbreiding. */
+/** Taal uit de URL. Onbekende taal of taal niet aan (NEXT_PUBLIC_INTERNATIONAL_LANGS): 404, precies zoals /pl en /it voor de uitbreiding. */
 export async function langFrom(params: Promise<{ lang: string }>): Promise<Lang> {
   const { lang } = await params;
-  if (!isLang(lang) || !internationalEnabled()) notFound();
+  if (!isLang(lang) || !langEnabled(lang)) notFound();
   return lang;
 }
 

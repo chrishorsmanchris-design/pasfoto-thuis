@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
-import { DIGITAL_ADDON_CENTS, getPackage } from "@/lib/packages";
+import { DIGITAL_ADDON_CENTS, getPackage, priceFor } from "@/lib/packages";
 import { baseUrl, mollie } from "@/lib/mollie";
 import { openIncident } from "@/lib/service/incidents";
 import { ALL_SHIP_COUNTRIES, POSTCODE, shipCountries, type ShipCountry } from "@/lib/shipping";
 import { vatFromGross, vatRateFor } from "@/lib/vat";
 import { MOLLIE_LOCALE, methodsFor } from "@/lib/payment-methods";
 import { apiText, parseLocale } from "@/lib/i18n/api";
-import type { Locale } from "@/lib/i18n/config";
+import { COUNTRY_LANG, href, type Locale } from "@/lib/i18n/config";
 
 
 const OrderInput = z.object({
@@ -86,7 +86,7 @@ async function createOrder(body: unknown, locale: Locale) {
     return NextResponse.json({ error: t.orderPhotos }, { status: 400 });
   }
 
-  const amount = pkg.priceCents + (input.digital ? DIGITAL_ADDON_CENTS : 0);
+  const amount = priceFor(pkg, country) + (input.digital ? DIGITAL_ADDON_CENTS : 0);
   const vatRate = vatRateFor(country);
   const { data: order, error } = await db
     .from("orders")
@@ -119,7 +119,7 @@ async function createOrder(body: unknown, locale: Locale) {
     // Per bezorgland de lokale methoden (zie lib/payment-methods.ts); zonder schakelaar alleen iDEAL, ook als er in Mollie andere methoden geactiveerd worden.
     ...(methods ? { method: methods as never } : {}),
     locale: MOLLIE_LOCALE[country] as never,
-    redirectUrl: `${baseUrl()}/bedankt?order=${order.id}`,
+    redirectUrl: `${baseUrl()}${href(redirectLocale(country, locale), "bedankt")}?order=${order.id}`,
     webhookUrl: `${baseUrl()}/api/mollie/webhook`,
     metadata: { orderId: order.id },
   });
@@ -137,4 +137,10 @@ async function enabledMethods(): Promise<string[] | null> {
     console.error("[orders] Mollie-methoden ophalen mislukt:", err);
     return null;
   }
+}
+
+/** Na betaling terug naar de bedankpagina in de taal van de klant; DK-bestellingen altijd naar /da/tak, ook als het formulier op de Nederlandse site is ingevuld. */
+function redirectLocale(country: ShipCountry, locale: Locale): Locale {
+  const byCountry = (COUNTRY_LANG as Partial<Record<string, Locale>>)[country];
+  return country === "DK" && byCountry ? byCountry : locale;
 }

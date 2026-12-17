@@ -1,5 +1,7 @@
 # Meertalige site (PL, IT, DE, DA)
 
+Per taal aan of uit met `NEXT_PUBLIC_INTERNATIONAL_LANGS` (bijv. `da`); zie `docs/denemarken.md`.
+
 Alles zit achter `NEXT_PUBLIC_INTERNATIONAL`. Uit (standaard): alleen Nederlands, `/pl`, `/it`, `/de` en `/da` geven een 404. Aan: de volledige site bestaat ook in het Pools, Italiaans, Duits (voor Oostenrijk) en Deens.
 
 ## Opzet

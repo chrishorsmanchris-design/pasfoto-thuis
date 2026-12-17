@@ -133,9 +133,9 @@ export function rewrites() {
 }
 
 /** Alle taalversies van een pagina (voor hreflang). x-default is Nederlands. */
-export function languageAlternates(key: PageKey): Record<string, string> {
+export function languageAlternates(key: PageKey, langs: readonly Lang[] = LANGS): Record<string, string> {
   const out: Record<string, string> = { nl: href("nl", key), "x-default": href("nl", key) };
-  for (const l of LANGS) out[HREFLANG[l]] = href(l, key);
+  for (const l of langs) out[HREFLANG[l]] = href(l, key);
   return out;
 }
 

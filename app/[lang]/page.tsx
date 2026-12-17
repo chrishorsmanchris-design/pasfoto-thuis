@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
-import { DIGITAL_ADDON_CENTS, PACKAGES, euro } from "@/lib/packages";
-import { LOCALE_TAG, guideHref, GUIDE_SLUGS, href } from "@/lib/i18n/config";
+import { DIGITAL_ADDON_CENTS, PACKAGES, euro, priceFor } from "@/lib/packages";
+import { LANG_COUNTRY, LOCALE_TAG, guideHref, GUIDE_SLUGS, href } from "@/lib/i18n/config";
 import { fmtFor, intlStaticParams, langFrom, maybeLang, metaFor, specFor } from "@/lib/i18n/page";
 import { site } from "@/lib/i18n/site";
 import { ui } from "@/lib/i18n/ui";
@@ -28,8 +28,10 @@ export default async function IntlHome({ params }: { params: Promise<{ lang: str
   const tag = LOCALE_TAG[lang];
   const spec = specFor(lang);
   const f = fmtFor(lang);
-  const cheapest = PACKAGES.reduce((a, b) => (a.priceCents <= b.priceCents ? a : b));
-  const from = euro(cheapest.priceCents, tag);
+  const country = LANG_COUNTRY[lang];
+  const price = (p: (typeof PACKAGES)[number]) => priceFor(p, country);
+  const cheapest = PACKAGES.reduce((a, b) => (price(a) <= price(b) ? a : b));
+  const from = euro(price(cheapest), tag);
   const guideLink = guideHref(lang, GUIDE_SLUGS[lang][0]);
 
   return (
@@ -145,8 +147,8 @@ export default async function IntlHome({ params }: { params: Promise<{ lang: str
                 )}
                 <h3 className="text-xl font-bold">{t.order.packages[p.id].name}</h3>
                 <p className="text-slate-600">{t.order.packages[p.id].description}</p>
-                <p className="mt-4 text-4xl font-extrabold">{euro(p.priceCents, tag)}</p>
-                <p className="text-sm text-slate-500">{h.perPhoto(euro(Math.round(p.priceCents / p.photos), tag))}</p>
+                <p className="mt-4 text-4xl font-extrabold">{euro(price(p), tag)}</p>
+                <p className="text-sm text-slate-500">{h.perPhoto(euro(Math.round(price(p) / p.photos), tag))}</p>
                 <ul className="mt-4 flex-1 space-y-1 text-sm text-slate-600">
                   <li>✓ {h.sheets(p.sheets)}</li>
                   {h.features.map((x) => (

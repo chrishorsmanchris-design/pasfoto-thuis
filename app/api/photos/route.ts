@@ -5,7 +5,7 @@ import { CropError, cropToPassport, watermarkedPreview } from "@/lib/crop";
 import { apiText, parseLocale } from "@/lib/i18n/api";
 import { checkPhoto, isApproved, mergeMeasurement } from "@/lib/check";
 import { measurePhoto } from "@/lib/measure";
-import { internationalEnabled, whitenOptionEnabled } from "@/lib/features";
+import { whitenOptionEnabled } from "@/lib/features";
 import { lightCorrection, lightCorrectionEnabled, type Correction } from "@/lib/correct";
 import { getCountry, selectableCountries, type CountrySpec } from "@/lib/countries";
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const geometry = Geometry.safeParse(JSON.parse(String(form.get("geometry") ?? "null")));
   // Voor welk land de pasfoto is (eisen uit lib/countries.ts). Zonder NEXT_PUBLIC_INTERNATIONAL alleen NL.
   const countryParam = String(form.get("country") ?? "");
-  if (countryParam && !selectableCountries(internationalEnabled()).includes(countryParam as CountrySpec["code"])) {
+  if (countryParam && !selectableCountries().includes(countryParam as CountrySpec["code"])) {
     return NextResponse.json({ error: t.unsupportedCountry }, { status: 400 });
   }
   const spec = getCountry(countryParam || undefined);

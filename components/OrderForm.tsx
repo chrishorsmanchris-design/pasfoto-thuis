@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { DIGITAL_ADDON_CENTS, PACKAGES, euro, type PackageId } from "@/lib/packages";
+import { DIGITAL_ADDON_CENTS, PACKAGES, euro, priceFor, type PackageId } from "@/lib/packages";
 import { POSTCODE_PLACEHOLDER, shipCountries, type ShipCountry } from "@/lib/shipping";
-import { LOCALE_TAG, href, type Locale } from "@/lib/i18n/config";
+import { LANG_COUNTRY, LOCALE_TAG, href, type Locale } from "@/lib/i18n/config";
 import { ui } from "@/lib/i18n/ui";
-import { internationalEnabled } from "@/lib/features";
+import { localPaymentMethods } from "@/lib/features";
 import { getPhotoIds, removePhotoId } from "@/lib/cart";
 
 const MAX_PERSONS: Record<PackageId, number> = { basis: 1, duo: 2, gezin: 4 };
@@ -22,10 +22,10 @@ export default function OrderForm({ lang = "nl" }: { lang?: Locale }) {
   const [digital, setDigital] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [country, setCountry] = useState<ShipCountry>("NL");
+  const [country, setCountry] = useState<ShipCountry>(() => (lang !== "nl" ? (LANG_COUNTRY[lang] as ShipCountry) : "NL"));
 
   const pkg = PACKAGES.find((p) => p.id === packageId)!;
-  const total = pkg.priceCents + (digital ? DIGITAL_ADDON_CENTS : 0);
+  const total = priceFor(pkg, country) + (digital ? DIGITAL_ADDON_CENTS : 0);
   const tooMany = photoIds.length > MAX_PERSONS[packageId];
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -114,7 +114,7 @@ export default function OrderForm({ lang = "nl" }: { lang?: Locale }) {
               <input type="radio" name="package" className="sr-only" checked={packageId === p.id} onChange={() => setPackageId(p.id)} />
               <span className="block font-semibold">{m.packages[p.id].name}</span>
               <span className="block text-sm text-slate-600">{m.packages[p.id].description}</span>
-              <span className="mt-2 block text-xl font-bold">{euro(p.priceCents, tag)}</span>
+              <span className="mt-2 block text-xl font-bold">{euro(priceFor(p, country), tag)}</span>
             </label>
           ))}
         </div>
@@ -176,7 +176,7 @@ export default function OrderForm({ lang = "nl" }: { lang?: Locale }) {
       <div className="flex items-center justify-between">
         <span className="text-2xl font-bold">{euro(total, tag)}</span>
         <button disabled={busy || tooMany} className="btn-primary disabled:opacity-40">
-          {busy ? m.busy : internationalEnabled() && country !== "NL" ? m.payOther : m.payIdeal}
+          {busy ? m.busy : localPaymentMethods(country) && country !== "NL" ? m.payOther : m.payIdeal}
         </button>
       </div>
     </form>

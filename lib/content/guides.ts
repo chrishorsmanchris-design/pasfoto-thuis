@@ -16,6 +16,8 @@ export interface Guide {
   intro: string;
   sections: GuideSection[];
   sources: { label: string; url: string }[];
+  /** Slugs van gidsen die we expliciet onder "Lees ook" tonen; anders de volgende drie in de lijst. */
+  related?: string[];
 }
 
 const RIJKSOVERHEID = {
@@ -26,9 +28,9 @@ const RIJKSOVERHEID = {
 export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-eisen",
-    title: "Pasfoto-eisen 2026: alles op een rij",
-    description: "De officiële eisen voor een pasfoto voor paspoort, ID-kaart en rijbewijs: formaat, achtergrond, belichting, bril en meer.",
-    updated: "2026-12-08",
+    title: "Pasfoto-eisen 2026: de regels op een rij (paspoort, ID-kaart)",
+    description: "Alle officiële eisen voor een pasfoto in 2026: formaat 35 x 45 mm, achtergrond, licht, bril en uitdrukking. Check je foto gratis voordat je bestelt.",
+    updated: "2026-12-17",
     intro:
       "Een pasfoto voor een Nederlands paspoort, ID-kaart of rijbewijs, vaak een biometrische pasfoto genoemd, moet aan vaste eisen voldoen. Hieronder staan ze kort en overzichtelijk. Onze automatische controle toetst je foto op precies deze punten.",
     sections: [
@@ -79,9 +81,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-paspoort",
-    title: "Pasfoto voor je paspoort",
-    description: "Zo maak je thuis een goede pasfoto voor je Nederlandse paspoort, en zo voorkom je afkeuring aan de balie.",
-    updated: "2026-12-08",
+    title: "Pasfoto voor je paspoort: eisen en thuis maken",
+    description: "Zo maak je thuis een pasfoto voor je Nederlandse paspoort die de gemeente goedkeurt. Eisen, kosten en tips, met gratis controle vooraf.",
+    updated: "2026-12-17",
     intro:
       "Bij het aanvragen van een paspoort neem je zelf een geprinte pasfoto mee naar de gemeente. Die foto mag je thuis maken, zolang hij aan de officiële eisen voldoet.",
     sections: [
@@ -119,9 +121,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-id-kaart",
-    title: "Pasfoto voor je ID-kaart",
-    description: "Voor een Nederlandse identiteitskaart gelden dezelfde fotoeisen als voor een paspoort. Zo maak je hem thuis.",
-    updated: "2026-12-08",
+    title: "Pasfoto voor je ID-kaart: eisen, kosten en thuis maken",
+    description: "Pasfoto voor je Nederlandse ID-kaart: dezelfde eisen als bij een paspoort. Zo maak je hem thuis met je telefoon, gratis gecontroleerd, vanaf €9,95 bezorgd.",
+    updated: "2026-12-17",
     intro:
       "Voor een identiteitskaart gelden precies dezelfde pasfoto-eisen als voor een paspoort. Ook hier neem je een geprinte foto mee naar de gemeente.",
     sections: [
@@ -142,9 +144,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-rijbewijs",
-    title: "Pasfoto voor je rijbewijs: balie of online",
-    description: "Wanneer kun je een thuisgemaakte pasfoto gebruiken voor je rijbewijs, en wanneer heb je een RDW-erkende fotograaf nodig?",
-    updated: "2026-12-08",
+    title: "Pasfoto voor je rijbewijs: eisen, balie of online",
+    description: "De eisen aan een pasfoto voor je rijbewijs. Wanneer kun je een thuisgemaakte pasfoto gebruiken, en wanneer heb je een RDW-erkende fotograaf nodig?",
+    updated: "2026-12-17",
     intro:
       "Voor je rijbewijs hangt het af van hoe je verlengt. Aan het gemeenteloket neem je een geprinte pasfoto mee. Online verlengen kan alleen met een digitale foto van een RDW-erkende fotograaf of fotocabine.",
     sections: [
@@ -289,6 +291,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-bril-hoofddeksel",
+    related: ["pasfoto-haar-sieraden", "pasfoto-licht-schaduw", "pasfoto-afgekeurd"],
     title: "Pasfoto met bril of hoofddeksel: wat mag?",
     description: "Mag je een bril of hoofddeksel dragen op je pasfoto voor paspoort of ID-kaart? De regels en tips om reflectie te voorkomen.",
     updated: "2026-12-14",
@@ -479,6 +482,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-lachen-gezichtsuitdrukking",
+    related: ["pasfoto-haar-sieraden", "pasfoto-bril-hoofddeksel", "pasfoto-afgekeurd"],
     title: "Lachen op een pasfoto? Dit is toegestaan",
     description: "Mag je lachen op een pasfoto voor paspoort of ID-kaart? De regels voor gezichtsuitdrukking, mond en make-up.",
     updated: "2026-12-14",
@@ -518,7 +522,7 @@ export const GUIDES: Guide[] = [
     slug: "pasfoto-haar-sieraden",
     title: "Pasfoto: haar, pony, oorbellen en piercings",
     description: "Wat mag er wel en niet op een pasfoto: haar, pony, pruik, oorbellen, piercings en tatoeages.",
-    updated: "2026-12-14",
+    updated: "2026-12-17",
     intro:
       "Je hoeft je uiterlijk niet aan te passen voor een pasfoto, zolang je gezicht en ogen goed zichtbaar zijn. Dit mag.",
     sections: [
@@ -539,6 +543,21 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
+        heading: "Tips voor een foto die wordt goedgekeurd",
+        bullets: [
+          "Strijk haar uit je gezicht of zet het opzij, zodat je ogen en wenkbrauwen goed te zien zijn.",
+          "Kies kleine of matte oorbellen. Glimmende sieraden pakken het flitslicht en geven lichte vlekken.",
+          "Zorg dat haar geen schaduw op je gezicht of de achtergrond werpt. Meer over licht staat in onze gids over licht en schaduw.",
+          "Draag je een bril, lees dan ook de gids over bril en hoofddeksel. Daar staat hoe je reflectie voorkomt.",
+        ],
+      },
+      {
+        heading: "Twijfel je of je foto goed is?",
+        paragraphs: [
+          "Onze gratis fotocontrole toetst je foto aan de eisen van de Rijksoverheid, inclusief zichtbaarheid van je gezicht en ogen. Je betaalt pas als je tevreden bent. Wordt je foto toch afgekeurd, dan lees je in onze gids over een afgekeurde pasfoto wat je kunt doen.",
+        ],
+      },
+      {
         heading: "Wat niet mag",
         paragraphs: [
           "Je hoofd is onbedekt. Een hoofddeksel is alleen toegestaan om religieuze of levensbeschouwelijke redenen, of bij medisch haarverlies als je dat zelf wilt. Meer hierover staat in onze gids over bril en hoofddeksel.",
@@ -546,6 +565,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     sources: [RIJKSOVERHEID],
+    related: ["pasfoto-bril-hoofddeksel", "pasfoto-lachen-gezichtsuitdrukking", "pasfoto-licht-schaduw"],
   },
   {
     slug: "paspoort-geldigheid-nieuwe-pasfoto",

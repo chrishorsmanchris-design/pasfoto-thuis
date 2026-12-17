@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
 import { whitenBackground } from "@/lib/background";
-import { internationalEnabled, whitenOptionEnabled } from "@/lib/features";
+import { whitenOptionEnabled } from "@/lib/features";
 import { ACTIVE_COUNTRY, COUNTRIES, selectableCountries, type CountrySpec } from "@/lib/countries";
+import { COUNTRY_LANG, LANGUAGE_NAME_NL, LANG_COUNTRY, href, type Locale } from "@/lib/i18n/config";
+import { ui } from "@/lib/i18n/ui";
 import CheckScan from "@/components/check/CheckScan";
 import CheckResult, { type CheckPart as ResultPart } from "@/components/check/CheckResult";
 
@@ -23,11 +25,13 @@ type Result = {
 type Facing = "user" | "environment";
 type Stage = "start" | "camera" | "busy" | "result";
 
-export default function PhotoMaker({ initialCountry }: { initialCountry?: string }) {
+export default function PhotoMaker({ initialCountry, lang = "nl" }: { initialCountry?: string; lang?: Locale }) {
   const router = useRouter();
-  const countries = selectableCountries(internationalEnabled());
+  const m = ui(lang).maker;
+  // Op een anderstalige pagina ligt het documentland vast (pl = Polen, de = Oostenrijk, ...); alleen op de Nederlandse site kies je zelf.
+  const countries = lang === "nl" ? selectableCountries() : [LANG_COUNTRY[lang]];
   const [country, setCountry] = useState<CountrySpec["code"]>(
-    countries.includes(initialCountry as CountrySpec["code"]) ? (initialCountry as CountrySpec["code"]) : ACTIVE_COUNTRY,
+    lang !== "nl" ? LANG_COUNTRY[lang] : countries.includes(initialCountry as CountrySpec["code"]) ? (initialCountry as CountrySpec["code"]) : ACTIVE_COUNTRY,
   );
   const photoSize = COUNTRIES[country].photoMm.value;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -35,7 +39,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
   const fileRef = useRef<HTMLInputElement>(null);
   const [consent, setConsent] = useState(false);
   const [stage, setStage] = useState<Stage>("start");
-  const [liveHint, setLiveHint] = useState<string | null>("Camera starten...");
+  const [liveHint, setLiveHint] = useState<string | null>(m.cameraStarting);
   const [error, setError] = useState<string | null>(null);
   const [cameraProblem, setCameraProblem] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -73,8 +77,8 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
     };
   }, [modelTry]);
 
-  const problem = cameraProblem ?? (stage === "camera" && model === "failed" ? "De gezichtscontrole kon niet worden geladen. Controleer je internetverbinding en probeer opnieuw." : null);
-  const hintText = model === "loading" ? "Gezichtscontrole laden..." : model === "failed" ? "Gezichtscontrole niet beschikbaar" : liveHint;
+  const problem = cameraProblem ?? (stage === "camera" && model === "failed" ? m.errors.model : null);
+  const hintText = model === "loading" ? m.modelLoading : model === "failed" ? m.modelUnavailable : liveHint;
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -106,18 +110,18 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
       if (video.readyState >= 2 && video.videoWidth > 0) {
         try {
           const analysis = await analyseVideoFrame(video);
-          const next = hint(analysis);
-          if (!stop) setLightWarn(lightHint(video));
+          const next = hint(analysis, m.hints);
+          if (!stop) setLightWarn(lightHint(video, m.hints));
           if (!stop) {
             failures = 0;
             setLiveHint(next);
           }
         } catch {
           failures++;
-          if (failures >= 5) giveUp("De gezichtscontrole werkt niet in deze browser. Probeer opnieuw of gebruik een andere browser.");
+          if (failures >= 5) giveUp(m.errors.browser);
         }
       } else if (Date.now() - startedAt > 10000) {
-        giveUp("De camera geeft geen beeld. Sluit andere apps die de camera gebruiken, of upload een foto.");
+        giveUp(m.errors.noImage);
       }
       if (!stop) timer = setTimeout(loop, 200);
     };
@@ -126,7 +130,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
       stop = true;
       if (timer) clearTimeout(timer);
     };
-  }, [stage, model]);
+  }, [stage, model, m]);
 
   /**
    * Vraagt een stream op voor voor- of achtercamera. We gebruiken "ideal" (niet "exact"), zodat een toestel met
@@ -188,10 +192,10 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
     if (opening) return;
     setError(null);
     setCameraProblem(null);
-    setLiveHint("Camera starten...");
+    setLiveHint(m.cameraStarting);
     setSlow(false);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Deze browser of verbinding staat camera-gebruik niet toe. Upload een foto, of open de pagina in Chrome, Safari of Firefox via https.");
+      setError(m.errors.noMedia);
       return;
     }
     setOpening(true);
@@ -203,12 +207,12 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
       const name = e instanceof DOMException ? e.name : "";
       setError(
         name === "NotAllowedError" || name === "SecurityError"
-          ? "De camera is geblokkeerd. Geef toestemming via het camera-icoon in de adresbalk en probeer opnieuw, of upload een foto."
+          ? m.errors.blocked
           : name === "NotFoundError"
-            ? "We vinden geen camera op dit apparaat. Upload een foto."
+            ? m.errors.notFound
             : name === "NotReadableError"
-              ? "De camera wordt al door een andere app gebruikt. Sluit die app en probeer opnieuw, of upload een foto."
-              : "We kunnen de camera niet starten. Controleer de toestemming in je browser of upload een foto.",
+              ? m.errors.inUse
+              : m.errors.generic,
       );
     } finally {
       setOpening(false);
@@ -220,7 +224,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
     if (switching) return;
     const next: Facing = facing === "user" ? "environment" : "user";
     setSwitching(true);
-    setLiveHint("Camera wisselen...");
+    setLiveHint(m.switching);
     // iOS Safari levert vaak geen tweede stream zolang de eerste nog loopt: eerst stoppen.
     stopCamera();
     const video = videoRef.current;
@@ -241,10 +245,10 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
           video.srcObject = stream;
           video.play().catch(() => {});
         }
-        setCameraProblem("Wisselen van camera lukte niet op dit toestel. We blijven op de huidige camera.");
+        setCameraProblem(m.errors.switchFailed);
         setTimeout(() => setCameraProblem(null), 4000);
       } catch {
-        setCameraProblem("De camera kon niet opnieuw starten. Ga terug en probeer het opnieuw, of upload een foto.");
+        setCameraProblem(m.errors.restartFailed);
       }
     } finally {
       setSwitching(false);
@@ -274,11 +278,12 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
     form.set("geometry", JSON.stringify(geometry));
     form.set("consent", String(consent));
     form.set("country", country);
+    form.set("lang", lang);
     if (backgroundWhitened) form.set("background_whitened", "true");
     const res = await fetch("/api/photos", { method: "POST", body: form });
     const json = await res.json();
     if (!res.ok) {
-      setError(json.error ?? "Er ging iets mis. Probeer het opnieuw.");
+      setError(json.error ?? m.errors.api);
       setStage("start");
       return;
     }
@@ -295,7 +300,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
       showLocal(blob);
       return { blob, whitened: true };
     } catch {
-      setNotice("De achtergrond wit maken lukte niet bij deze foto. We controleren je foto ongewijzigd.");
+      setNotice(m.errors.whitenFailed);
       return { blob: original, whitened: false };
     }
   }
@@ -322,13 +327,13 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
     try {
       analysis = await analyseImage(canvas);
     } catch {
-      setError("De foto kon niet worden gecontroleerd. Probeer het opnieuw.");
+      setError(m.errors.checkFailed);
       setStage("start");
       return;
     }
-    const problem = hint(analysis);
+    const problem = hint(analysis, m.hints);
     if (problem || !analysis.geometry) {
-      setError(problem ?? "Geen gezicht gevonden.");
+      setError(problem ?? m.errors.noFace);
       setStage("start");
       return;
     }
@@ -345,14 +350,14 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       const analysis = await analyseImage(bitmap);
       if (!analysis.geometry) {
-        setError(hint(analysis) ?? "Geen gezicht gevonden.");
+        setError(hint(analysis, m.hints) ?? m.errors.noFace);
         setStage("start");
         return;
       }
       const next = await maybeWhiten(bitmap, file, analysis.geometry);
       await submit(next.blob, analysis.geometry, next.whitened);
     } catch {
-      setError("We konden deze foto niet controleren. Controleer je internetverbinding en probeer het opnieuw, of kies een andere foto.");
+      setError(m.errors.uploadFailed);
       setStage("start");
     }
   }
@@ -360,64 +365,56 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
   function order() {
     if (!result) return;
     addPhotoId(result.id);
-    router.push("/bestellen");
+    router.push(href(lang, "bestellen"));
   }
 
   return (
     <div className={`mx-auto ${stage === "busy" || stage === "result" ? "max-w-3xl" : "max-w-xl"}`}>
       {stage === "start" && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">Maak je pasfoto</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{m.title}</h1>
           <ul className="mt-4 space-y-1 text-slate-600">
-            <li>Ga voor een lichte, effen muur staan, ongeveer een meter ervoor (wit of lichtgrijs; het hoeft niet perfect wit te zijn).</li>
-            <li>Zorg voor gelijkmatig licht van voren, bijvoorbeeld met je gezicht naar een raam. Geen fel zonlicht of licht van opzij.</li>
-            <li>Laat iemand anders de foto maken of zet je telefoon op ooghoogte.</li>
-            <li>Kijk recht in de camera, mond dicht, neutraal.</li>
+            {m.tips.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
           </ul>
-          {countries.length > 1 && (
+          {lang === "nl" && countries.length > 1 && (
             <div className="mt-6">
-              <label htmlFor="document-country" className="field-label">Voor welk document?</label>
+              <label htmlFor="document-country" className="field-label">{m.docLabel}</label>
               <select id="document-country" value={country} onChange={(e) => setCountry(e.target.value as CountrySpec["code"])} className="input">
                 {countries.map((c) => (
                   <option key={c} value={c}>
-                    {c === "NL" ? "Nederlands paspoort of ID-kaart" : `${COUNTRIES[c].name}: ${COUNTRIES[c].documents.value.join(", ")}`}
+                    {c === "NL" ? m.docNl : `${COUNTRIES[c].name}: ${COUNTRIES[c].documents.value.join(", ")}`}
                   </option>
                 ))}
               </select>
-              {country !== "NL" && (
-                <p className="mt-2 text-sm text-slate-600">
-                  De fotocontrole gebruikt de regels van {COUNTRIES[country].name} en geeft de uitleg in het {country === "PL" ? "Pools" : "Italiaans"}.
-                  Of je ambassade een thuis geprinte foto accepteert, kun je het best vooraf navragen.
-                </p>
+              {country !== "NL" && m.countryNote && (
+                <p className="mt-2 text-sm text-slate-600">{m.countryNote(COUNTRIES[country].name, LANGUAGE_NAME_NL[COUNTRY_LANG[country] ?? "nl"])}</p>
               )}
             </div>
           )}
           <label className="mt-6 flex gap-3 text-sm text-slate-700">
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              Ik geef toestemming om mijn foto te verwerken voor het maken van pasfoto&apos;s. Zonder bestelling
-              verwijderen we hem binnen 24 uur. Zie de <Link href="/privacy" className="underline">privacyverklaring</Link>.
+              {m.consentBefore}<Link href={href(lang, "privacy")} className="underline">{m.consentLink}</Link>{m.consentAfter}
             </span>
           </label>
           {whitenOptionEnabled() && (
             <label className="mt-4 flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
               <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand" checked={whiten} onChange={(e) => setWhiten(e.target.checked)} />
               <span>
-                <span className="font-medium text-slate-900">Achtergrond wit maken (optioneel)</span>
-                <span className="mt-0.5 block text-slate-600">
-                  Dit is een bewerking van je foto. De officiële regels vragen een niet-bewerkte foto en een balie kan een bewerkte foto weigeren.
-                  Zonder dit vinkje blijft je foto ongewijzigd, we sneden hem alleen bij.
-                </span>
+                <span className="font-medium text-slate-900">{m.whitenTitle}</span>
+                <span className="mt-0.5 block text-slate-600">{m.whitenText}</span>
               </span>
             </label>
           )}
           {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
             <button disabled={!consent || opening} onClick={openCamera} className="btn-primary disabled:opacity-40">
-              {opening ? "Camera starten..." : "Camera openen"}
+              {opening ? m.cameraStarting : m.openCamera}
             </button>
             <button disabled={!consent} onClick={() => fileRef.current?.click()} className="btn-secondary disabled:opacity-40">
-              Foto uploaden
+              {m.uploadPhoto}
             </button>
             <input
               ref={fileRef}
@@ -434,7 +431,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between px-5 py-3 text-sm text-slate-600">
             <span className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-brand" /> Camera live
+              <span className="h-2.5 w-2.5 rounded-full bg-brand" /> {m.cameraLive}
             </span>
             <span>{photoSize.width} x {photoSize.height} mm</span>
           </div>
@@ -448,27 +445,25 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
                 type="button"
                 onClick={switchCamera}
                 disabled={switching}
-                aria-label={facing === "user" ? "Wissel naar achtercamera" : "Wissel naar voorcamera"}
+                aria-label={facing === "user" ? m.switchToRear : m.switchToFront}
                 className="absolute right-3 top-3 flex h-11 items-center gap-2 rounded-full bg-black/60 px-4 text-sm font-medium text-white disabled:opacity-50"
               >
-                <span aria-hidden>⟲</span> {facing === "user" ? "Achtercamera" : "Voorcamera"}
+                <span aria-hidden>⟲</span> {facing === "user" ? m.rear : m.front}
               </button>
             )}
             <p className="absolute inset-x-4 bottom-4 rounded-xl bg-black/60 px-3 py-2 text-center text-sm text-white">
-              {hintText ?? lightWarn ?? "Ziet er goed uit. Maak de foto."}
+              {hintText ?? lightWarn ?? m.looksGood}
             </p>
           </div>
           {slow && model === "loading" && !problem && (
-            <p className="px-5 text-center text-sm text-slate-600">
-              Het laden van de gezichtscontrole duurt langer dan normaal. Even geduld, of ga terug en probeer het later opnieuw.
-            </p>
+            <p className="px-5 text-center text-sm text-slate-600">{m.slow}</p>
           )}
           <div className="flex justify-center gap-3 p-5">
             <button onClick={capture} disabled={hintText !== null || problem !== null} className="btn-primary disabled:opacity-40">
-              Foto maken
+              {m.takePhoto}
             </button>
             <button onClick={leaveCamera} className="btn-secondary">
-              Annuleren
+              {m.cancel}
             </button>
           </div>
           {problem && (
@@ -484,7 +479,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
                     }}
                     className="btn-primary"
                   >
-                    Opnieuw proberen
+                    {m.retry}
                   </button>
                 ) : (
                   <button
@@ -494,11 +489,11 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
                     }}
                     className="btn-primary"
                   >
-                    Foto uploaden
+                    {m.uploadPhoto}
                   </button>
                 )}
                 <button onClick={leaveCamera} className="btn-secondary">
-                  Terug
+                  {m.back}
                 </button>
               </div>
             </div>
@@ -506,7 +501,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
         </div>
       )}
 
-      {stage === "busy" && <CheckScan photoUrl={photoUrl} whiten={whiten} />}
+      {stage === "busy" && <CheckScan photoUrl={photoUrl} whiten={whiten} lang={lang} />}
 
       {stage === "result" && result && (
         <CheckResult
@@ -516,6 +511,8 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
           advies={result.check.advies_voor_klant}
           correctionNotice={result.correction?.notice ?? notice}
           edited={edited}
+          lang={lang}
+          country={country}
           onOrder={order}
           onRetry={() => {
             setResult(null);

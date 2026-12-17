@@ -16,9 +16,25 @@ export const PACKAGES: Package[] = [
   { id: "gezin", name: "Gezin", photos: 24, sheets: 4, description: "24 pasfoto's, tot 4 personen", priceCents: 2295 },
 ];
 
+/**
+ * Eigen prijzen per bezorgland (incl. btw, in euro). Land niet in de lijst: de prijs van het pakket hierboven.
+ *
+ * Denemarken: de drukker (Nordic Digital Lab) rekent DKK 15 per bestelling + DKK 7,96 per vel + DKK 64 verzending
+ * aan huis (DKK 44 naar een pakketpunt), alles excl. btw, en de Deense btw is 25%. Met de Nederlandse prijzen
+ * zou elke bestelling verlies geven; zie docs/denemarken.md voor de berekening. Voorstel, nog te bevestigen.
+ */
+export const COUNTRY_PRICE_CENTS: Partial<Record<string, Record<PackageId, number>>> = {
+  DK: { basis: 1795, duo: 2295, gezin: 2995 },
+};
+
+/** Prijs van een pakket voor een bezorgland, in centen incl. btw. */
+export const priceFor = (pkg: Package, country?: string): number =>
+  (country && COUNTRY_PRICE_CENTS[country]?.[pkg.id]) || pkg.priceCents;
+
 export const DIGITAL_ADDON_CENTS = 295;
 
 export const getPackage = (id: string) => PACKAGES.find((p) => p.id === id);
 
-export const euro = (cents: number) =>
-  new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(cents / 100);
+/** Bedrag in euro, opgemaakt voor de taal van de pagina (standaard Nederlands). */
+export const euro = (cents: number, locale = "nl-NL") =>
+  new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);

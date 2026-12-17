@@ -3,6 +3,7 @@ import { supabaseAdmin } from "../supabase";
 import { sendMail } from "../mail";
 import { BRAND, reviewUrl } from "../brand";
 import { openIncident } from "../service/incidents";
+import { isDanish, shippedDa } from "../mail-da";
 import { PROVIDERS } from "./router";
 import type { PrintStatus } from "./types";
 
@@ -16,10 +17,11 @@ export interface OrderRow {
   print_status: string | null;
   print_submitted_at: string | null;
   shipping_mail_sent_at: string | null;
+  country?: string | null;
 }
 
 export const COLUMNS =
-  "id, email, name, status, print_provider, print_external_id, print_status, print_submitted_at, shipping_mail_sent_at";
+  "id, email, name, status, print_provider, print_external_id, print_status, print_submitted_at, shipping_mail_sent_at, country";
 
 /** Voornaam voor de aanhef; valt terug op de hele naam. */
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
@@ -34,6 +36,15 @@ async function sendShippedMail(order: OrderRow, status: PrintStatus) {
   const reviewText = review
     ? `\nTevreden met je pasfoto's? Een korte review helpt anderen enorm: ${review}\n`
     : "";
+  if (isDanish(order.country)) {
+    const da = shippedDa({
+      first: firstName(order.name),
+      tracking: status.trackingUrl ? `\nFølg din forsendelse: ${status.trackingUrl}\n` : status.trackingCode ? `\nSporingskode: ${status.trackingCode}\n` : "",
+      review: review ? `\nTilfreds med dine pasfotos? En kort anmeldelse hjælper andre: ${review}\n` : "",
+      brand: BRAND.name,
+    });
+    return sendMail({ to: order.email, ...da });
+  }
   return sendMail({
     to: order.email,
     subject: `Je pasfoto's zijn onderweg (${BRAND.name})`,

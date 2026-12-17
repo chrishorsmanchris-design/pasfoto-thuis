@@ -6,6 +6,7 @@ import { notifyOwner } from "@/lib/notify";
 import { sendMail } from "@/lib/mail";
 import { BRAND } from "@/lib/brand";
 import { openIncident } from "@/lib/service/incidents";
+import { isDanish, confirmationDa } from "@/lib/mail-da";
 import { euro, getPackage } from "@/lib/packages";
 
 
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   const db = supabaseAdmin();
   const { data: order } = await db
     .from("orders")
-    .select("id, status, package_id, amount_cents, name, email, digital_addon")
+    .select("id, status, package_id, amount_cents, name, email, digital_addon, country")
     .eq("mollie_payment_id", id)
     .single();
   if (!order) return new NextResponse(null, { status: 200 }); // onbekend: niets doen
@@ -54,7 +55,13 @@ export async function POST(request: Request) {
     // Bevestigingsmail; mislukt dit, dan blokkeert dat de bestelling niet.
     try {
       const first = order.name.trim().split(/\s+/)[0] || order.name;
-      await sendMail({
+      const packageName = getPackage(order.package_id)?.name ?? order.package_id;
+      if (isDanish(order.country)) {
+        await sendMail({
+          to: order.email,
+          ...confirmationDa({ first, amount: euro(order.amount_cents, "da-DK"), packageName, orderRef: order.id.slice(0, 8), brand: BRAND.name }),
+        });
+      } else await sendMail({
         to: order.email,
         subject: `Bedankt voor je bestelling (${BRAND.name})`,
         text: `Hoi ${first},\n\nBedankt voor je bestelling. We hebben je betaling van ${euro(order.amount_cents)} ontvangen (pakket ${getPackage(order.package_id)?.name ?? order.package_id}).\n\nWe printen je pasfoto's en versturen ze binnen 1 werkdag. Zodra ze onderweg zijn krijg je nog een mail.\n\nBestelnummer: ${order.id.slice(0, 8)}\nVragen? Antwoord op deze mail.\n\nGroet,\n${BRAND.name}`,

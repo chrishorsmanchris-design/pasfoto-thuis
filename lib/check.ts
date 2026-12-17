@@ -49,7 +49,7 @@ Geef in de toelichting bij elk onderdeel dat niet "ok" is een concrete tip (waar
 Automatisch gemeten waarden op deze foto (0-255, 255 is wit): ${JSON.stringify(measurement)}. Gebruik ze als houvast, niet als enige maatstaf.` : ""}`;
 }
 
-const LANGUAGE_NAME = { nl: "het Nederlands", pl: "het Pools", it: "het Italiaans" } as const;
+const LANGUAGE_NAME = { nl: "het Nederlands", pl: "het Pools", it: "het Italiaans", de: "het Duits (Oostenrijks)", da: "het Deens" } as const;
 
 const client = new Anthropic();
 

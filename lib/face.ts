@@ -1,6 +1,10 @@
 "use client";
 
 import { FaceLandmarker, FilesetResolver, type NormalizedLandmark } from "@mediapipe/tasks-vision";
+import { nl } from "@/lib/i18n/ui/nl";
+import type { UiMessages } from "@/lib/i18n/types";
+
+type Hints = UiMessages["maker"]["hints"];
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const MODEL =
@@ -135,13 +139,13 @@ export async function analyseImage(image: ImageBitmap | HTMLCanvasElement): Prom
 }
 
 /** Live aanwijzing voor de klant, of null als alles goed lijkt. */
-export function hint(a: Analysis): string | null {
-  if (a.faces === 0) return "We zien geen gezicht. Kijk recht in de camera.";
-  if (a.faces > 1) return "Er staat meer dan één persoon in beeld.";
-  if (a.faceFraction! > 0.7) return "Iets verder van de camera af.";
-  if (a.faceFraction! < 0.3) return "Kom iets dichterbij.";
-  if (Math.abs(a.offsetX!) > 0.08) return "Ga in het midden van het kader staan.";
-  if (Math.abs(a.rollDeg!) > 4) return "Houd je hoofd recht.";
+export function hint(a: Analysis, h: Hints = nl.maker.hints): string | null {
+  if (a.faces === 0) return h.noFace;
+  if (a.faces > 1) return h.multiple;
+  if (a.faceFraction! > 0.7) return h.farther;
+  if (a.faceFraction! < 0.3) return h.closer;
+  if (Math.abs(a.offsetX!) > 0.08) return h.center;
+  if (Math.abs(a.rollDeg!) > 4) return h.straight;
   return null;
 }
 
@@ -151,7 +155,7 @@ const probe = typeof document !== "undefined" ? document.createElement("canvas")
  * Snelle lichtcontrole op het live beeld (64 x 80 px): gezicht te donker of licht van één kant.
  * Dit is een hulpmiddel tijdens het mikken; de echte controle gebeurt na het maken van de foto.
  */
-export function lightHint(video: HTMLVideoElement): string | null {
+export function lightHint(video: HTMLVideoElement, h: Hints = nl.maker.hints): string | null {
   if (!probe || !video.videoWidth) return null;
   probe.width = 64;
   probe.height = 80;
@@ -172,8 +176,8 @@ export function lightHint(video: HTMLVideoElement): string | null {
   const left = mean(19, 32, 24, 48);
   const right = mean(32, 45, 24, 48);
   const face = (left + right) / 2;
-  if (face < 60) return "Te donker. Draai je naar een raam of zet een lamp achter de camera.";
-  if (face > 235) return "Te fel. Ga uit direct zonlicht of zet de flits uit.";
-  if (Math.abs(left - right) > 45) return "Het licht komt van één kant. Draai recht naar het licht.";
+  if (face < 60) return h.dark;
+  if (face > 235) return h.bright;
+  if (Math.abs(left - right) > 45) return h.oneSide;
   return null;
 }

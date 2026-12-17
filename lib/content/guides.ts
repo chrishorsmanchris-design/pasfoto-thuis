@@ -268,7 +268,7 @@ export const GUIDES: Guide[] = [
     slug: "pasfoto-thuis-fotograaf-of-hokje",
     title: "Pasfoto thuis, bij de fotograaf of in een hokje?",
     description: "Een eerlijke vergelijking van de drie manieren om aan een pasfoto te komen: prijs, tijd, gemak en zekerheid.",
-    updated: "2026-12-08",
+    updated: "2026-12-17",
     intro:
       "Een pasfoto kost bij een fotograaf of in een fotohokje meestal 10 tot 15 euro. Thuis maken is goedkoper en je kunt zo vaak proberen als je wilt, maar je moet zelf voor een goede achtergrond en goed licht zorgen.",
     sections: [
@@ -284,7 +284,60 @@ export const GUIDES: Guide[] = [
         heading: "Fotohokje",
         bullets: ["Snel als er een in de buurt is.", "Geen controle of advies.", "Steeds minder hokjes in gemeentehuizen."],
       },
+      {
+        heading: "Wat kost het precies?",
+        paragraphs: ["De prijzen en wat er verder meetelt staan in [wat kost een pasfoto](/gids/pasfoto-kosten)."],
+      },
     ],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-kosten",
+    title: "Wat kost een pasfoto? Thuis, fotograaf en hokje vergeleken",
+    description: "Wat kost een pasfoto voor je paspoort of ID-kaart? Vergelijk thuis maken (vanaf €9,95 voor 6 foto's, bezorgd), de fotograaf en het fotohokje.",
+    updated: "2026-12-17",
+    intro:
+      "Een pasfoto kost bij een fotograaf of in een fotohokje meestal 10 tot 15 euro. Thuis maken is goedkoper, zeker als je meerdere foto's nodig hebt. Hieronder zie je wat je betaalt en wat er verder meetelt.",
+    sections: [
+      {
+        heading: "Wat kost een pasfoto thuis maken?",
+        paragraphs: [
+          "Je maakt de foto zelf, wij controleren hem op de eisen, drukken hem af en bezorgen hem. De prijzen zijn inclusief btw en verzending in Nederland.",
+        ],
+        bullets: [
+          "Basis: 6 pasfoto's van 1 persoon voor €9,95, ongeveer €1,66 per foto.",
+          "Duo: 12 pasfoto's voor 1 of 2 personen voor €13,95, ongeveer €1,16 per foto.",
+          "Gezin: 24 pasfoto's voor tot 4 personen voor €22,95, ongeveer €0,96 per foto.",
+        ],
+      },
+      {
+        heading: "En bij de fotograaf of in het hokje?",
+        paragraphs: [
+          "Bij een fotograaf of in een fotohokje betaal je meestal 10 tot 15 euro voor een set foto's van één persoon. Voor een gezin met meerdere aanvragen loopt dat snel op, omdat je per persoon betaalt.",
+        ],
+      },
+      {
+        heading: "Wat telt nog meer mee?",
+        bullets: [
+          "Reistijd en een afspraak bij de fotograaf, of een hokje dat niet in de buurt staat.",
+          "Een afgekeurde foto: een extra bezoek aan het gemeenteloket en een nieuwe foto. Bij ons krijg je dan gratis een nieuwe set. Lees [wat je kunt doen als je pasfoto is afgekeurd](/gids/pasfoto-afgekeurd).",
+          "Vraag je een paspoort en een ID-kaart tegelijk aan, dan heb je twee foto's nodig. Een vel van zes pasfoto's is dan ruim genoeg.",
+        ],
+      },
+      {
+        heading: "Wat kost de aanvraag zelf?",
+        paragraphs: [
+          "De kosten van de aanvraag van een paspoort, ID-kaart of rijbewijs betaal je aan de gemeente en die verschillen per gemeente. Kijk op de website van je gemeente voor het actuele bedrag. Dat staat los van de pasfoto.",
+        ],
+      },
+      {
+        heading: "Wanneer kies je wat?",
+        paragraphs: [
+          "Wil je het goedkoopst en heb je tijd, dan is thuis maken de beste keuze. Wil je de foto direct meenemen of heb je een foto van een fotograaf nodig, bijvoorbeeld voor online verlengen van je rijbewijs, dan ga je naar een fotograaf. Een eerlijke vergelijking staat in [pasfoto thuis, bij de fotograaf of in een hokje](/gids/pasfoto-thuis-fotograaf-of-hokje). Bekijk de [prijzen](/#prijzen) of [maak je pasfoto thuis](/maken).",
+        ],
+      },
+    ],
+    related: ["pasfoto-thuis-fotograaf-of-hokje", "pasfoto-eisen", "pasfoto-maken-met-telefoon"],
     sources: [RIJKSOVERHEID],
   },
   {

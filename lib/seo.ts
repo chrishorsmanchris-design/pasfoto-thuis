@@ -53,6 +53,13 @@ export function productSchema() {
       priceCurrency: "EUR",
       availability: "https://schema.org/InStock",
       seller: { "@id": ORGANIZATION_ID },
+      // Pasfoto's zijn op maat gemaakt, dus geen herroepingsrecht (zie /voorwaarden). Bij afkeuring door de gemeente geldt de afkeurgarantie (/garantie).
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "NL",
+        returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+        merchantReturnLink: abs("/voorwaarden"),
+      },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "EUR" },

@@ -29,7 +29,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!guide) notFound();
   const updated = new Date(guide.updated).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
   const index = GUIDES.findIndex((g) => g.slug === guide.slug);
-  const related = [1, 2, 3].map((n) => GUIDES[(index + n) % GUIDES.length]);
+  const related = guide.related
+    ? guide.related.map((slug) => getGuide(slug)).filter((g): g is NonNullable<typeof g> => !!g)
+    : [1, 2, 3].map((n) => GUIDES[(index + n) % GUIDES.length]);
   return (
     <>
       <JsonLd

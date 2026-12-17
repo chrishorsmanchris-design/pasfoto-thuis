@@ -107,7 +107,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Waarom foto's worden afgekeurd",
         paragraphs: [
-          "De meest voorkomende redenen zijn schaduw op de achtergrond, een gekanteld hoofd, een glimlach of een verkeerde uitsnede. Onze controle wijst je hierop voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set.",
+          "De meest voorkomende redenen zijn schaduw op de achtergrond, een gekanteld hoofd, een glimlach of een verkeerde uitsnede. [Onze gratis controle](/maken) wijst je hierop voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set. Lees ook [wat je kunt doen als je pasfoto is afgekeurd](/gids/pasfoto-afgekeurd).",
         ],
       },
       {
@@ -130,13 +130,13 @@ export const GUIDES: Guide[] = [
       {
         heading: "Dezelfde eisen als het paspoort",
         paragraphs: [
-          "Formaat 35 x 45 mm, een effen lichte achtergrond, gelijkmatig licht en een neutrale uitdrukking. Bekijk de volledige lijst in onze gids over de pasfoto-eisen.",
+          "Formaat 35 x 45 mm, een effen lichte achtergrond, gelijkmatig licht en een neutrale uitdrukking. Bekijk de volledige lijst in [onze gids over de pasfoto-eisen](/gids/pasfoto-eisen).",
         ],
       },
       {
         heading: "Paspoort en ID-kaart tegelijk?",
         paragraphs: [
-          "Vraag je beide aan, dan heb je twee foto's nodig. Met één vel van zes pasfoto's heb je genoeg voor beide documenten en houd je er nog over.",
+          "Vraag je beide aan, dan heb je twee foto's nodig. Met één vel van zes pasfoto's heb je genoeg voor beide documenten en houd je er nog over. Meer over de aanvraag staat in [de gids over de pasfoto voor je paspoort](/gids/pasfoto-paspoort).",
         ],
       },
     ],
@@ -283,7 +283,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Geen lichte muur?",
         paragraphs: [
-          "Hang een effen wit laken of een groot stuk effen wit karton achter je. Strijk het glad en zorg dat er geen plooien of schaduwen in zitten. Onze controle meldt als de achtergrond niet effen genoeg is, voordat je betaalt.",
+          "Hang een effen wit laken of een groot stuk effen wit karton achter je. Strijk het glad en zorg dat er geen plooien of schaduwen in zitten. [Onze gratis controle](/maken) meldt als de achtergrond niet effen genoeg is, voordat je betaalt.",
         ],
       },
     ],
@@ -380,13 +380,13 @@ export const GUIDES: Guide[] = [
       {
         heading: "De pasfoto",
         paragraphs: [
-          "Je mag de foto thuis laten maken, zolang hij aan de officiële eisen voldoet. Bekijk de volledige lijst in onze gids over de pasfoto-eisen. Vraag je een paspoort en een ID-kaart tegelijk aan, dan heb je twee foto's nodig. Een vel met zes pasfoto's is dan ruim genoeg.",
+          "Je mag de foto thuis laten maken, zolang hij aan de officiële eisen voldoet. Bekijk de volledige lijst in [onze gids over de pasfoto-eisen](/gids/pasfoto-eisen). Vraag je een paspoort en een ID-kaart tegelijk aan, dan heb je twee foto's nodig. Een vel met zes pasfoto's is dan ruim genoeg.",
         ],
       },
       {
         heading: "Controleer vooraf",
         paragraphs: [
-          "Een afgekeurde foto kost je een extra bezoek aan het gemeenteloket. Onze controle toetst je foto op de eisen voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set.",
+          "Een afgekeurde foto kost je een extra bezoek aan het gemeenteloket. [Onze gratis controle](/maken) toetst je foto op de eisen voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set.",
         ],
       },
     ],
@@ -450,7 +450,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Controleer het resultaat",
         paragraphs: [
-          "Kijk of je gezicht overal even helder is en of er geen schaduwrand achter je hoofd zit. Onze controle wijst je op problemen voordat je bestelt.",
+          "Kijk of je gezicht overal even helder is en of er geen schaduwrand achter je hoofd zit. [Onze gratis controle](/maken) wijst je op problemen voordat je bestelt.",
         ],
       },
     ],
@@ -506,13 +506,13 @@ export const GUIDES: Guide[] = [
       {
         heading: "Kinderen onder de 6",
         paragraphs: [
-          "Voor kinderen jonger dan 6 jaar gelden de regels voor houding en uitdrukking niet. Een baby met open ogen is dus prima. Lees meer in onze gids over de pasfoto van een baby of kind.",
+          "Voor kinderen jonger dan 6 jaar gelden de regels voor houding en uitdrukking niet. Een baby met open ogen is dus prima. Lees meer in [onze gids over de pasfoto van een baby of kind](/gids/pasfoto-baby-kind).",
         ],
       },
       {
         heading: "Zo lukt het",
         paragraphs: [
-          "Laat iemand anders de foto maken, en neem een paar foto's achter elkaar. Onze controle toetst je foto voordat je bestelt.",
+          "Laat iemand anders de foto maken, en neem een paar foto's achter elkaar. [Onze gratis controle](/maken) toetst je foto voordat je bestelt.",
         ],
       },
     ],
@@ -547,14 +547,14 @@ export const GUIDES: Guide[] = [
         bullets: [
           "Strijk haar uit je gezicht of zet het opzij, zodat je ogen en wenkbrauwen goed te zien zijn.",
           "Kies kleine of matte oorbellen. Glimmende sieraden pakken het flitslicht en geven lichte vlekken.",
-          "Zorg dat haar geen schaduw op je gezicht of de achtergrond werpt. Meer over licht staat in onze gids over licht en schaduw.",
-          "Draag je een bril, lees dan ook de gids over bril en hoofddeksel. Daar staat hoe je reflectie voorkomt.",
+          "Zorg dat haar geen schaduw op je gezicht of de achtergrond werpt. Meer over licht staat in [onze gids over licht en schaduw](/gids/pasfoto-licht-schaduw).",
+          "Draag je een bril, lees dan ook [de gids over bril en hoofddeksel](/gids/pasfoto-bril-hoofddeksel). Daar staat hoe je reflectie voorkomt.",
         ],
       },
       {
         heading: "Twijfel je of je foto goed is?",
         paragraphs: [
-          "Onze gratis fotocontrole toetst je foto aan de eisen van de Rijksoverheid, inclusief zichtbaarheid van je gezicht en ogen. Je betaalt pas als je tevreden bent. Wordt je foto toch afgekeurd, dan lees je in onze gids over een afgekeurde pasfoto wat je kunt doen.",
+          "[Onze gratis fotocontrole](/maken) toetst je foto aan de eisen van de Rijksoverheid, inclusief zichtbaarheid van je gezicht en ogen. Je betaalt pas als je tevreden bent. Wordt je foto toch afgekeurd, dan lees je in [onze gids over een afgekeurde pasfoto](/gids/pasfoto-afgekeurd) wat je kunt doen.",
         ],
       },
       {
@@ -587,7 +587,7 @@ export const GUIDES: Guide[] = [
         heading: "Nieuwe aanvraag, nieuwe pasfoto",
         paragraphs: [
           "Een verlopen of bijna verlopen document verleng je niet, je vraagt een nieuw document aan bij de gemeente. Neem daarvoor een recente pasfoto mee: niet ouder dan 6 maanden en volgens de officiële eisen.",
-          "Kinderen krijgen vaker een nieuw document, omdat het maar 5 jaar geldig is. Lees ook onze gids over de pasfoto van een baby of kind.",
+          "Kinderen krijgen vaker een nieuw document, omdat het maar 5 jaar geldig is. Lees ook [onze gids over de pasfoto van een baby of kind](/gids/pasfoto-baby-kind).",
         ],
       },
       {

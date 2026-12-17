@@ -76,6 +76,18 @@ export const GUIDES: Guide[] = [
           "Niet ouder dan 6 maanden bij je aanvraag.",
         ],
       },
+      {
+        heading: "Veelgestelde vragen over de eisen",
+        paragraphs: [
+          "**Mag ik mijn pasfoto zelf maken?** Ja, zolang de foto aan alle eisen voldoet en geprint is op fotopapier. Hoe je dat aanpakt lees je in [pasfoto maken met je telefoon](/gids/pasfoto-maken-met-telefoon).",
+          "**Welke achtergrondkleur is goed?** Effen lichtgrijs, lichtblauw of wit. Meer daarover staat in [welke achtergrond voor je pasfoto](/gids/pasfoto-achtergrond).",
+          "**Mag ik met een bril of hoofddeksel op de foto?** Dat kan onder voorwaarden: zie [pasfoto met bril of hoofddeksel](/gids/pasfoto-bril-hoofddeksel).",
+          "**Mag ik lachen?** Nee, de uitdrukking is neutraal met de mond dicht. Lees [lachen op een pasfoto](/gids/pasfoto-lachen-gezichtsuitdrukking).",
+          "**Hoe oud mag de foto zijn?** Niet ouder dan 6 maanden. Zie [hoe oud mag een pasfoto zijn](/gids/pasfoto-hoe-oud).",
+          "**Hoe groot moet mijn gezicht zijn?** De maten staan in [pasfoto formaat](/gids/pasfoto-formaat).",
+          "**Wat als mijn foto toch wordt afgekeurd?** Lees [pasfoto afgekeurd door de gemeente](/gids/pasfoto-afgekeurd). Bij ons krijg je dan gratis een nieuwe set.",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
@@ -111,6 +123,18 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
+        heading: "Hoe lang is je paspoort geldig?",
+        paragraphs: [
+          "Voor volwassenen geldt 10 jaar en voor kinderen onder de 18 jaar 5 jaar. Een nieuw paspoort vraag je aan bij de gemeente, met een nieuwe pasfoto. Meer staat in [hoe lang een paspoort geldig is](/gids/paspoort-geldigheid-nieuwe-pasfoto).",
+        ],
+      },
+      {
+        heading: "Wat kost een pasfoto voor je paspoort?",
+        paragraphs: [
+          "Bij ons krijg je een vel van zes pasfoto's voor €9,95, gecontroleerd op de eisen en bezorgd in je brievenbus. Bekijk de [prijzen](/#prijzen) of [maak je pasfoto thuis](/maken). Daarnaast betaal je zelf de aanvraagkosten van het paspoort bij de gemeente, en die verschillen per gemeente.",
+        ],
+      },
+      {
         heading: "Wonen in het buitenland",
         paragraphs: [
           "Vraag je je paspoort aan via een ambassade of een grensgemeente, dan gelden dezelfde fotoeisen. We bezorgen ook in België en Duitsland.",
@@ -139,6 +163,32 @@ export const GUIDES: Guide[] = [
           "Vraag je beide aan, dan heb je twee foto's nodig. Met één vel van zes pasfoto's heb je genoeg voor beide documenten en houd je er nog over. Meer over de aanvraag staat in [de gids over de pasfoto voor je paspoort](/gids/pasfoto-paspoort).",
         ],
       },
+      {
+        heading: "Wat neem je mee naar de gemeente?",
+        bullets: [
+          "Een geprinte pasfoto die niet ouder is dan 6 maanden en aan de eisen voldoet.",
+          "Je huidige ID-kaart of paspoort, als je die hebt.",
+          "Een betaalpas: de kosten verschillen per gemeente.",
+        ],
+      },
+      {
+        heading: "Zo maak je de foto thuis",
+        paragraphs: [
+          "Ga voor een lichte, effen muur staan met zacht licht van voren en laat iemand anders de foto maken op ooghoogte. Stap voor stap staat het in [pasfoto maken met je telefoon](/gids/pasfoto-maken-met-telefoon). Let vooral op [licht en schaduw](/gids/pasfoto-licht-schaduw) en op [een effen achtergrond](/gids/pasfoto-achtergrond).",
+        ],
+      },
+      {
+        heading: "Hoe lang is een ID-kaart geldig?",
+        paragraphs: [
+          "Voor volwassenen geldt 10 jaar en voor kinderen onder de 18 jaar 5 jaar. Je verlengt de kaart niet, je vraagt een nieuwe aan met een nieuwe foto. Lees [wanneer je een nieuwe pasfoto nodig hebt](/gids/paspoort-geldigheid-nieuwe-pasfoto).",
+        ],
+      },
+      {
+        heading: "Bril, hoofddeksel of kind?",
+        paragraphs: [
+          "Draag je een bril of hoofddeksel, lees dan [wat mag met een bril of hoofddeksel](/gids/pasfoto-bril-hoofddeksel). Heb je een baby of kind, zie dan [een pasfoto van je baby of kind](/gids/pasfoto-baby-kind).",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
@@ -160,6 +210,26 @@ export const GUIDES: Guide[] = [
         heading: "Online verlengen",
         paragraphs: [
           "Online verlengen gaat met een aanvraagcode die je krijgt bij een RDW-erkende fotograaf of fotocabine. Een thuisgemaakte foto werkt daarvoor niet. Het kabinet wil online verlengen landelijk mogelijk maken; de balie blijft daarnaast bestaan.",
+        ],
+      },
+      {
+        heading: "Welke manier past bij jou?",
+        bullets: [
+          "Aan het loket: een geprinte pasfoto die je thuis kunt laten maken, niet ouder dan 6 maanden.",
+          "Online: een aanvraagcode van een RDW-erkende fotograaf of fotocabine, dus geen thuisgemaakte foto.",
+          "Twijfel je? Check bij je gemeente of je een afspraak aan het loket kunt maken en welke foto ze vragen.",
+        ],
+      },
+      {
+        heading: "Welke eisen gelden voor de foto?",
+        paragraphs: [
+          "Voor een pasfoto aan het loket gelden dezelfde eisen als voor een paspoort: 35 x 45 mm, effen lichte achtergrond, gelijkmatig licht en een neutrale uitdrukking. Zie de volledige lijst in [onze gids over de pasfoto-eisen](/gids/pasfoto-eisen). [Onze gratis controle](/maken) toetst je foto daarop voordat je bestelt.",
+        ],
+      },
+      {
+        heading: "Wat neem je mee naar de gemeente?",
+        paragraphs: [
+          "Neem je geprinte pasfoto en je huidige rijbewijs mee. Een checklist voor de aanvraag van andere documenten staat in [pasfoto meenemen naar de gemeente](/gids/pasfoto-gemeente-checklist).",
         ],
       },
     ],

@@ -240,29 +240,61 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-baby-kind",
-    title: "Pasfoto van je baby of kind maken",
-    description: "Tips voor een goede pasfoto van een baby of jong kind, en welke eisen voor kinderen soepeler zijn.",
-    updated: "2026-12-08",
+    title: "Pasfoto van je baby of kind maken: tips en eisen",
+    description: "Zo maak je thuis een goede pasfoto van je baby of kind voor een paspoort of ID-kaart. Met de soepelere eisen onder 6 jaar, praktische tips en wat de gemeente controleert.",
+    updated: "2026-12-17",
     intro:
-      "Ook een baby heeft een eigen paspoort of ID-kaart nodig. Voor kinderen onder de 6 jaar zijn de eisen voor houding en uitdrukking soepeler, maar de foto moet nog steeds scherp en goed belicht zijn.",
+      "Ook een baby heeft een eigen paspoort of ID-kaart nodig om naar het buitenland te reizen. Een stilzittende baby fotograferen lijkt onmogelijk, maar voor jonge kinderen zijn de eisen soepeler en met een paar trucs lukt het thuis. Heb je eerst de algemene regels nodig? Lees dan [de pasfoto-eisen op een rij](/gids/pasfoto-eisen).",
     sections: [
       {
-        heading: "Zo lukt het",
+        heading: "Welke eisen zijn soepeler voor kinderen?",
+        paragraphs: [
+          "Kinderen onder de 6 jaar hoeven niet aan de eisen voor houding en uitdrukking te voldoen. Een baby met open ogen is dus prima. De foto moet nog wel scherp, goed belicht en recent zijn.",
+          "Voor kinderen tot en met 10 jaar is ook de afstand van kin tot kruin ruimer: 19 tot 30 mm, tegenover 26 tot 30 mm bij volwassenen. De foto is net als bij volwassenen 35 x 45 mm. Meer over de maten lees je in [het formaat van een pasfoto](/gids/pasfoto-formaat).",
+        ],
+      },
+      {
+        heading: "Zo maak je de foto stap voor stap",
         bullets: [
           "Leg je baby op een effen witte of lichtgrijze deken en fotografeer recht van boven.",
-          "Zorg voor daglicht en voorkom schaduw van jezelf.",
+          "Zorg voor daglicht en voorkom schaduw van jezelf of de telefoon. Zie ook [licht en schaduw bij een pasfoto](/gids/pasfoto-licht-schaduw).",
           "Ondersteun je je kind? Houd je hand buiten beeld, bijvoorbeeld onder de kleding.",
-          "De ogen moeten open zijn; probeer het op een moment dat je kind wakker en rustig is.",
+          "Kies een moment waarop je kind wakker, gevoerd en rustig is, en maak meerdere foto's achter elkaar.",
+          "Houd de telefoon op ooghoogte van je kind en kijk of het hoofd recht in beeld staat.",
+          "Kies daarna de scherpste foto met open ogen. Het precieze stappenplan staat in [een pasfoto maken met je telefoon](/gids/pasfoto-maken-met-telefoon).",
+        ],
+      },
+      {
+        heading: "Dingen die vaak misgaan",
+        bullets: [
+          "Een speen, knuffel of hand die in beeld staat.",
+          "Schaduw van een kinderstoel, een opgeheven arm of je eigen hoofd.",
+          "Een gekleurde of gevouwen deken waardoor de achtergrond niet egaal is. Meer over de achtergrond lees je bij [de achtergrond van een pasfoto](/gids/pasfoto-achtergrond).",
+          "Een onscherpe foto omdat je kind net bewoog. Neem liever tien foto's dan een.",
+          "Een foto die te oud is. Een kind verandert snel, dus maak hem pas kort voor de aanvraag.",
+        ],
+      },
+      {
+        heading: "Hoe lang is het document geldig?",
+        paragraphs: [
+          "Voor kinderen onder de 18 jaar is een paspoort of ID-kaart 5 jaar geldig, tegenover 10 jaar voor volwassenen. Kinderen hebben dus vaker een nieuwe foto nodig. Lees [hoe lang een paspoort geldig is](/gids/paspoort-geldigheid-nieuwe-pasfoto).",
+        ],
+      },
+      {
+        heading: "Controleer je foto voor je hem laat afdrukken",
+        paragraphs: [
+          "Een afgekeurde foto kost tijd, en bij een baby is een tweede poging lastig. Je kunt je [pasfoto laten controleren en bijsnijden op 35 x 45 mm](/maken), zodat je meteen ziet wat nog beter kan. Wordt je foto toch afgekeurd, lees dan [wat je doet bij een afgekeurde pasfoto](/gids/pasfoto-afgekeurd).",
         ],
       },
       {
         heading: "Let op bij de IND",
         paragraphs: [
-          "Voor een IND-aanvraag van een kind jonger dan 2 jaar vraagt de IND een foto van een fotograaf. Daarvoor zijn onze pasfoto's niet geschikt.",
+          "Voor een IND-aanvraag van een kind jonger dan 2 jaar vraagt de IND een foto van een fotograaf. Daarvoor zijn onze pasfoto's niet geschikt. Voor een Nederlands paspoort of ID-kaart kun je thuis wel een foto maken.",
         ],
       },
     ],
     sources: [RIJKSOVERHEID, { label: "IND: afspraak biometrie", url: "https://ind.nl/nl/biometrie" }],
+    related: ["pasfoto-eisen", "pasfoto-afgekeurd", "pasfoto-maken-met-telefoon"],
   },
   {
     slug: "pasfoto-thuis-fotograaf-of-hokje",

@@ -17,6 +17,7 @@ export default function GarantiePage() {
         <li>Mail ons binnen 30 dagen na levering op <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>, met je bestelnummer en de reden van afkeur.</li>
         <li>Maak een nieuwe foto via onze site; je krijgt een link waarmee je niet opnieuw betaalt.</li>
         <li>Wij printen en versturen de nieuwe set zonder kosten.</li>
+        <li>Omdat we je foto uit privacyoverwegingen maar 14 dagen na verzending bewaren, maak je voor een nieuwe set altijd een nieuwe foto.</li>
       </ul>
       <h2>Wanneer geldt de garantie niet?</h2>
       <ul>

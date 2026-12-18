@@ -40,9 +40,9 @@ async function OrdersTable() {
                 {o.digital_addon && " + digitaal"}
               </td>
               <td>
-                {o.name}
+                {o.name ?? <span className="text-slate-400">gewist (bewaartermijn)</span>}
                 <br />
-                {o.street} {o.house_number}, {o.postal_code} {o.city} ({o.country})
+                {o.street ? `${o.street} ${o.house_number}, ` : ""}{o.postal_code} {o.city ?? ""} ({o.country})
               </td>
               <td>{euro(o.amount_cents)}</td>
               <td>{o.status}</td>

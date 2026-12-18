@@ -18,8 +18,12 @@ export const AUTO_CATEGORIES = new Set(["status_bestelling", "vraag_product", "b
 export const ALWAYS_ESCALATE_CATEGORIES = new Set(["terugbetaling", "annuleren", "adres_wijzigen", "privacy", "klacht"]);
 export const ALWAYS_ESCALATE_ACTIONS = new Set(["terugbetaling", "handmatig"]);
 
-/** Herdruk zonder overleg: alleen binnen deze termijn na verzending (foto's worden daarna verwijderd). */
-export const REPRINT_DAYS = 30;
+/**
+ * Herdruk zonder overleg van het opgeslagen printvel (post niet aangekomen, printfout): alleen zolang het
+ * printvel nog bestaat. Staat gelijk aan de bewaartermijn van foto's en printvellen (lib/retention.ts).
+ */
+import { RETENTION } from "@/lib/retention";
+export const REPRINT_DAYS = RETENTION.photoDaysAfterShipped;
 
 /**
  * Feiten die de agent mag gebruiken in antwoorden. Alles wat hier niet staat, belooft hij niet.
@@ -33,7 +37,7 @@ ${PACKAGES.map((p) => `- ${p.name}: ${p.description}, ${euro(p.priceCents)}`).jo
 - Digitaal bestand erbij: ${euro(DIGITAL_ADDON_CENTS)} extra.
 Betalen: iDEAL via Mollie. Een mislukte of afgebroken betaling kost niets; de klant kan opnieuw bestellen.
 Levering: we printen en versturen binnen 1 werkdag na betaling, per PostNL-brievenbuspost (meestal 1 tot 2 werkdagen onderweg, geen track & trace).
-Herdrukgarantie: wordt de foto binnen ${REPRINT_DAYS} dagen na verzending afgekeurd door de gemeente, of komt de post niet aan, dan sturen we kosteloos een nieuw vel.
-Privacy: foto's zonder bestelling verwijderen we na 24 uur, foto's van een bestelling ${REPRINT_DAYS} dagen na verzending.
+Herdrukgarantie: komt de post niet aan of is er een printfout, en meldt de klant dat binnen ${REPRINT_DAYS} dagen na verzending, dan sturen we kosteloos een nieuw vel van het bewaarde printvel. Keurt de gemeente de foto af, dan krijgt de klant gratis een nieuwe set, binnen 30 dagen na levering; daarvoor is een nieuwe foto nodig (die maakt de klant opnieuw op de site), want na ${REPRINT_DAYS} dagen zijn de foto en het printvel verwijderd.
+Privacy: foto's zonder bestelling verwijderen we na 24 uur, foto's en printvellen van een bestelling ${REPRINT_DAYS} dagen na verzending. Origineel bewaren we niet. Naam en adres wissen we ${RETENTION.addressDaysAfterShipped} dagen na verzending, het e-mailadres ${RETENTION.emailDaysAfterShipped} dagen na verzending.
 Niet mogelijk via de mail: bestelling wijzigen of annuleren, adres wijzigen, geld terugstorten. Dat regelt de eigenaar persoonlijk.
 `.trim();

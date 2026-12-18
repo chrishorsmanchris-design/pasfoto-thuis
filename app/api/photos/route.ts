@@ -78,6 +78,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Geen gezicht gevonden. Probeer het opnieuw." }, { status: 400 });
   }
 
+  // Het origineel wordt alleen in het geheugen gebruikt om de uitsnede te maken en wordt niet opgeslagen.
   const original = Buffer.from(await file.arrayBuffer());
 
   let cropped: Buffer;
@@ -112,14 +113,12 @@ export async function POST(request: Request) {
 
   const base = `${row.id}`;
   const paths = {
-    original_path: `${base}/original.jpg`,
     cropped_path: `${base}/pasfoto.jpg`,
     preview_path: `${base}/preview.jpg`,
   };
   const storage = db.storage.from(BUCKET);
   await Promise.all([
     ...(correction.applied ? [storage.upload(`${base}/pasfoto-onbewerkt.jpg`, uncorrected, { contentType: "image/jpeg" })] : []),
-    storage.upload(paths.original_path, original, { contentType: file.type }),
     storage.upload(paths.cropped_path, cropped, { contentType: "image/jpeg" }),
     storage.upload(paths.preview_path, preview, { contentType: "image/jpeg" }),
   ]);

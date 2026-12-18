@@ -22,7 +22,7 @@ export async function fulfilPaidOrder(orderId: string) {
   const { data: order, error } = await db
     .from("orders")
     .select(
-      "id, package_id, sheet_path, print_provider, email, name, street, house_number, postal_code, city, country, order_photos(position, photos(cropped_path, document_country))",
+      "id, package_id, sheet_path, print_provider, email, name, street, house_number, postal_code, city, country, order_photos(position, photos(id, cropped_path, preview_path, document_country))",
     )
     .eq("id", orderId)
     .single();
@@ -95,4 +95,17 @@ export async function fulfilPaidOrder(orderId: string) {
       ...(result.provider !== "handmatig" ? { status: "geprint" } : {}),
     })
     .eq("id", order.id);
+
+  // De preview met watermerk is alleen voor het maken van de bestelling; direct weg (dataminimalisatie).
+  try {
+    const previews = rows
+      .map((r) => r.photos as unknown as { id: string; preview_path: string | null })
+      .filter((p) => p.preview_path);
+    if (previews.length) {
+      await storage.remove(previews.map((p) => p.preview_path as string));
+      await db.from("photos").update({ preview_path: null }).in("id", previews.map((p) => p.id));
+    }
+  } catch (err) {
+    console.error("[fulfil] preview verwijderen mislukt (cleanup ruimt het later op):", err);
+  }
 }

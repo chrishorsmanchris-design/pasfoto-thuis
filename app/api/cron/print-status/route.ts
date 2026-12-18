@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/auth";
 import { openPrintOrders, syncOrderPrintStatus } from "@/lib/print/status";
 
 export const maxDuration = 120;
@@ -8,7 +9,7 @@ export const maxDuration = 120;
  * bij een externe printpartner de status op, zodat gemiste webhooks geen bestelling laten hangen.
  */
 export async function GET(request: Request) {
-  if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(request)) {
     return new NextResponse(null, { status: 401 });
   }
   const orders = await openPrintOrders();

@@ -214,7 +214,7 @@ export async function handleTicket(ticketId: string) {
       sent_at: sent.sent ? new Date().toISOString() : null, agent_output: output,
     });
     status = sent.sent ? "beantwoord" : "concept_klaar";
-    if (sent.sent) await notifyActivity(`\u2705 Agent antwoordde automatisch (ticket ${ticketId.slice(0, 8)}): ${triage.antwoord.onderwerp}\n${triage.antwoord.tekst.slice(0, 600)}`);
+    if (sent.sent) await notifyActivity(`\u2705 Agent antwoordde automatisch (ticket ${ticketId.slice(0, 8)}).`);
   } else {
     await db.from("ticket_messages").insert({
       ticket_id: ticketId, direction: "concept", author: "agent",

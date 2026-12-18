@@ -8,8 +8,8 @@ import type { PrintStatus } from "./types";
 
 export interface OrderRow {
   id: string;
-  email: string;
-  name: string;
+  email: string | null;
+  name: string | null;
   status: string;
   print_provider: string | null;
   print_external_id: string | null;
@@ -22,9 +22,11 @@ export const COLUMNS =
   "id, email, name, status, print_provider, print_external_id, print_status, print_submitted_at, shipping_mail_sent_at";
 
 /** Voornaam voor de aanhef; valt terug op de hele naam. */
-const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
+const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] || "klant";
 
 async function sendShippedMail(order: OrderRow, status: PrintStatus) {
+  // E-mailadres al gewist (bewaartermijn verstreken): niets te sturen.
+  if (!order.email) return { sent: false };
   const tracking = status.trackingUrl
     ? `\nVolg je zending: ${status.trackingUrl}\n`
     : status.trackingCode

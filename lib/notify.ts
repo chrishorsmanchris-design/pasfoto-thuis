@@ -30,7 +30,7 @@ export async function notifyTelegram(text: string): Promise<boolean> {
   }
 }
 
-/** Activiteitsregel (bijv. inkomende of uitgaande klantmail) alleen naar de Telegram-groep. Geen namen of adressen meesturen. */
+/** Activiteitsregel (bijv. inkomende of uitgaande klantmail) alleen naar de Telegram-groep. Geen namen, adressen of mailtekst meesturen: alleen een ticket- of bestelnummer. */
 export const notifyActivity = (text: string) => notifyTelegram(text);
 
 export async function notifyOwner(opts: {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/auth";
 import { BUCKET, supabaseAdmin } from "@/lib/supabase";
 
 
@@ -9,7 +10,7 @@ import { BUCKET, supabaseAdmin } from "@/lib/supabase";
  * Bestelgegevens (naam, adres, bedrag) blijven voor de administratie (fiscale bewaarplicht 7 jaar).
  */
 export async function GET(request: Request) {
-  if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(request)) {
     return new NextResponse(null, { status: 401 });
   }
   const db = supabaseAdmin();

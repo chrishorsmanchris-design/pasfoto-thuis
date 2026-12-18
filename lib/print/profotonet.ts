@@ -78,7 +78,7 @@ export const profotonet: PrintProvider = {
       })),
     };
     const res = await fetch(`${BASE}/order`, { method: "POST", headers: headers(), body: JSON.stringify(body) });
-    if (!res.ok) throw new Error(`Profotonet bestelling mislukt: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`Profotonet bestelling mislukt: ${res.status} ${(await res.text()).slice(0, 300)}`);
     const json = (await res.json()) as { orderId?: string | number };
     // De bestelling wordt eerst een winkelwagen en krijgt een orderId zodra de bestanden binnen zijn;
     // ons eigen referenceId blijft daarom de sleutel om status op te vragen.

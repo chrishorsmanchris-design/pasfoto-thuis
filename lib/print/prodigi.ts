@@ -60,7 +60,7 @@ export const prodigi: PrintProvider = {
         })),
       }),
     });
-    if (!res.ok) throw new Error(`Prodigi bestelling mislukt: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`Prodigi bestelling mislukt: ${res.status} ${(await res.text()).slice(0, 300)}`);
     const json = (await res.json()) as { order?: { id?: string }; id?: string };
     return { externalId: json.order?.id ?? json.id ?? job.orderId };
   },

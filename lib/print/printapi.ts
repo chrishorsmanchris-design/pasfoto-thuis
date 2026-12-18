@@ -114,7 +114,7 @@ export const printApi: PrintProvider = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`Print API bestelling mislukt: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`Print API bestelling mislukt: ${res.status} ${(await res.text()).slice(0, 300)}`);
     const json = (await res.json()) as { id?: string };
     if (!json.id) throw new Error("Print API gaf geen bestelnummer terug");
     return { externalId: json.id };

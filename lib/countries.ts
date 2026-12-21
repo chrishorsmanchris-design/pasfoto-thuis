@@ -277,7 +277,7 @@ export type ScanVerdict = "geschikt" | "beperkt" | "digitaal" | "loket";
 export const EUROPE_SCAN: { code: string; name: string; verdict: ScanVerdict; reason: string; confirmed: boolean; url: string }[] = [
   { code: "NL", name: "Nederland", verdict: "geschikt", reason: "Geprinte foto op glad fotopapier, 35 x 45", confirmed: true, url: NL_SRC.url },
   { code: "IT", name: "Italië", verdict: "geschikt", reason: "Geprint of digitaal (USB) bij CIE en paspoort", confirmed: true, url: "https://www.esteri.it/en/servizi-opportunita/italiani-all-estero/documenti_di_viaggio/linee-guida-foto-icao/" },
-  { code: "ES", name: "Spanje", verdict: "geschikt", reason: "DNI-foto van 26 x 32 mm, een andere maat dan 35 x 45; zelf geprint is niet officieel bevestigd", confirmed: false, url: "https://www.caib.es/sites/civitasmanualsisuport/f/148484" },
+  { code: "ES", name: "Spanje", verdict: "geschikt", reason: "DNI-foto van 26 x 32 mm, een andere maat dan 35 x 45", confirmed: false, url: "https://www.caib.es/sites/civitasmanualsisuport/f/148484" },
   { code: "AT", name: "Oostenrijk", verdict: "geschikt", reason: "Papier blijft naast E-Bild; glanzend papier", confirmed: true, url: "https://www.oesterreich.gv.at/de/lexicon/P/Seite.991253.html" },
   { code: "DK", name: "Denemarken", verdict: "geschikt", reason: "Eigen foto op goed fotopapier, of loketfoto tegen betaling", confirmed: true, url: "https://www.kk.dk/borger/borgerservice/pas/bestil-nyt-pas" },
   { code: "PL", name: "Polen", verdict: "geschikt", reason: "Geprinte 35 x 45 bij het loket", confirmed: true, url: "https://www.gov.pl/gov/zdjecie-do-dowodu-lub-paszportu" },

@@ -34,13 +34,15 @@ export async function notifyTelegram(text: string): Promise<boolean> {
  * Drie categorieen, zodat je in Telegram (en ntfy) in een oogopslag ziet waar een melding over gaat:
  * - order: nieuwe bestelling
  * - klantvraag: klantmail, antwoord, herdruk
- * - overig: incidenten, drukker/SFTP, reviews
+ * - review: nieuwe klantreview
+ * - overig: incidenten, drukker/SFTP
  */
-export type NotifyCategory = "order" | "klantvraag" | "overig";
+export type NotifyCategory = "order" | "klantvraag" | "review" | "overig";
 
 const CATEGORY: Record<NotifyCategory, { emoji: string; label: string }> = {
   order: { emoji: "\u{1F6D2}", label: "ORDER" },
   klantvraag: { emoji: "\u{1F4AC}", label: "KLANTVRAAG" },
+  review: { emoji: "\u2B50", label: "REVIEW" },
   overig: { emoji: "\u{1F514}", label: "OVERIG" },
 };
 

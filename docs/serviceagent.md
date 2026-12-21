@@ -104,6 +104,7 @@ Elke melding begint met een vaste kop, zodat je direct ziet waar het over gaat:
 |---|---|
 | 🛒 ORDER | Nieuwe bestelling |
 | 💬 KLANTVRAAG | Nieuwe klantmail, antwoord verstuurd (door agent of jou), klantmail wacht op jou, herdruk nodig |
-| 🔔 OVERIG | Incidenten, SFTP-/drukkerfouten, nieuwe reviews |
+| ⭐ REVIEW | Nieuwe klantreview met conceptantwoord |
+| 🔔 OVERIG | Incidenten en SFTP-/drukkerfouten |
 
 Bij hoge prioriteit staat er een ⚠️ achter de kop. In ntfy staat de categorie als tekst voor de titel (bijv. "ORDER: Nieuwe bestelling").

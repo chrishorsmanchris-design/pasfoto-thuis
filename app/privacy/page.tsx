@@ -26,6 +26,7 @@ export default function PrivacyPage() {
         </li>
         <li>Bij een bestelling: naam, adres, e-mailadres en het bedrag. Je betaalgegevens gaan rechtstreeks naar Mollie; wij zien je rekening- of kaartnummer niet.</li>
         <li>Als je ons mailt: je e-mailadres, naam en wat je schrijft.</li>
+        <li>Anonieme bezoekcijfers en een paar stappen in de bestelflow (zoals &quot;camera geopend&quot; of &quot;bestelling betaald&quot;), via Vercel Web Analytics. Zonder cookies, zonder je foto of adresgegevens en zonder je te volgen over andere sites.</li>
         <li>In je eigen browser onthouden we welke foto&apos;s in je winkelmand zitten. Dat is functioneel en wordt niet naar ons gestuurd.</li>
       </ul>
 

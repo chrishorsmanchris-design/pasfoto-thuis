@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { track } from "@vercel/analytics";
 import { analyseImage, analyseVideoFrame, getLandmarker, hint, lightHint, type Geometry } from "@/lib/face";
 import { addPhotoId } from "@/lib/cart";
 import { whitenBackground } from "@/lib/background";
@@ -186,6 +187,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
 
   async function openCamera() {
     if (opening) return;
+    track("camera_geopend");
     setError(null);
     setCameraProblem(null);
     setLiveHint("Camera starten...");
@@ -283,6 +285,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
       return;
     }
     setEdited(backgroundWhitened);
+    track(json.approved ? "check_geslaagd" : "check_afgekeurd");
     setResult(json);
     setStage("result");
   }
@@ -359,6 +362,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
 
   function order() {
     if (!result) return;
+    track("naar_bestellen");
     addPhotoId(result.id);
     router.push("/bestellen");
   }

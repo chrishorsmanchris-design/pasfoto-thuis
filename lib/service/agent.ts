@@ -214,7 +214,7 @@ export async function handleTicket(ticketId: string) {
       sent_at: sent.sent ? new Date().toISOString() : null, agent_output: output,
     });
     status = sent.sent ? "beantwoord" : "concept_klaar";
-    if (sent.sent) await notifyActivity(`\u2705 Agent antwoordde automatisch (ticket ${ticketId.slice(0, 8)}).`);
+    if (sent.sent) await notifyActivity("klantvraag", `\u2705 Agent antwoordde automatisch (ticket ${ticketId.slice(0, 8)}).`);
   } else {
     await db.from("ticket_messages").insert({
       ticket_id: ticketId, direction: "concept", author: "agent",
@@ -233,6 +233,7 @@ export async function handleTicket(ticketId: string) {
   // Melding: bij escalatie altijd, bij herdruk (moet geprint worden). Incidenten melden zichzelf al.
   if (decision.escalate && !incidentId) {
     await notifyOwner({
+      category: "klantvraag",
       title: "Klantmail wacht op jou",
       message: `${ticket.subject}\n${triage.samenvatting}\nReden: ${decision.reason}`,
       priority: "high",
@@ -241,6 +242,7 @@ export async function handleTicket(ticketId: string) {
     });
   } else if (triage.gewenste_actie === "herdruk" && !decision.escalate) {
     await notifyOwner({
+      category: "klantvraag",
       title: "Herdruk nodig",
       message: `${triage.samenvatting}${triage.order_id ? `\nBestelling ${triage.order_id.slice(0, 8)}` : ""}`,
       tags: ["printer"],

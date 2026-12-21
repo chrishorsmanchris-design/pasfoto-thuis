@@ -54,7 +54,7 @@ export async function ingestMail(mail: InboundMail): Promise<{ ok: true; ticket?
   if (msgErr?.code === "23505") return { ok: true, duplicate: true };
   if (msgErr) throw msgErr;
 
-  await notifyActivity(`\u2709\uFE0F Nieuwe klantvraag (ticket ${ticketId.slice(0, 8)}). Lees en beantwoord in /admin/service.`);
+  await notifyActivity("klantvraag", `Nieuwe klantvraag (ticket ${ticketId.slice(0, 8)}). Lees en beantwoord in /admin/service.`);
 
   // Analyse na het antwoord aan Postmark; mislukt het, dan pakt de service-cron het ticket (status 'nieuw') later op.
   const id = ticketId;

@@ -75,6 +75,7 @@ export async function openIncident(input: {
 
   if (needsOwner || input.severity === "hoog") {
     await notifyOwner({
+      category: "overig",
       title: `Incident: ${INCIDENT_LABEL[input.type]}`,
       message: input.title + (needsOwner ? "\nWacht op jouw beslissing." : ""),
       priority: input.severity === "hoog" ? "high" : "default",

@@ -28,9 +28,9 @@ const RIJKSOVERHEID = {
 export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-eisen",
-    title: "Pasfoto-eisen 2026: de regels op een rij (paspoort, ID-kaart)",
-    description: "Alle officiële eisen voor een pasfoto in 2026: formaat 35 x 45 mm, achtergrond, licht, bril en uitdrukking. Check je foto gratis voordat je bestelt.",
-    updated: "2026-12-17",
+    title: "Pasfoto eisen 2026: alle regels op een rij",
+    description: "Pasfoto eisen 2026 voor paspoort, ID-kaart en rijbewijs: formaat 35 x 45 mm, achtergrond, licht, bril en uitdrukking. Check je foto gratis.",
+    updated: "2026-12-21",
     intro:
       "Een pasfoto voor een Nederlands paspoort, ID-kaart of rijbewijs, vaak een biometrische pasfoto genoemd, moet aan vaste eisen voldoen. Hieronder staan ze kort en overzichtelijk. Onze automatische controle toetst je foto op precies deze punten.",
     sections: [
@@ -89,13 +89,14 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
+    related: ["pasfoto-maken-met-telefoon", "pasfoto-afgekeurd", "pasfoto-formaat"],
     sources: [RIJKSOVERHEID],
   },
   {
     slug: "pasfoto-paspoort",
-    title: "Pasfoto voor je paspoort: eisen en thuis maken",
-    description: "Zo maak je thuis een pasfoto voor je Nederlandse paspoort die de gemeente goedkeurt. Eisen, kosten en tips, met gratis controle vooraf.",
-    updated: "2026-12-17",
+    title: "Pasfoto paspoort: eisen en thuis maken",
+    description: "Pasfoto voor je paspoort: wat de gemeente eist, hoe je hem thuis maakt en wat je meeneemt. Gratis gecontroleerd, vanaf €9,95 bezorgd.",
+    updated: "2026-12-21",
     intro:
       "Bij het aanvragen van een paspoort neem je zelf een geprinte pasfoto mee naar de gemeente. Die foto mag je thuis maken, zolang hij aan de officiële eisen voldoet.",
     sections: [
@@ -131,7 +132,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Wat kost een pasfoto voor je paspoort?",
         paragraphs: [
-          "Bij ons krijg je een vel van zes pasfoto's voor €9,95, gecontroleerd op de eisen en bezorgd in je brievenbus. Bekijk de [prijzen](/#prijzen) of [maak je pasfoto thuis](/maken). Daarnaast betaal je zelf de aanvraagkosten van het paspoort bij de gemeente, en die verschillen per gemeente.",
+          "Bij ons krijg je een vel van zes pasfoto's voor €9,95, gecontroleerd op de eisen en bezorgd in je brievenbus. Bekijk de [prijzen](/#prijzen) of [maak je pasfoto thuis](/maken). Daarnaast betaal je zelf de aanvraagkosten van het paspoort bij de gemeente, en die verschillen per gemeente. Meer over de prijzen staat in [pasfoto kosten](/gids/pasfoto-kosten) en over het bestellen in [pasfoto online bestellen](/gids/pasfoto-online-bestellen).",
         ],
       },
       {
@@ -141,13 +142,14 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
+    related: ["pasfoto-eisen", "pasfoto-hoeveel-nodig", "pasfoto-gemeente-checklist"],
     sources: [RIJKSOVERHEID],
   },
   {
     slug: "pasfoto-id-kaart",
-    title: "Pasfoto voor je ID-kaart: eisen, kosten en thuis maken",
+    title: "Pasfoto ID-kaart: eisen, kosten en maken",
     description: "Pasfoto voor je Nederlandse ID-kaart: dezelfde eisen als bij een paspoort. Zo maak je hem thuis met je telefoon, gratis gecontroleerd, vanaf €9,95 bezorgd.",
-    updated: "2026-12-17",
+    updated: "2026-12-21",
     intro:
       "Voor een identiteitskaart gelden precies dezelfde pasfoto-eisen als voor een paspoort. Ook hier neem je een geprinte foto mee naar de gemeente.",
     sections: [
@@ -160,7 +162,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Paspoort en ID-kaart tegelijk?",
         paragraphs: [
-          "Vraag je beide aan, dan heb je twee foto's nodig. Met één vel van zes pasfoto's heb je genoeg voor beide documenten en houd je er nog over. Meer over de aanvraag staat in [de gids over de pasfoto voor je paspoort](/gids/pasfoto-paspoort).",
+          "Vraag je beide aan, dan heb je twee foto's nodig. Met één vel van zes pasfoto's heb je genoeg voor beide documenten en houd je er nog over. Lees ook [hoeveel pasfoto's je nodig hebt](/gids/pasfoto-hoeveel-nodig). Meer over de aanvraag staat in [de gids over de pasfoto voor je paspoort](/gids/pasfoto-paspoort).",
         ],
       },
       {
@@ -190,20 +192,21 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
+    related: ["pasfoto-eisen", "pasfoto-hoeveel-nodig", "pasfoto-baby-kind"],
     sources: [RIJKSOVERHEID],
   },
   {
     slug: "pasfoto-rijbewijs",
-    title: "Pasfoto voor je rijbewijs: eisen, balie of online",
-    description: "De eisen aan een pasfoto voor je rijbewijs. Wanneer kun je een thuisgemaakte pasfoto gebruiken, en wanneer heb je een RDW-erkende fotograaf nodig?",
-    updated: "2026-12-17",
+    title: "Foto rijbewijs: eisen, balie of online",
+    description: "Foto voor je rijbewijs: dezelfde eisen als een paspoort aan het loket. Online verlengen? Dan heb je een RDW-erkende fotograaf nodig. Zo weet je wat past.",
+    updated: "2026-12-21",
     intro:
       "Voor je rijbewijs hangt het af van hoe je verlengt. Aan het gemeenteloket neem je een geprinte pasfoto mee. Online verlengen kan alleen met een digitale foto van een RDW-erkende fotograaf of fotocabine.",
     sections: [
       {
         heading: "Verlengen aan het gemeenteloket",
         paragraphs: [
-          "Je neemt een pasfoto mee die niet ouder is dan 6 maanden en voldoet aan de eisen van de Rijksoverheid. Daarvoor kun je onze pasfoto's gebruiken.",
+          "Je neemt een pasfoto mee die niet ouder is dan 6 maanden en voldoet aan de eisen van de Rijksoverheid. Daarvoor kun je onze pasfoto's gebruiken. Hoeveel foto's je meeneemt, lees je in [hoeveel pasfoto's je nodig hebt](/gids/pasfoto-hoeveel-nodig). Wat een foto kost, staat in [pasfoto kosten](/gids/pasfoto-kosten).",
         ],
       },
       {
@@ -233,6 +236,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
+    related: ["pasfoto-eisen", "pasfoto-bril-hoofddeksel", "pasfoto-kosten"],
     sources: [
       { label: "Gemeente Den Haag: rijbewijs verlengen", url: "https://www.denhaag.nl/nl/rijbewijs/rijbewijs-verlengen/" },
       { label: "RDW: aanvraagcode bij het maken van de pasfoto", url: "https://www.rdw.nl/gemeente/nieuws/2025/aanvraagcode-dar-verandering-bij-maken-pasfoto" },
@@ -240,9 +244,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-baby-kind",
-    title: "Pasfoto van je baby of kind maken: tips en eisen",
-    description: "Zo maak je thuis een goede pasfoto van je baby of kind voor een paspoort of ID-kaart. Met de soepelere eisen onder 6 jaar, praktische tips en wat de gemeente controleert.",
-    updated: "2026-12-17",
+    title: "Pasfoto baby: eisen en tips om thuis te maken",
+    description: "Pasfoto van je baby of kind voor paspoort of ID-kaart: de soepelere eisen onder 6 jaar, praktische tips en wat de gemeente controleert.",
+    updated: "2026-12-21",
     intro:
       "Ook een baby heeft een eigen paspoort of ID-kaart nodig om naar het buitenland te reizen. Een stilzittende baby fotograferen lijkt onmogelijk, maar voor jonge kinderen zijn de eisen soepeler en met een paar trucs lukt het thuis. Heb je eerst de algemene regels nodig? Lees dan [de pasfoto-eisen op een rij](/gids/pasfoto-eisen).",
     sections: [
@@ -325,9 +329,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-kosten",
-    title: "Wat kost een pasfoto? Thuis, fotograaf en hokje vergeleken",
-    description: "Wat kost een pasfoto voor je paspoort of ID-kaart? Vergelijk thuis maken (vanaf €9,95 voor 6 foto's, bezorgd), de fotograaf en het fotohokje.",
-    updated: "2026-12-17",
+    title: "Pasfoto kosten: prijs thuis, fotograaf en hokje",
+    description: "Wat kost een pasfoto? Thuis vanaf €9,95 voor 6 foto's, bezorgd. Vergelijk met de fotograaf en het fotohokje, waar je vaak 10 tot 15 euro betaalt.",
+    updated: "2026-12-21",
     intro:
       "Een pasfoto kost bij een fotograaf of in een fotohokje meestal 10 tot 15 euro. Thuis maken is goedkoper, zeker als je meerdere foto's nodig hebt. Hieronder zie je wat je betaalt en wat er verder meetelt.",
     sections: [
@@ -675,9 +679,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "pasfoto-haar-sieraden",
-    title: "Pasfoto: haar, pony, oorbellen en piercings",
+    title: "Pasfoto oorbellen, haar en piercings: wat mag?",
     description: "Wat mag er wel en niet op een pasfoto: haar, pony, pruik, oorbellen, piercings en tatoeages.",
-    updated: "2026-12-17",
+    updated: "2026-12-21",
     intro:
       "Je hoeft je uiterlijk niet aan te passen voor een pasfoto, zolang je gezicht en ogen goed zichtbaar zijn. Dit mag.",
     sections: [
@@ -933,6 +937,108 @@ export const GUIDES: Guide[] = [
         url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart/vraag-en-antwoord/aanvragen-paspoort-of-id-kaart-buitenland",
       },
     ],
+  },
+  {
+    slug: "pasfoto-online-bestellen",
+    title: "Pasfoto online bestellen: zo werkt het",
+    description: "Pasfoto online bestellen voor paspoort of ID-kaart: upload je foto, laat hem gratis controleren, betaal met iDEAL en ontvang hem in je brievenbus.",
+    updated: "2026-12-21",
+    intro:
+      "Een pasfoto online bestellen betekent dat je de foto zelf maakt, een dienst hem controleert en print, en je hem thuis ontvangt. Je hoeft niet naar een fotograaf of fotohokje. Hieronder zie je hoe dat bij ons werkt en waar je op moet letten, wat je ook kiest.",
+    sections: [
+      {
+        heading: "Zo bestel je een pasfoto online",
+        bullets: [
+          "Maak een foto met je telefoon of laptop voor een lichte, effen muur, met zacht licht van voren.",
+          "Upload hem op [de pagina om je pasfoto te maken](/maken). Je ziet meteen wat nog beter kan, zoals meer licht of een rechter hoofd.",
+          "Klopt de foto, dan snijden we hem bij op 35 x 45 mm. Pas daarna kies je een pakket en betaal je met iDEAL.",
+          "Wij printen de foto's op glad fotopapier en bezorgen ze in je brievenbus.",
+        ],
+      },
+      {
+        heading: "Wat kost het?",
+        paragraphs: [
+          "Een vel van zes pasfoto's van één persoon kost €9,95, inclusief printen en verzending in Nederland. Voor meer personen of meer foto's zijn er grotere pakketten. De volledige vergelijking met de fotograaf en het hokje staat in [pasfoto kosten](/gids/pasfoto-kosten).",
+        ],
+      },
+      {
+        heading: "Waar let je op bij een online bestelling?",
+        bullets: [
+          "Controleert de dienst je foto op de eisen vóór je betaalt? Zo niet, dan weet je pas bij de gemeente of de foto goed is. Zie de [pasfoto-eisen](/gids/pasfoto-eisen).",
+          "Wordt de foto op glad fotopapier afgedrukt in 35 x 45 mm? Zie [pasfoto afdrukken](/gids/pasfoto-afdrukken).",
+          "Wat gebeurt er als de gemeente de foto afkeurt? Bij ons krijg je dan gratis een nieuwe set, lees [pasfoto afgekeurd](/gids/pasfoto-afgekeurd).",
+          "Hoe lang duurt de bezorging, en is de foto op tijd? Een pasfoto mag niet ouder zijn dan 6 maanden, zie [hoe oud een pasfoto mag zijn](/gids/pasfoto-hoe-oud).",
+        ],
+      },
+      {
+        heading: "Voor welke documenten kun je bestellen?",
+        paragraphs: [
+          "De foto's zijn bedoeld voor een Nederlands [paspoort](/gids/pasfoto-paspoort) of [ID-kaart](/gids/pasfoto-id-kaart), en voor het [rijbewijs](/gids/pasfoto-rijbewijs) als je aan het gemeenteloket verlengt. Online je rijbewijs verlengen kan alleen met een digitale foto van een RDW-erkende fotograaf of fotocabine, daarvoor is een thuisgemaakte foto niet geschikt. We bezorgen ook in België en Duitsland.",
+        ],
+      },
+      {
+        heading: "Klaar om te beginnen?",
+        paragraphs: [
+          "Je betaalt pas als de foto klopt. [Maak je pasfoto](/maken) en bekijk de [prijzen](/#prijzen).",
+        ],
+      },
+    ],
+    related: ["pasfoto-kosten", "pasfoto-printen", "pasfoto-maken-met-telefoon"],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-hoeveel-nodig",
+    title: "Hoeveel pasfoto's heb je nodig voor paspoort of ID-kaart?",
+    description: "Hoeveel pasfoto's heb je nodig voor een paspoort, ID-kaart of rijbewijs? Per aanvraag één, en wat dat betekent als je er meer tegelijk aanvraagt.",
+    updated: "2026-12-21",
+    intro:
+      "Voor een aanvraag neem je één geprinte pasfoto mee naar de gemeente. Vraag je meer documenten tegelijk aan, of doe je dat voor je gezin, dan heb je per document een foto nodig. Hieronder staat hoeveel dat in de praktijk is.",
+    sections: [
+      {
+        heading: "Hoeveel pasfoto's per document?",
+        bullets: [
+          "Paspoort: één pasfoto per aanvraag.",
+          "ID-kaart: één pasfoto per aanvraag.",
+          "Rijbewijs: één pasfoto per aanvraag, als je aan het loket verlengt.",
+          "Vraag je meerdere documenten tegelijk aan, dan heb je voor elk document een foto nodig.",
+        ],
+      },
+      {
+        heading: "Een paar voorbeelden",
+        bullets: [
+          "Alleen een paspoort of alleen een ID-kaart: 1 foto.",
+          "Paspoort en ID-kaart tegelijk: 2 foto's.",
+          "Een gezin van vier met allemaal een paspoort: 4 foto's, elk van de juiste persoon.",
+          "Je wilt reserve voor een afkeuring of een volgende aanvraag: neem liever een vel met meer foto's.",
+        ],
+      },
+      {
+        heading: "Waarom zes foto's op een vel?",
+        paragraphs: [
+          "Je betaalt bij ons voor een vel met zes pasfoto's van één persoon (€9,95). Dat is ruim voldoende voor één aanvraag of voor een paspoort en ID-kaart samen, en je houdt reserve over. Voor meer personen zijn er pakketten met 12 of 24 foto's. De prijzen vergelijk je in [pasfoto kosten](/gids/pasfoto-kosten).",
+        ],
+      },
+      {
+        heading: "Houd rekening met de leeftijd van de foto",
+        paragraphs: [
+          "Een pasfoto mag niet ouder zijn dan 6 maanden op het moment van aanvraag. Bewaar reservefoto's dus niet te lang. Lees [hoe oud een pasfoto mag zijn](/gids/pasfoto-hoe-oud).",
+        ],
+      },
+      {
+        heading: "Check bij je gemeente",
+        paragraphs: [
+          "Dit is wat de Rijksoverheid en de meeste gemeenten vragen, maar een gemeente kan eigen afspraken hebben, bijvoorbeeld voor de afspraak of de betaling. Kijk daarom op de website van je gemeente. Een checklist staat in [pasfoto meenemen naar de gemeente](/gids/pasfoto-gemeente-checklist).",
+        ],
+      },
+      {
+        heading: "Zo kom je aan je foto's",
+        paragraphs: [
+          "[Maak je pasfoto thuis](/maken), laat hem gratis controleren en ontvang hem in je brievenbus. Lees ook [pasfoto online bestellen](/gids/pasfoto-online-bestellen) en de [eisen voor een pasfoto](/gids/pasfoto-eisen).",
+        ],
+      },
+    ],
+    related: ["pasfoto-paspoort", "pasfoto-id-kaart", "pasfoto-online-bestellen"],
+    sources: [RIJKSOVERHEID],
   },
 ];
 

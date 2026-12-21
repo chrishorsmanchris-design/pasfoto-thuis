@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     if (payment.status === "failed") {
       await openIncident({
         type: "betaling_mislukt",
-        title: `Betaling geweigerd voor bestelling ${order.id.slice(0, 8)} (${order.name})`,
+        title: `Betaling geweigerd voor bestelling ${order.id.slice(0, 8)}`,
         severity: "laag",
         source: "detectie",
         orderId: order.id,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { handleTicket } from "@/lib/service/agent";
 import { detectIncidents } from "@/lib/service/incidents";
@@ -13,7 +14,7 @@ export const maxDuration = 300;
  * - haalt nieuwe Google-reviews op en maakt conceptantwoorden.
  */
 export async function GET(request: Request) {
-  if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(request)) {
     return new NextResponse(null, { status: 401 });
   }
   const db = supabaseAdmin();

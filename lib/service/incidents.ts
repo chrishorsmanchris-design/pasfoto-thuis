@@ -117,13 +117,13 @@ export async function setIncidentStatus(incidentId: string, status: IncidentStat
  */
 export async function detectIncidents(): Promise<{ lateToShip: number }> {
   const db = supabaseAdmin();
-  const { data: late, error } = await db.from("orders_late_to_ship").select("id, paid_at, name").limit(100);
+  const { data: late, error } = await db.from("orders_late_to_ship").select("id, paid_at").limit(100);
   if (error) throw error;
   let created = 0;
   for (const o of late ?? []) {
     const res = await openIncident({
       type: "zending_vertraagd",
-      title: `Bestelling ${o.id.slice(0, 8)} (${o.name}) is na 2 dagen nog niet verzonden`,
+      title: `Bestelling ${o.id.slice(0, 8)} is na 2 dagen nog niet verzonden`,
       severity: "hoog",
       source: "detectie",
       orderId: o.id,

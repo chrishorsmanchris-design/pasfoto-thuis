@@ -47,7 +47,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "Wat gebeurt er met mijn foto?",
-    a: "We gebruiken je foto alleen om je pasfoto's te maken. Zonder bestelling verwijderen we hem automatisch binnen 24 uur, met een bestelling 30 dagen na verzending. We gebruiken foto's nooit voor reclame of om AI te trainen.",
+    a: "We gebruiken je foto alleen om je pasfoto's te maken. Zonder bestelling verwijderen we hem automatisch binnen 24 uur, met een bestelling 14 dagen na verzending. Je originele foto bewaren we niet. We gebruiken foto's nooit voor reclame of om AI te trainen.",
   },
   {
     q: "Kan ik ook alleen een digitale pasfoto krijgen?",

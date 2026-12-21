@@ -2,6 +2,8 @@
  * Gidsen voor SEO en uitleg. Eigen teksten, gebaseerd op de officiële bronnen die per gids staan.
  * Controleer de bronnen periodiek: regels kunnen veranderen.
  */
+import { COUNTRIES, EUROPE_SCAN, type ScanVerdict } from "@/lib/countries";
+
 export interface GuideSection {
   heading: string;
   paragraphs?: string[];
@@ -21,6 +23,19 @@ export interface Guide {
 const RIJKSOVERHEID = {
   label: "Rijksoverheid: eisen pasfoto paspoort en ID-kaart",
   url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart/eisen-pasfoto-paspoort-id-kaart",
+};
+
+
+/** Interne opmerkingen uit de scan horen niet op de openbare pagina. */
+const clean = (reason: string) => reason.replace(/\.? ?Buiten EU: douane/, "").replace(/; kans voor een digitaal product/, "");
+
+const scanBullets = (verdict: ScanVerdict) =>
+  EUROPE_SCAN.filter((c) => c.verdict === verdict).map((c) => `${c.name}: ${clean(c.reason)}${c.confirmed ? "" : " (niet officieel bevestigd)"}.`);
+
+const compareBullets = (code: "NL" | "PL" | "IT") => {
+  const c = COUNTRIES[code];
+  const bg = c.backgrounds.value.join(", ");
+  return `${c.name}: ${c.photoMm.value.width} x ${c.photoMm.value.height} mm, achtergrond ${bg}, foto niet ouder dan ${c.maxAgeMonths.value} maanden. ${c.expression.value}.`;
 };
 
 export const GUIDES: Guide[] = [
@@ -583,6 +598,52 @@ export const GUIDES: Guide[] = [
         label: "Rijksoverheid: duur geldigheid paspoort of identiteitskaart",
         url: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/paspoort-en-identiteitskaart/duur-geldigheid-paspoort-of-nederlandse-identiteitskaart",
       },
+    ],
+  },
+  {
+    slug: "pasfoto-eisen-per-land",
+    title: "Pasfoto-eisen per land in Europa: mag je thuis een foto maken?",
+    description: "Overzicht van 30 Europese landen: waar een zelf geprinte pasfoto kan, waar alleen een digitale foto telt en waar de overheid zelf fotografeert.",
+    updated: "2026-12-21",
+    intro:
+      "Wie een paspoort of ID-kaart aanvraagt, loopt tegen een vraag aan die per land verschilt: mag je de foto zelf maken en printen, of moet hij van een fotograaf of van de overheid zelf komen? Dit overzicht zet de regels van 30 Europese landen naast elkaar. Het is gebaseerd op de officiële bronnen en gecontroleerd op 8 december 2026. Regels veranderen, dus controleer altijd de site van de instantie waar je de aanvraag doet.",
+    sections: [
+      {
+        heading: "Zelf geprinte foto toegestaan",
+        paragraphs: ["In deze landen mag je volgens de bron een zelf gemaakte, geprinte foto meenemen, mits hij aan de eisen voldoet."],
+        bullets: scanBullets("geschikt"),
+      },
+      {
+        heading: "Beperkt of verschilt per loket",
+        paragraphs: ["Hier kan een geprinte foto, maar niet voor elke aanvraag of niet bij elk kantoor."],
+        bullets: scanBullets("beperkt"),
+      },
+      {
+        heading: "Alleen een digitale foto",
+        paragraphs: ["De overheid wil de foto digitaal, soms via een fotograaf, een fotohokje of een eigen upload."],
+        bullets: scanBullets("digitaal"),
+      },
+      {
+        heading: "De overheid fotografeert zelf",
+        paragraphs: ["Hier wordt de foto bij de aanvraag ter plekke gemaakt. Een meegebrachte foto is niet nodig of wordt niet gebruikt."],
+        bullets: scanBullets("loket"),
+      },
+      {
+        heading: "Nederland, Polen en Italië op een rij",
+        paragraphs: ["Voor deze drie landen controleren wij foto's. De hoofdlijnen naast elkaar:"],
+        bullets: [compareBullets("NL"), compareBullets("PL"), compareBullets("IT")],
+      },
+      {
+        heading: "Zo ga je verder",
+        paragraphs: [
+          "Staat jouw land onder 'zelf geprinte foto toegestaan', lees dan de officiële eisen en controleer je foto daarop voordat je print. Staat het onder de andere kopjes, volg dan de route van je land. Onze fotocontrole is er voor Nederland, Polen en Italië.",
+        ],
+      },
+    ],
+    sources: [
+      RIJKSOVERHEID,
+      { label: "gov.pl: zdjęcie do dowodu lub paszportu", url: "https://www.gov.pl/gov/zdjecie-do-dowodu-lub-paszportu" },
+      { label: "Ministero degli Esteri: linee guida foto ICAO", url: "https://www.esteri.it/en/servizi-opportunita/italiani-all-estero/documenti_di_viaggio/linee-guida-foto-icao/" },
     ],
   },
 ];

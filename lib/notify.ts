@@ -30,10 +30,26 @@ export async function notifyTelegram(text: string): Promise<boolean> {
   }
 }
 
+/**
+ * Drie categorieen, zodat je in Telegram (en ntfy) in een oogopslag ziet waar een melding over gaat:
+ * - order: nieuwe bestelling
+ * - klantvraag: klantmail, antwoord, herdruk
+ * - overig: incidenten, drukker/SFTP, reviews
+ */
+export type NotifyCategory = "order" | "klantvraag" | "overig";
+
+const CATEGORY: Record<NotifyCategory, { emoji: string; label: string }> = {
+  order: { emoji: "\u{1F6D2}", label: "ORDER" },
+  klantvraag: { emoji: "\u{1F4AC}", label: "KLANTVRAAG" },
+  overig: { emoji: "\u{1F514}", label: "OVERIG" },
+};
+
 /** Activiteitsregel (bijv. inkomende of uitgaande klantmail) alleen naar de Telegram-groep. Geen namen, adressen of mailtekst meesturen: alleen een ticket- of bestelnummer. */
-export const notifyActivity = (text: string) => notifyTelegram(text);
+export const notifyActivity = (category: NotifyCategory, text: string) =>
+  notifyTelegram(`${CATEGORY[category].emoji} ${CATEGORY[category].label}\n${text}`);
 
 export async function notifyOwner(opts: {
+  category: NotifyCategory;
   title: string;
   message: string;
   priority?: "min" | "low" | "default" | "high" | "urgent";
@@ -41,13 +57,14 @@ export async function notifyOwner(opts: {
   click?: string; // URL die opent bij tikken op de melding
 }): Promise<boolean> {
   // Alle eigenaarsmeldingen ook in de Telegram-groep (als die is ingesteld).
-  await notifyTelegram(`${opts.priority === "high" || opts.priority === "urgent" ? "\u26A0\uFE0F " : ""}${opts.title}\n${opts.message}${opts.click ? `\n${opts.click}` : ""}`);
+  const cat = CATEGORY[opts.category];
+  await notifyTelegram(`${cat.emoji} ${cat.label}${opts.priority === "high" || opts.priority === "urgent" ? " \u26A0\uFE0F" : ""}\n${opts.title}\n${opts.message}${opts.click ? `\n${opts.click}` : ""}`);
   const topic = process.env.NTFY_TOPIC;
   if (!topic) return false;
   const server = (process.env.NTFY_URL ?? "https://ntfy.sh").replace(/\/$/, "");
   const headers: Record<string, string> = {
     // ntfy leest titel uit een header; niet-ASCII kan via RFC 2047, maar we houden het simpel.
-    Title: opts.title.replace(/[^\x20-\x7E]/g, "?"),
+    Title: `${cat.label}: ${opts.title}`.replace(/[^\x20-\x7E]/g, "?"),
     Priority: opts.priority ?? "default",
   };
   if (opts.tags?.length) headers.Tags = opts.tags.join(",");

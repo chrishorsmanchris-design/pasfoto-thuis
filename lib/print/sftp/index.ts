@@ -32,6 +32,7 @@ export function sftpProviders(): Record<string, PrintProvider> {
       storedStatus,
       onFailure: async ({ printer, orderId, attempts, error }) => {
         await notifyOwner({
+          category: "overig",
           title: `SFTP naar ${printer.name} mislukt`,
           message: `Bestelling ${orderId.slice(0, 8)}: ${attempts} poging(en), laatste fout: ${error.slice(0, 300)}\nDe bestelling gaat naar de volgende partner in de route, of naar handmatig.`,
           priority: "high",

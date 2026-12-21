@@ -83,6 +83,7 @@ export async function handleReview(reviewId: string) {
   await db.from("reviews").update({ status: "concept_klaar", reply_draft: out.antwoord, incident_id: incidentId }).eq("id", review.id);
   if (!incidentId) {
     await notifyOwner({
+      category: "overig",
       title: `Nieuwe review (${review.rating ?? "?"} sterren)`,
       message: `${review.author_name ?? "Anoniem"}: ${(review.body ?? "").slice(0, 200)}\nConceptantwoord staat klaar.`,
       priority: "low",

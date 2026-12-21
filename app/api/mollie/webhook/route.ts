@@ -46,6 +46,7 @@ export async function POST(request: Request) {
       });
     }
     await notifyOwner({
+      category: "order",
       title: "Nieuwe bestelling",
       message: `${getPackage(order.package_id)?.name ?? order.package_id}, ${euro(order.amount_cents)}, bestelnummer ${order.id.slice(0, 8)}`,
       tags: ["moneybag"],

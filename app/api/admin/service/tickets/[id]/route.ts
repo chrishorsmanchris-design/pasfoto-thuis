@@ -31,7 +31,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       ticket_id: id, direction: "uit", author: "beheer", subject: parsed.data.subject, body: parsed.data.text, sent_at: now,
     });
     await db.from("tickets").update({ status: "beantwoord", updated_at: now }).eq("id", id);
-    await notifyActivity(`\u2705 Antwoord verstuurd door beheer (ticket ${id.slice(0, 8)}).`);
+    await notifyActivity("klantvraag", `\u2705 Antwoord verstuurd door beheer (ticket ${id.slice(0, 8)}).`);
   } else if (parsed.data.action === "sluiten") {
     await db.from("tickets").update({ status: "gesloten", updated_at: now }).eq("id", id);
   } else {

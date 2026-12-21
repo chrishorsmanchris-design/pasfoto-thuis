@@ -13,7 +13,12 @@ export default function CookiesPage() {
         Deze site gebruikt geen tracking- of advertentiecookies. We bewaren alleen in je eigen browser welke goedgekeurde
         foto&apos;s je wilt bestellen, zodat je ze niet kwijtraakt. Dat wordt gewist na je bestelling.
       </p>
-      {/* Bij het toevoegen van Google Ads of analytics: cookiebanner met toestemming toevoegen. */}
+      <p>
+        Om te zien welke onderdelen van de site werken, tellen we anonieme bezoeken en een paar stappen (bijvoorbeeld
+        &quot;camera geopend&quot; of &quot;bestelling betaald&quot;) met Vercel Web Analytics. Daarbij worden geen cookies
+        geplaatst, geen persoonsgegevens vastgelegd en geen gegevens gebruikt om je over sites heen te volgen.
+      </p>
+      {/* Bij het toevoegen van Google Ads of tracking met cookies: cookiebanner met toestemming toevoegen. */}
     </Prose>
   );
 }

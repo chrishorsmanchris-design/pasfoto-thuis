@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter } from "next/font/google";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="nl" className={inter.variable}>
       <body className="flex min-h-screen flex-col">
         <JsonLd data={siteSchema} />
+        <Analytics />
         <div className="bg-ink py-2 text-center text-sm text-white">
           Gratis verzending in Nederland · Gratis nieuwe set bij afkeur
         </div>

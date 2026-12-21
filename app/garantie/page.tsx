@@ -19,6 +19,14 @@ export default function GarantiePage() {
         <li>Wij printen en versturen de nieuwe set zonder kosten.</li>
         <li>Omdat we je foto uit privacyoverwegingen maar 14 dagen na verzending bewaren, maak je voor een nieuwe set altijd een nieuwe foto.</li>
       </ul>
+      <p>
+        <a
+          href={`mailto:${BRAND.email}?subject=${encodeURIComponent("Afkeurgarantie")}&body=${encodeURIComponent("Bestelnummer:\nReden van afkeur door de gemeente:\n")}`}
+          className="btn-primary no-underline"
+        >
+          Mail ons over een afgekeurde foto
+        </a>
+      </p>
       <h2>Wanneer geldt de garantie niet?</h2>
       <ul>
         <li>Als de foto wordt gebruikt voor een document waarvoor hij niet geschikt is, zoals online rijbewijs verlengen of een IND-aanvraag.</li>

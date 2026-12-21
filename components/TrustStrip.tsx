@@ -8,9 +8,9 @@ const ITEMS = [
 export default function TrustStrip() {
   return (
     <div className="border-y border-slate-200 bg-white">
-      <ul className="mx-auto flex max-w-6xl snap-x gap-4 overflow-x-auto px-6 py-5 [scrollbar-width:none] md:grid md:grid-cols-4 md:overflow-visible [&::-webkit-scrollbar]:hidden">
+      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-6 py-5 md:grid-cols-4">
         {ITEMS.map((i) => (
-          <li key={i.title} className="w-56 shrink-0 snap-start md:w-auto">
+          <li key={i.title} className="min-w-0">
             <p className="flex items-center gap-2 font-semibold">
               <span className="text-brand" aria-hidden="true">✓</span> {i.title}
             </p>

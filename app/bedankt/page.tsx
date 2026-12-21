@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
 import ClearCart from "@/components/ClearCart";
+import TrackPaid from "@/components/TrackPaid";
 import { Suspense } from "react";
 import { reviewUrl } from "@/lib/brand";
 
@@ -29,6 +30,7 @@ async function Status({ searchParams }: { searchParams: Promise<{ order?: string
       {paid ? (
         <>
           <ClearCart />
+          <TrackPaid />
           <h1 className="text-3xl font-bold">Bedankt voor je bestelling!</h1>
           <p className="mt-4 text-slate-600">
             We printen je pasfoto&apos;s en versturen ze binnen 1 werkdag. Je krijgt een e-mail zodra ze onderweg zijn.

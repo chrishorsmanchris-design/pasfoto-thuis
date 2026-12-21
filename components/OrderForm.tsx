@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import { DIGITAL_ADDON_CENTS, PACKAGES, euro, type PackageId } from "@/lib/packages";
 import { POSTCODE_PLACEHOLDER, SHIP_COUNTRY_NAMES, shipCountries, type ShipCountry } from "@/lib/shipping";
 import { internationalEnabled } from "@/lib/features";
@@ -52,6 +53,7 @@ export default function OrderForm() {
       setBusy(false);
       return;
     }
+    track("betaling_gestart", { pakket: packageId, land: String(f.get("country") ?? "") });
     window.location.href = json.checkoutUrl;
     } catch {
       setError("Geen verbinding met de server. Controleer je internet en probeer het opnieuw.");
@@ -62,7 +64,8 @@ export default function OrderForm() {
   if (photoIds.length === 0) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-100">
-        <p>Je hebt nog geen goedgekeurde pasfoto.</p>
+        <p className="font-semibold">Je hebt nog geen goedgekeurde pasfoto.</p>
+        <p className="mt-2 text-sm text-slate-600">Maak eerst je foto en laat hem checken. Dat is gratis en zonder account, en je betaalt pas als alles klopt.</p>
         <Link href="/maken" className="btn-primary mt-6">
           Pasfoto maken
         </Link>

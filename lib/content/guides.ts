@@ -760,6 +760,180 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "pasfoto-printen",
+    title: "Pasfoto printen: thuis, bij Kruidvat of HEMA, of online?",
+    description: "Waar laat je een pasfoto printen? Vergelijk thuisprinter, drogist of fotokiosk en online afdrukken, en waar je op moet letten zodat de gemeente de foto accepteert.",
+    updated: "2026-12-21",
+    intro:
+      "Je hebt een goede foto, maar hoe kom je aan een geprinte pasfoto die de gemeente accepteert? Je kunt thuis printen, naar een winkel met fotoservice gaan of online laten afdrukken en bezorgen. Hieronder zie je waar je op moet letten, zodat je niet voor niets print.",
+    sections: [
+      {
+        heading: "Waar moet een geprinte pasfoto aan voldoen?",
+        paragraphs: [
+          "De Rijksoverheid vraagt een foto op glad fotopapier van hoge kwaliteit, scherp, in kleur, zonder bewerking en met een resolutie van minimaal 400 dpi. De maat is 35 x 45 mm. Meer over de maten staat in [het formaat van een pasfoto](/gids/pasfoto-formaat) en over papier en bestand in [pasfoto afdrukken](/gids/pasfoto-afdrukken).",
+        ],
+      },
+      {
+        heading: "Thuis printen",
+        bullets: [
+          "Voordeel: je hebt de foto direct en het kost alleen papier en inkt.",
+          "Nadeel: gewoon printpapier voldoet niet. Je hebt glad fotopapier en een printer nodig die scherp en zonder strepen of kleurafwijking afdrukt.",
+          "Nadeel: je moet zelf de uitsnede op 35 x 45 mm maken en meerdere foto's op één vel zetten.",
+          "Een foto met strepen, vlekken of een kleurzweem is een reden voor afkeuring. Lees [waarom pasfoto's worden afgekeurd](/gids/pasfoto-afgekeurd).",
+        ],
+      },
+      {
+        heading: "Bij een winkel met fotoservice (Kruidvat, HEMA en andere)",
+        paragraphs: [
+          "Veel drogisten en warenhuizen hebben een fotokiosk of fotoservice waar je een bestand van je telefoon of een geheugenkaart kunt afdrukken. Controleer vooraf bij de winkel of ze pasfoto's op 35 x 45 mm afdrukken, wat het kost en of je dezelfde dag je foto krijgt. Aanbod en prijzen verschillen per winkel en veranderen, dus bellen of de website van de winkel bekijken is de enige betrouwbare manier.",
+          "Let op: een winkel print wat je aanlevert. Of de foto aan de eisen voldoet, bepaalt de gemeente bij je aanvraag. Een foto met schaduw of een verkeerde uitsnede blijft dus een afgekeurde foto, ook al is hij mooi geprint.",
+        ],
+      },
+      {
+        heading: "Online laten printen en bezorgen",
+        paragraphs: [
+          "Bij ons upload je je foto, controleren we hem gratis op de eisen en snijden we hem bij op 35 x 45 mm. Pas als alles klopt, betaal je met iDEAL. Daarna printen we de foto's op glad fotopapier en bezorgen we ze in je brievenbus. Je ziet de prijzen onder [wat kost een pasfoto](/gids/pasfoto-kosten). Keurt de gemeente de foto toch af, dan krijg je gratis een nieuwe set.",
+        ],
+      },
+      {
+        heading: "Wat kies je?",
+        bullets: [
+          "Heb je het vandaag nodig en een goede foto: een winkel met fotoservice in de buurt, na bellen.",
+          "Heb je een printer, fotopapier en tijd: thuis printen kan, maar controleer de kwaliteit kritisch.",
+          "Wil je zeker zijn van de uitsnede en de kwaliteit zonder gedoe: online laten controleren en printen.",
+        ],
+      },
+      {
+        heading: "Controleer je foto voor je print",
+        paragraphs: [
+          "Print je niets voordat je zeker weet dat de foto klopt. Je kunt [je pasfoto gratis laten controleren](/maken): je ziet meteen wat nog beter kan, ook als je de foto daarna ergens anders print.",
+        ],
+      },
+    ],
+    related: ["pasfoto-afdrukken", "pasfoto-kosten", "pasfoto-thuis-fotograaf-of-hokje"],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-afdrukken",
+    title: "Pasfoto afdrukken: formaat, papier en resolutie",
+    description: "Zo druk je een pasfoto goed af: 35 x 45 mm, glad fotopapier, minimaal 400 dpi en het aantal pixels dat je bestand nodig heeft.",
+    updated: "2026-12-21",
+    intro:
+      "Een goede foto die slecht is afgedrukt, wordt toch afgekeurd. Deze gids laat zien met welke instellingen je een pasfoto afdrukt die de gemeente accepteert. Zoek je een plek om te printen? Lees dan [pasfoto printen: thuis, bij de winkel of online](/gids/pasfoto-printen).",
+    sections: [
+      {
+        heading: "Formaat",
+        bullets: [
+          "De foto is 35 mm breed en 45 mm hoog, zonder witte rand.",
+          "Print hem op 100% schaal. Kies in het afdrukmenu niet 'aanpassen aan pagina', want dan klopt de maat niet meer.",
+          "Meet na het printen met een liniaal. Een foto van 34 of 46 mm hoogte voldoet niet.",
+        ],
+      },
+      {
+        heading: "Papier",
+        paragraphs: [
+          "Gebruik glad fotopapier van hoge kwaliteit. Gewoon kantoorpapier, mat papier of papier met structuur wordt niet geaccepteerd.",
+        ],
+      },
+      {
+        heading: "Resolutie en aantal pixels",
+        paragraphs: [
+          "De Rijksoverheid vraagt minimaal 400 dpi. Op 35 x 45 mm komt dat neer op ongeveer 551 x 709 pixels. Meer is beter: een foto van je telefoon heeft vaak ruim voldoende pixels. Een foto die je hebt verkleind of uit een chat hebt gehaald, is vaak te klein en wordt onscherp.",
+        ],
+      },
+      {
+        heading: "Kleur en bewerking",
+        bullets: [
+          "Print in kleur. Zwart-wit wordt niet geaccepteerd.",
+          "Gebruik geen filters, retouche of gladstrijken van de huid.",
+          "Controleer na het printen of de achtergrond egaal lichtgrijs, lichtblauw of wit is, zonder strepen. Zie [de achtergrond van een pasfoto](/gids/pasfoto-achtergrond).",
+        ],
+      },
+      {
+        heading: "Meerdere foto's op één vel",
+        paragraphs: [
+          "Voor een paspoort en ID-kaart tegelijk heb je twee foto's nodig. Zet ze op een vel van bijvoorbeeld 10 x 15 cm en knip ze zorgvuldig uit op 35 x 45 mm. Een scheef geknipte foto geeft een scheve uitsnede, dus gebruik een knipmes en liniaal.",
+        ],
+      },
+      {
+        heading: "Niet ouder dan 6 maanden",
+        paragraphs: [
+          "De foto mag bij je aanvraag niet ouder zijn dan 6 maanden. Print dus kort voor de afspraak. Zie [hoe oud een pasfoto mag zijn](/gids/pasfoto-hoe-oud).",
+        ],
+      },
+      {
+        heading: "Liever dat wij het doen?",
+        paragraphs: [
+          "Wij controleren je foto, snijden hem bij op 35 x 45 mm en printen hem op glad fotopapier. Je probeert gratis en betaalt pas als de foto klopt. [Maak je pasfoto thuis](/maken).",
+        ],
+      },
+    ],
+    related: ["pasfoto-printen", "pasfoto-formaat", "pasfoto-hoe-oud"],
+    sources: [RIJKSOVERHEID],
+  },
+  {
+    slug: "pasfoto-nederlands-paspoort-buitenland",
+    title: "Pasfoto voor een Nederlands paspoort vanuit het buitenland",
+    description: "Woon je in het buitenland en vraag je een Nederlands paspoort of ID-kaart aan? Zo regel je de pasfoto, wat de ambassade vraagt en hoe je een foto thuis maakt.",
+    updated: "2026-12-21",
+    intro:
+      "Als Nederlander in het buitenland vraag je een paspoort of ID-kaart aan bij een Nederlandse ambassade of een consulaat-generaal, niet bij een gemeente. De pasfoto-eisen zijn dezelfde als in Nederland. Wat er anders is: je moet zelf een goede foto regelen, en een fotograaf met Nederlandse ervaring is er vaak niet.",
+    sections: [
+      {
+        heading: "Hoe vraag je het aan?",
+        bullets: [
+          "Bij de meeste Nederlandse ambassades en consulaten-generaal. In een aantal landen loopt de aanvraag via VFS Global, een extern bedrijf, tegen extra servicekosten: Australië, Canada, Nieuw-Zeeland, Spanje, het Verenigd Koninkrijk, de VS, Zuid-Afrika, Turkije (Izmir) en Irak (Erbil).",
+          "Je maakt een afspraak via de digitale paspoorttool van de Rijksoverheid.",
+          "Je komt persoonlijk langs, ook met kinderen, zodat je identiteit kan worden vastgesteld.",
+          "Je neemt het ingevulde en ondertekende aanvraagformulier mee, een goed gelijkende pasfoto en je Nederlandse en buitenlandse reisdocumenten.",
+          "De aanvraag wordt in Nederland verwerkt, dus het duurt enkele weken. Plan ruim voor je vertrek.",
+        ],
+      },
+      {
+        heading: "Welke eisen gelden voor de pasfoto?",
+        paragraphs: [
+          "Dezelfde als in Nederland: 35 x 45 mm, scherp, in kleur, effen lichte achtergrond zonder schaduw, neutrale uitdrukking en niet ouder dan 6 maanden. Een buitenlandse pasfoto van 2 x 2 inch (Amerikaans formaat) of een ander formaat voldoet niet. Alle eisen staan in [de pasfoto-eisen op een rij](/gids/pasfoto-eisen) en het formaat in [pasfoto formaat](/gids/pasfoto-formaat).",
+          "Vraag bij de ambassade of het consulaat waar je een afspraak hebt voor de zekerheid of zij nog aanvullende eisen stellen. De beoordeling gebeurt bij de balie.",
+        ],
+      },
+      {
+        heading: "Waar laat je de foto maken?",
+        bullets: [
+          "Bij een fotograaf ter plaatse: zeg uitdrukkelijk dat je een Nederlandse pasfoto van 35 x 45 mm nodig hebt. Standaardmaten verschillen per land.",
+          "Zelf thuis maken met je telefoon en laten afdrukken: kan, mits de foto op glad fotopapier is afgedrukt op de juiste maat. Lees [een pasfoto maken met je telefoon](/gids/pasfoto-maken-met-telefoon).",
+          "Laten bezorgen in Nederland: heb je een adres in Nederland, bij familie of vrienden, dan kan de set daar aankomen.",
+        ],
+      },
+      {
+        heading: "Kunnen wij je helpen?",
+        paragraphs: [
+          "Je kunt je foto gratis laten controleren en bijsnijden op 35 x 45 mm. Wij bezorgen de geprinte foto's in Nederland, België en Duitsland. Woon je elders, dan kun je een Nederlands bezorgadres kiezen, bijvoorbeeld bij familie. Meer over [levertijd en verzending](/verzending). Je kunt je foto ook controleren zonder te bestellen en daarna zelf of bij een fotograaf laten afdrukken.",
+          "Een digitaal bestand kost extra. Vraag bij de ambassade na of zij een digitaal bestand toestaan, want de Rijksoverheid vraagt een afgedrukte foto.",
+        ],
+      },
+      {
+        heading: "Kinderen en baby's in het buitenland",
+        paragraphs: [
+          "Voor kinderen onder de 6 jaar zijn de eisen voor houding en uitdrukking soepeler. Hoe je een baby thuis fotografeert lees je in [de gids over de pasfoto van een baby of kind](/gids/pasfoto-baby-kind). Kinderen komen persoonlijk mee naar de afspraak.",
+        ],
+      },
+      {
+        heading: "Foto afgekeurd?",
+        paragraphs: [
+          "In het buitenland is een tweede reis naar het consulaat vaak duur en tijdrovend. Controleer je foto daarom goed voor je afspraak. Lees ook [wat je kunt doen als je pasfoto is afgekeurd](/gids/pasfoto-afgekeurd).",
+        ],
+      },
+    ],
+    related: ["pasfoto-eisen", "pasfoto-paspoort", "pasfoto-baby-kind"],
+    sources: [
+      RIJKSOVERHEID,
+      {
+        label: "Rijksoverheid: aanvragen paspoort of ID-kaart in het buitenland",
+        url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart/vraag-en-antwoord/aanvragen-paspoort-of-id-kaart-buitenland",
+      },
+    ],
+  },
 ];
 
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);

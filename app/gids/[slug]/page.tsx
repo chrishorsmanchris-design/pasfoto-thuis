@@ -69,6 +69,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">{guide.title}</h1>
         <p className="mt-2 text-sm text-slate-500">Bijgewerkt op {updated}</p>
         <p className="mt-6 rounded-2xl border-l-4 border-accent bg-white p-5 text-lg leading-relaxed text-slate-700 shadow-sm"><RichText text={guide.intro} /></p>
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-brand-soft p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-semibold text-slate-800">Je foto gratis laten controleren? Je betaalt pas als hij klopt.</p>
+          <Link href="/maken" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-sm transition hover:-translate-y-px hover:shadow-md active:scale-[.98]">
+            Maak je pasfoto →
+          </Link>
+        </div>
         {guide.sections.map((s) => (
           <section key={s.heading} className="mt-10">
             <h2 className="text-2xl font-semibold sm:text-3xl">{s.heading}</h2>
@@ -108,17 +114,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-slate-700">
-            Klaar om te beginnen?{" "}
-            <Link href="/maken" className="font-semibold text-accent underline">
-              Maak je pasfoto thuis
-            </Link>{" "}
-            en bekijk eerst de{" "}
-            <Link href="/#prijzen" className="font-semibold text-accent underline">
-              prijzen
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href="/maken" className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-sm transition hover:-translate-y-px hover:shadow-md active:scale-[.98]">
+              Maak je pasfoto thuis →
             </Link>
-            .
-          </p>
+            <Link href="/#prijzen" className="font-semibold text-accent underline">
+              Bekijk de prijzen
+            </Link>
+          </div>
         </section>
         <section className="mt-12 rounded-2xl bg-white p-5 text-sm ring-1 ring-slate-100">
           <h2 className="font-semibold">Bronnen</h2>

@@ -10,7 +10,7 @@ export const metadata = {
 export default function VoorwaardenPage() {
   return (
     <Prose>
-      <h1>Algemene voorwaarden (concept)</h1>
+      <h1>Algemene voorwaarden</h1>
       <h2>1. Wie we zijn</h2>
       <p>
         {BRAND.name} maakt pasfoto&apos;s van foto&apos;s die klanten zelf aanleveren, en laat deze printen en

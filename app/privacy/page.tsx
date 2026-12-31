@@ -13,7 +13,7 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-3xl space-y-4 px-6 py-12 text-slate-700">
-      <h1 className="text-3xl font-bold text-ink">Privacyverklaring (concept)</h1>
+      <h1 className="text-3xl font-bold text-ink">Privacyverklaring</h1>
       <p>
         {BRAND.name} maakt pasfoto&apos;s van de foto die je uploadt of met je camera maakt. Hieronder staat welke
         gegevens we daarvoor gebruiken, waarom, hoe lang we ze bewaren en wie ze nog meer ontvangt. We bewaren zo min

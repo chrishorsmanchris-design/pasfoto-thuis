@@ -1,7 +1,10 @@
 import { BRAND } from "@/lib/brand";
 import { RETENTION } from "@/lib/retention";
 
-export const metadata = { title: "Privacyverklaring" };
+export const metadata = {
+  title: "Privacyverklaring",
+  description: "Welke gegevens we gebruiken om je pasfoto te maken, hoe lang we ze bewaren en wie ze nog meer ontvangt.",
+};
 
 /**
  * CONCEPT: laat dit controleren voordat de site live gaat.

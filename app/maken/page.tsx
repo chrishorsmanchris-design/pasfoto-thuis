@@ -10,7 +10,7 @@ export const metadata = {
 export default function MakenPage({ searchParams }: { searchParams: Promise<{ land?: string }> }) {
   return (
     <section className="px-6 py-12 sm:py-16">
-      <Suspense fallback={<PhotoMaker />}>
+      <Suspense fallback={<PhotoMaker headingAs="p" />}>
         <Maker searchParams={searchParams} />
       </Suspense>
     </section>

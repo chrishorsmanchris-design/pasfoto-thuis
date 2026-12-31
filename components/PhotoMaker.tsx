@@ -24,7 +24,14 @@ type Result = {
 type Facing = "user" | "environment";
 type Stage = "start" | "camera" | "busy" | "result";
 
-export default function PhotoMaker({ initialCountry }: { initialCountry?: string }) {
+export default function PhotoMaker({
+  initialCountry,
+  headingAs: Heading = "h1",
+}: {
+  initialCountry?: string;
+  /** De laadvariant gebruikt "p", zodat de pagina maar één h1 in de HTML heeft. */
+  headingAs?: "h1" | "p";
+}) {
   const router = useRouter();
   const countries = selectableCountries(internationalEnabled());
   const [country, setCountry] = useState<CountrySpec["code"]>(
@@ -371,7 +378,7 @@ export default function PhotoMaker({ initialCountry }: { initialCountry?: string
     <div className={`mx-auto ${stage === "busy" || stage === "result" ? "max-w-3xl" : "max-w-xl"}`}>
       {stage === "start" && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">Maak je pasfoto</h1>
+          <Heading className="text-2xl font-bold text-slate-900">Maak je pasfoto</Heading>
           <ul className="mt-4 space-y-1 text-slate-600">
             <li>Ga voor een lichte, effen muur staan, ongeveer een meter ervoor (wit of lichtgrijs; het hoeft niet perfect wit te zijn).</li>
             <li>Zorg voor gelijkmatig licht van voren, bijvoorbeeld met je gezicht naar een raam. Geen fel zonlicht of licht van opzij.</li>

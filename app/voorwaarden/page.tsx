@@ -1,7 +1,10 @@
 import Prose from "@/components/Prose";
 import { BRAND, COMPANY } from "@/lib/brand";
 
-export const metadata = { title: "Algemene voorwaarden" };
+export const metadata = {
+  title: "Algemene voorwaarden",
+  description: "De voorwaarden voor je bestelling: de dienst, prijzen en betaling, herroepingsrecht, levering en klachten.",
+};
 
 /** CONCEPT: laat dit juridisch controleren (en overweeg de voorwaarden van Thuiswinkel.org als basis). */
 export default function VoorwaardenPage() {

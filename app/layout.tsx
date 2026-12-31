@@ -108,6 +108,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/gids/pasfoto-licht-schaduw" className="block py-3">Licht en schaduw</Link>
               <Link href="/gids/pasfoto-haar-sieraden" className="block py-3">Haar en sieraden</Link>
               <Link href="/gids/paspoort-geldigheid-nieuwe-pasfoto" className="block py-3">Geldigheid paspoort</Link>
+              <Link href="/gids/pasfoto-printen" className="block py-3">Pasfoto printen</Link>
+              <Link href="/gids/pasfoto-afdrukken" className="block py-3">Pasfoto afdrukken</Link>
+              <Link href="/gids/pasfoto-eisen-per-land" className="block py-3">Eisen per land</Link>
+              <Link href="/gids/pasfoto-nederlands-paspoort-buitenland" className="block py-3">Paspoort in het buitenland</Link>
+              <Link href="/gids" className="block py-3 font-semibold">Alle gidsen</Link>
             </div>
             <div className="space-y-0">
               <p className="font-semibold text-ink">Juridisch</p>

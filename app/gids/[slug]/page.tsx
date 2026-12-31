@@ -14,11 +14,14 @@ export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
 }
 
+const titleFor = (t: string) => (`${t} | ${BRAND.name}`.length <= 60 ? t : { absolute: t });
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const guide = getGuide((await params).slug);
   return guide
     ? {
-        title: guide.title,
+        // Lange titels zonder merknaam, zodat Google ze niet afkapt.
+        title: titleFor(guide.metaTitle ?? guide.title),
         description: guide.description,
         alternates: { canonical: `/gids/${guide.slug}` },
       }

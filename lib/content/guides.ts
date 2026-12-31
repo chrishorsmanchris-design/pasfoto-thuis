@@ -13,6 +13,8 @@ export interface GuideSection {
 export interface Guide {
   slug: string;
   title: string;
+  /** Kortere titel voor zoekresultaten; zonder deze waarde gebruiken we title. */
+  metaTitle?: string;
   description: string;
   updated: string;
   intro: string;
@@ -44,6 +46,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-eisen",
     title: "Pasfoto-eisen 2026: de regels op een rij (paspoort, ID-kaart)",
+    metaTitle: "Pasfoto-eisen 2026 voor paspoort en ID-kaart",
     description: "Alle officiële eisen voor een pasfoto in 2026: formaat 35 x 45 mm, achtergrond, licht, bril en uitdrukking. Check je foto gratis voordat je bestelt.",
     updated: "2026-12-17",
     intro:
@@ -161,6 +164,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-id-kaart",
     title: "Pasfoto voor je ID-kaart: eisen, kosten en thuis maken",
+    metaTitle: "Pasfoto ID-kaart: eisen, kosten en thuis maken",
     description: "Pasfoto voor je Nederlandse ID-kaart: dezelfde eisen als bij een paspoort. Zo maak je hem thuis met je telefoon, gratis gecontroleerd, vanaf €9,95 bezorgd.",
     updated: "2026-12-17",
     intro:
@@ -210,6 +214,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-rijbewijs",
     title: "Pasfoto voor je rijbewijs: eisen, balie of online",
+    metaTitle: "Pasfoto rijbewijs: eisen, balie of online",
     description: "De eisen aan een pasfoto voor je rijbewijs. Wanneer kun je een thuisgemaakte pasfoto gebruiken, en wanneer heb je een RDW-erkende fotograaf nodig?",
     updated: "2026-12-17",
     intro:
@@ -256,6 +261,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-baby-kind",
     title: "Pasfoto van je baby of kind maken: tips en eisen",
+    metaTitle: "Pasfoto baby of kind maken: tips en eisen",
     description: "Zo maak je thuis een goede pasfoto van je baby of kind voor een paspoort of ID-kaart. Met de soepelere eisen onder 6 jaar, praktische tips en wat de gemeente controleert.",
     updated: "2026-12-17",
     intro:
@@ -314,8 +320,9 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-thuis-fotograaf-of-hokje",
     title: "Pasfoto thuis, bij de fotograaf of in een hokje?",
+    metaTitle: "Pasfoto thuis, fotograaf of hokje?",
     description: "Een eerlijke vergelijking van de drie manieren om aan een pasfoto te komen: prijs, tijd, gemak en zekerheid.",
-    updated: "2026-12-17",
+    updated: "2026-12-31",
     intro:
       "Een pasfoto kost bij een fotograaf of in een fotohokje meestal 10 tot 15 euro. Thuis maken is goedkoper en je kunt zo vaak proberen als je wilt, maar je moet zelf voor een goede achtergrond en goed licht zorgen.",
     sections: [
@@ -335,12 +342,27 @@ export const GUIDES: Guide[] = [
         heading: "Wat kost het precies?",
         paragraphs: ["De prijzen en wat er verder meetelt staan in [wat kost een pasfoto](/gids/pasfoto-kosten)."],
       },
+      {
+        heading: "Wat kies je?",
+        bullets: [
+          "Heb je de foto vandaag nodig, dan is een fotograaf of hokje het snelst.",
+          "Wil je op je eigen moment en zo vaak als nodig opnieuw proberen, bijvoorbeeld met een baby, dan is thuis handig.",
+          "Lukt een effen achtergrond of gelijkmatig licht thuis niet, ga dan naar een fotograaf.",
+        ],
+      },
+      {
+        heading: "Voor elk document?",
+        paragraphs: [
+          "Een geprinte foto neem je mee voor een paspoort of ID-kaart. Verleng je je rijbewijs online, dan is een digitale foto van een RDW-erkende fotograaf nodig. Zie [pasfoto voor je rijbewijs](/gids/pasfoto-rijbewijs).",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
   {
     slug: "pasfoto-kosten",
     title: "Wat kost een pasfoto? Thuis, fotograaf en hokje vergeleken",
+    metaTitle: "Wat kost een pasfoto? Prijzen vergeleken",
     description: "Wat kost een pasfoto voor je paspoort of ID-kaart? Vergelijk thuis maken (vanaf €9,95 voor 6 foto's, bezorgd), de fotograaf en het fotohokje.",
     updated: "2026-12-17",
     intro:
@@ -390,6 +412,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-afgekeurd",
     title: "Pasfoto afgekeurd door de gemeente? Dit kun je doen",
+    metaTitle: "Pasfoto afgekeurd? Dit kun je doen",
     description: "Waarom een pasfoto wordt afgekeurd voor paspoort of ID-kaart, hoe je het voorkomt en wat je daarna doet.",
     updated: "2026-12-14",
     intro:
@@ -428,6 +451,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-achtergrond",
     title: "Welke achtergrond voor je pasfoto? Kleur en regels",
+    metaTitle: "Achtergrond pasfoto: kleur en regels",
     description: "Welke kleur achtergrond mag voor een pasfoto voor paspoort en ID-kaart, en hoe voorkom je schaduw en verloop?",
     updated: "2026-12-14",
     intro:
@@ -500,6 +524,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-formaat",
     title: "Pasfoto formaat: 35 x 45 mm en de maten van je gezicht",
+    metaTitle: "Pasfoto formaat: 35 x 45 mm en gezichtsmaten",
     description: "Het officiële formaat van een pasfoto voor paspoort en ID-kaart: 35 x 45 mm, de maten van je gezicht en de afdruk.",
     updated: "2026-12-14",
     intro:
@@ -535,7 +560,7 @@ export const GUIDES: Guide[] = [
     slug: "pasfoto-gemeente-checklist",
     title: "Pasfoto meenemen naar de gemeente: checklist",
     description: "Wat neem je mee als je een paspoort of ID-kaart aanvraagt? Een korte checklist, inclusief de pasfoto.",
-    updated: "2026-12-14",
+    updated: "2026-12-31",
     intro:
       "Een paspoort of ID-kaart aanvraag je bij de gemeente. Met een goede voorbereiding ben je in een paar minuten klaar. Dit neem je mee.",
     sections: [
@@ -559,6 +584,20 @@ export const GUIDES: Guide[] = [
           "Een afgekeurde foto kost je een extra bezoek aan het gemeenteloket. [Onze gratis controle](/maken) toetst je foto op de eisen voordat je bestelt, en bij afkeur krijg je gratis een nieuwe set.",
         ],
       },
+      {
+        heading: "Met kinderen",
+        paragraphs: [
+          "Kinderen hebben een eigen paspoort of ID-kaart en een eigen pasfoto nodig. Vraag vooraf bij je gemeente wie er mee moet komen en welke toestemming nodig is. Voor kinderen onder de 6 jaar gelden de eisen voor houding en uitdrukking niet. Zie [de pasfoto van een baby of kind](/gids/pasfoto-baby-kind).",
+        ],
+      },
+      {
+        heading: "Kijk je foto na",
+        bullets: [
+          "Is hij 35 x 45 mm en op glad fotopapier?",
+          "Is hij niet gevouwen, beschadigd of bekrast?",
+          "Lijkt hij nog goed op je?",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
@@ -566,7 +605,7 @@ export const GUIDES: Guide[] = [
     slug: "pasfoto-maken-met-telefoon",
     title: "Pasfoto maken met je telefoon: zo doe je het",
     description: "Een goede pasfoto thuis maken met je smartphone: afstand, hoogte, licht en achtergrond.",
-    updated: "2026-12-14",
+    updated: "2026-12-31",
     intro:
       "Een moderne telefooncamera is goed genoeg voor een pasfoto, als je hem goed gebruikt. Het gaat vooral om de opstelling.",
     sections: [
@@ -591,6 +630,23 @@ export const GUIDES: Guide[] = [
           "Upload de foto bij ons. We controleren hem op de eisen en snijden hem bij op 35 x 45 mm. De foto zelf bewerken we niet.",
         ],
       },
+      {
+        heading: "Instellingen van je telefoon",
+        bullets: [
+          "Zet portretstand, filters en mooimaakfuncties uit: de foto mag niet bewerkt zijn.",
+          "Gebruik de gewone lens, niet de groothoek.",
+          "Zoom niet ver in na afloop, want de foto moet scherp blijven op minimaal 400 dpi.",
+        ],
+      },
+      {
+        heading: "Veelgemaakte fouten",
+        bullets: [
+          "Het hoofd staat scheef of gedraaid.",
+          "De schouders staan niet recht.",
+          "Haar valt voor de ogen.",
+          "Er zit een schaduw op de muur achter je. Zie [licht en schaduw](/gids/pasfoto-licht-schaduw).",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
@@ -598,7 +654,7 @@ export const GUIDES: Guide[] = [
     slug: "pasfoto-licht-schaduw",
     title: "Licht en schaduw bij een pasfoto thuis",
     description: "Zo zorg je thuis voor gelijkmatig licht zonder schaduw op je gezicht of de achtergrond.",
-    updated: "2026-12-14",
+    updated: "2026-12-31",
     intro:
       "Schaduw op de achtergrond en ongelijk licht op je gezicht horen bij de meest voorkomende redenen dat een pasfoto wordt afgekeurd. Met een paar simpele aanpassingen voorkom je dat.",
     sections: [
@@ -623,6 +679,21 @@ export const GUIDES: Guide[] = [
           "Kijk of je gezicht overal even helder is en of er geen schaduwrand achter je hoofd zit. [Onze gratis controle](/maken) wijst je op problemen voordat je bestelt.",
         ],
       },
+      {
+        heading: "Veelgemaakte fouten",
+        bullets: [
+          "Een lamp recht boven je hoofd geeft schaduw onder je ogen, neus en kin.",
+          "Een raam aan één kant maakt de ene helft van je gezicht donkerder.",
+          "Fel zonlicht of flits kan glimmende plekken op je huid of je bril geven.",
+          "Sta je met je rug naar een raam, dan wordt je gezicht te donker.",
+        ],
+      },
+      {
+        heading: "Bril en sieraden",
+        paragraphs: [
+          "Draag je een bril, dan mogen er geen reflecties of schaduwen over je ogen vallen. Hoe je dat voorkomt staat in [de gids over bril en hoofddeksel](/gids/pasfoto-bril-hoofddeksel). Ook glimmende oorbellen kunnen reflecties geven.",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
@@ -630,7 +701,7 @@ export const GUIDES: Guide[] = [
     slug: "pasfoto-hoe-oud",
     title: "Hoe oud mag een pasfoto zijn?",
     description: "Een pasfoto voor je paspoort of ID-kaart mag niet ouder zijn dan 6 maanden. Dit moet je weten.",
-    updated: "2026-12-14",
+    updated: "2026-12-31",
     intro:
       "Voor een paspoort of ID-kaart mag je pasfoto niet ouder zijn dan 6 maanden op het moment van je aanvraag. Zo houd je daar rekening mee.",
     sections: [
@@ -647,6 +718,25 @@ export const GUIDES: Guide[] = [
           "Verandert je uiterlijk sterk, bijvoorbeeld door een ander kapsel of baard, laat dan een nieuwe foto maken.",
         ],
       },
+      {
+        heading: "Wanneer telt de 6 maanden?",
+        paragraphs: [
+          "De termijn geldt op de dag dat je de aanvraag doet, niet op de dag dat je het document ophaalt. Kijk dus naar de datum van je afspraak bij de gemeente, de ambassade of het consulaat.",
+        ],
+      },
+      {
+        heading: "Mag je een oude foto opnieuw gebruiken?",
+        paragraphs: [
+          "Een eerder gebruikte foto nog eens inleveren raadt de Rijksoverheid af. Doe je het toch, dan moet de foto nog steeds jonger zijn dan 6 maanden en goed op je lijken.",
+          "Bij een rijbewijs geldt dezelfde termijn. Meer daarover lees je in [de gids over de pasfoto voor je rijbewijs](/gids/pasfoto-rijbewijs).",
+        ],
+      },
+      {
+        heading: "Kinderen en baby's",
+        paragraphs: [
+          "Kinderen, en vooral baby's, veranderen snel. Maak de foto daarom kort voor de afspraak. Zie [de pasfoto van een baby of kind](/gids/pasfoto-baby-kind).",
+        ],
+      },
     ],
     sources: [RIJKSOVERHEID],
   },
@@ -655,7 +745,7 @@ export const GUIDES: Guide[] = [
     related: ["pasfoto-haar-sieraden", "pasfoto-bril-hoofddeksel", "pasfoto-afgekeurd"],
     title: "Lachen op een pasfoto? Dit is toegestaan",
     description: "Mag je lachen op een pasfoto voor paspoort of ID-kaart? De regels voor gezichtsuitdrukking, mond en make-up.",
-    updated: "2026-12-14",
+    updated: "2026-12-31",
     intro:
       "Op een pasfoto voor een paspoort of ID-kaart kijk je neutraal. Een brede glimlach is geen goed idee. Dit zijn de regels.",
     sections: [
@@ -683,6 +773,20 @@ export const GUIDES: Guide[] = [
         heading: "Zo lukt het",
         paragraphs: [
           "Laat iemand anders de foto maken, en neem een paar foto's achter elkaar. [Onze gratis controle](/maken) toetst je foto voordat je bestelt.",
+        ],
+      },
+      {
+        heading: "Waarom neutraal?",
+        paragraphs: [
+          "De foto wordt gebruikt om je te herkennen. Met een neutrale uitdrukking en gesloten mond is je gezicht het best te vergelijken. Kijk ontspannen, met beide ogen open en recht in de lens.",
+        ],
+      },
+      {
+        heading: "Houding",
+        bullets: [
+          "Houd je hoofd recht, niet gekanteld of gedraaid.",
+          "Houd je schouders recht.",
+          "Je ogen staan op een horizontale lijn.",
         ],
       },
     ],
@@ -740,6 +844,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "paspoort-geldigheid-nieuwe-pasfoto",
     title: "Hoe lang is een paspoort geldig? En wanneer heb je een nieuwe pasfoto nodig?",
+    metaTitle: "Hoe lang is een paspoort geldig?",
     description: "De geldigheid van een paspoort of ID-kaart voor volwassenen en kinderen, en waarom je bij een nieuwe aanvraag een nieuwe pasfoto nodig hebt.",
     updated: "2026-12-14",
     intro:
@@ -778,6 +883,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-eisen-per-land",
     title: "Pasfoto-eisen per land in Europa: mag je thuis een foto maken?",
+    metaTitle: "Pasfoto-eisen per land in Europa",
     description: "Overzicht van 30 Europese landen: waar een zelf geprinte pasfoto kan, waar alleen een digitale foto telt en waar de overheid zelf fotografeert.",
     updated: "2026-12-21",
     intro:
@@ -824,6 +930,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-printen",
     title: "Pasfoto printen: thuis, bij Kruidvat of HEMA, of online?",
+    metaTitle: "Pasfoto printen: thuis, winkel of online",
     description: "Waar laat je een pasfoto printen? Vergelijk thuisprinter, drogist of fotokiosk en online afdrukken, en waar je op moet letten zodat de gemeente de foto accepteert.",
     updated: "2026-12-21",
     intro:
@@ -936,6 +1043,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "pasfoto-nederlands-paspoort-buitenland",
     title: "Pasfoto voor een Nederlands paspoort vanuit het buitenland",
+    metaTitle: "Pasfoto Nederlands paspoort in het buitenland",
     description: "Woon je in het buitenland en vraag je een Nederlands paspoort of ID-kaart aan? Zo regel je de pasfoto, wat de ambassade vraagt en hoe je een foto thuis maakt.",
     updated: "2026-12-21",
     intro:
